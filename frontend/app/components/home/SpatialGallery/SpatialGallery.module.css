@@ -1,0 +1,379 @@
+/* ============ Spatial Gallery — 3D photographic exhibition ============ */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 550px;
+  perspective: 1550px;
+  perspective-origin: 50% 42%;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 0.75, 0.2, 1);
+  will-change: transform;
+}
+
+/* ---------- Architectural arch backdrop ---------- */
+
+.arch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(620px, 92%);
+  height: 560px;
+  transform: translate(-50%, -50%) translateZ(-320px);
+  border-radius: 320px 320px 28px 28px;
+  border: 1px solid rgba(214, 182, 174, 0.55);
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255, 253, 248, 0.9), rgba(246, 237, 228, 0.55) 62%, rgba(234, 219, 202, 0.35)),
+    linear-gradient(180deg, rgba(255, 250, 244, 0.4), rgba(246, 237, 228, 0.25));
+  box-shadow:
+    inset 0 0 60px rgba(214, 182, 174, 0.25),
+    inset 0 -30px 60px rgba(74, 33, 41, 0.05);
+  transition: transform 1800ms cubic-bezier(0.22, 0.75, 0.2, 1),
+    border-radius 1800ms cubic-bezier(0.22, 0.75, 0.2, 1);
+  pointer-events: none;
+}
+
+/* ---------- Floor perspective ---------- */
+
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 150%;
+  height: 130px;
+  transform: translate(-50%, 0) translateZ(-340px) rotateX(58deg);
+  transform-origin: center top;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(74, 33, 41, 0.2) 0%,
+    rgba(74, 33, 41, 0.08) 45%,
+    transparent 72%
+  );
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(200px, 22vw, 326px);
+  height: clamp(330px, 37vw, 500px);
+  margin: 0;
+  transform-style: preserve-3d;
+  transition: transform 1800ms cubic-bezier(0.22, 0.75, 0.2, 1),
+    opacity 900ms ease;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.cardInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  border: 5px solid #f3e6d5;
+  overflow: hidden;
+  background: #f6ede4;
+  box-shadow:
+    0 34px 64px -22px rgba(74, 33, 41, 0.38),
+    0 14px 28px -14px rgba(74, 33, 41, 0.28),
+    0 0 0 1px rgba(214, 182, 174, 0.35);
+  transition: box-shadow 600ms ease;
+}
+
+.cardImage {
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+/* ---------- Slot transforms (Scene 1 — balanced base) ---------- */
+
+.slot_center {
+  transform: translate(-50%, -50%) translateZ(120px);
+}
+
+.slot_left {
+  transform: translate(-50%, -50%) translateX(-80%) translateY(2%)
+    translateZ(-82px) rotateY(29deg) rotateZ(-2deg) scale(0.94);
+}
+
+.slot_right {
+  transform: translate(-50%, -50%) translateX(80%) translateY(2%)
+    translateZ(-82px) rotateY(-29deg) rotateZ(2deg) scale(0.94);
+}
+
+.slot_hidden {
+  transform: translate(-50%, -50%) translateZ(-240px) scale(0.88);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Supporting cards stay clean — no text overlay */
+.slot_left .cardCaption,
+.slot_right .cardCaption,
+.slot_hidden .cardCaption {
+  display: none;
+}
+
+.slot_left:hover .cardInner,
+.slot_right:hover .cardInner {
+  box-shadow:
+    0 40px 72px -22px rgba(74, 33, 41, 0.42),
+    0 16px 30px -14px rgba(74, 33, 41, 0.3),
+    0 0 0 1px rgba(186, 30, 46, 0.35);
+}
+
+/* ---------- Active card caption ---------- */
+
+.cardCaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 64px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(
+    to top,
+    rgba(42, 18, 22, 0.82) 0%,
+    rgba(42, 18, 22, 0.45) 55%,
+    transparent 100%
+  );
+  color: #fff9f2;
+  animation: captionIn 900ms cubic-bezier(0.22, 0.75, 0.2, 1) both;
+}
+
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cardTitle {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(19px, 1.6vw, 26px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.cardCta {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e9c9bd;
+}
+
+/* ---------- Scene 2 — Ashtanga: raised, diagonal ---------- */
+
+.scene1 .slot_center {
+  transform: translate(-50%, -54%) translateZ(130px) rotateZ(-1.4deg);
+}
+
+.scene1 .slot_left {
+  transform: translate(-50%, -48%) translateX(-86%) translateY(9%)
+    translateZ(-95px) rotateY(24deg) rotateZ(-4.5deg) scale(0.92);
+}
+
+.scene1 .slot_right {
+  transform: translate(-50%, -52%) translateX(86%) translateY(-3%)
+    translateZ(-70px) rotateY(-33deg) rotateZ(3.5deg) scale(0.95);
+}
+
+.scene1 .arch {
+  transform: translate(-50%, -52%) translateZ(-320px) rotate(-2deg) scale(1.03);
+}
+
+/* ---------- Scene 3 — Pranayama: active shifts left, right opens ---------- */
+
+.scene2 .slot_center {
+  transform: translate(-56%, -50%) translateZ(120px);
+}
+
+.scene2 .slot_left {
+  transform: translate(-50%, -50%) translateX(-88%) translateY(3%)
+    translateZ(-125px) rotateY(35deg) rotateZ(-2.5deg) scale(0.93);
+}
+
+.scene2 .slot_right {
+  transform: translate(-50%, -50%) translateX(96%) translateY(4%)
+    translateZ(-58px) rotateY(-22deg) rotateZ(2deg) scale(0.96);
+}
+
+.scene2 .arch {
+  transform: translate(-47%, -50%) translateZ(-320px) scale(0.97);
+}
+
+/* ---------- Scene 4 — Meditation: calm, centred, slightly larger ---------- */
+
+.scene3 .slot_center {
+  transform: translate(-50%, -50%) translateZ(140px) scale(1.05);
+}
+
+.scene3 .slot_left {
+  transform: translate(-50%, -50%) translateX(-78%) translateY(8%)
+    translateZ(-88px) rotateY(26deg) rotateZ(-1.6deg) scale(0.92);
+}
+
+.scene3 .slot_right {
+  transform: translate(-50%, -50%) translateX(78%) translateY(8%)
+    translateZ(-88px) rotateY(-26deg) rotateZ(1.6deg) scale(0.92);
+}
+
+.scene3 .arch {
+  transform: translate(-50%, -50%) translateZ(-320px) scale(1.06);
+}
+
+/* ---------- Accessible pause control ---------- */
+
+.pauseBtn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 60;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 33, 41, 0.25);
+  background: rgba(255, 250, 244, 0.9);
+  color: #4a2129;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 250ms ease, transform 250ms ease;
+  pointer-events: none;
+}
+
+.stage:focus-within .pauseBtn,
+.pauseBtn:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.pauseBtn:hover {
+  border-color: #ba1e2e;
+  color: #ba1e2e;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 720px) {
+  .stage {
+    height: 344px;
+    perspective: 1000px;
+    perspective-origin: 50% 40%;
+  }
+
+  .card {
+    width: clamp(145px, 44vw, 195px);
+    height: clamp(230px, 70vw, 300px);
+  }
+
+  .slot_center {
+    transform: translate(-50%, -50%) translateZ(70px);
+  }
+
+  .slot_left {
+    transform: translate(-50%, -50%) translateX(-72%) translateY(3%)
+      translateZ(-55px) rotateY(24deg) rotateZ(-2deg) scale(0.92);
+  }
+
+  .slot_right {
+    transform: translate(-50%, -50%) translateX(72%) translateY(3%)
+      translateZ(-55px) rotateY(-24deg) rotateZ(2deg) scale(0.92);
+  }
+
+  .slot_hidden {
+    transform: translate(-50%, -50%) translateZ(-150px) scale(0.85);
+  }
+
+  .scene1 .slot_center {
+    transform: translate(-50%, -53%) translateZ(80px) rotateZ(-1.2deg);
+  }
+
+  .scene1 .slot_left {
+    transform: translate(-50%, -47%) translateX(-78%) translateY(8%)
+      translateZ(-65px) rotateY(20deg) rotateZ(-4deg) scale(0.9);
+  }
+
+  .scene1 .slot_right {
+    transform: translate(-50%, -51%) translateX(78%) translateY(-2%)
+      translateZ(-48px) rotateY(-28deg) rotateZ(3deg) scale(0.93);
+  }
+
+  .scene2 .slot_center {
+    transform: translate(-55%, -50%) translateZ(70px);
+  }
+
+  .scene2 .slot_left {
+    transform: translate(-50%, -50%) translateX(-80%) translateY(3%)
+      translateZ(-85px) rotateY(30deg) rotateZ(-2deg) scale(0.91);
+  }
+
+  .scene2 .slot_right {
+    transform: translate(-50%, -50%) translateX(88%) translateY(4%)
+      translateZ(-40px) rotateY(-20deg) rotateZ(1.5deg) scale(0.94);
+  }
+
+  .scene3 .slot_center {
+    transform: translate(-50%, -50%) translateZ(85px) scale(1.04);
+  }
+
+  .scene3 .slot_left {
+    transform: translate(-50%, -50%) translateX(-74%) translateY(7%)
+      translateZ(-60px) rotateY(22deg) rotateZ(-1.5deg) scale(0.9);
+  }
+
+  .scene3 .slot_right {
+    transform: translate(-50%, -50%) translateX(74%) translateY(7%)
+      translateZ(-60px) rotateY(-22deg) rotateZ(1.5deg) scale(0.9);
+  }
+
+  .arch {
+    height: 380px;
+    width: 118%;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .arch,
+  .tilt,
+  .cardInner,
+  .pauseBtn {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .cardCaption {
+    animation: none;
+  }
+}

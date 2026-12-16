@@ -1,0 +1,368 @@
+.container, .container * { box-sizing: border-box; }
+
+.container {
+  --ink: #1a1a1a;
+  --ink-soft: #888;
+  --paper: #fafaf9;
+  --card: #ffffff;
+  --border: #f0ece5;
+  --live: #ff7a00;
+  --live-soft: #fff1e2;
+  --green: #2f9e44;
+  --green-soft: #eaf7ee;
+  --danger: #e34848;
+  --danger-soft: #fdeaea;
+
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--live);
+  margin: 0 0 4px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.searchBox {
+  position: relative;
+  min-width: 260px;
+  flex: 0 1 320px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b3aca1;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--live);
+}
+
+.tableWrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #aaa;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.studentCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--live-soft);
+  color: #b35900;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mutedCell {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.extraBadge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #b35900;
+  background: var(--live-soft);
+  padding: 2px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.statusCompleted {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.statusProgress {
+  background: var(--live-soft);
+  color: #b35900;
+}
+
+.actionsHead {
+  text-align: right;
+}
+
+.actionsCell {
+  display: flex;
+  gap: 8px;
+  /* justify-content: flex-end; */
+}
+
+.iconBtn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.iconBtn:hover {
+  border-color: var(--live);
+  color: var(--live);
+}
+
+.iconBtnDanger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.emptyCell {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 28px 16px;
+  font-size: 13px;
+}
+
+.mobileList {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobileCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.mobileCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.mobileStudentInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobileName {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.mobileActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mobileRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  word-break: break-word;
+}
+
+.confirmOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 14, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 110;
+}
+
+.confirmBox {
+  width: 360px;
+  max-width: 100%;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
+}
+
+.confirmTitle {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.confirmText {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cancelBtn {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: #666;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cancelBtn:hover {
+  border-color: #ccc;
+}
+
+.deleteConfirmBtn {
+  padding: 9px 18px;
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.deleteConfirmBtn:hover {
+  background: #c93a3a;
+}
+
+/* ============ RESPONSIVE ============ */
+
+@media (max-width: 1024px) {
+  .container { padding: 20px; }
+}
+
+@media (max-width: 900px) {
+  .header { align-items: stretch; }
+  .searchBox { flex: 1 1 100%; min-width: 0; }
+}
+
+@media (max-width: 768px) {
+  .container { padding: 16px; }
+  .tableWrap { display: none; }
+  .mobileList { display: flex; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 12px; border-radius: 12px; }
+  .title { font-size: 18px; }
+}
+
+@media (max-width: 360px) {
+  .mobileCardTop { flex-direction: column; align-items: stretch; }
+  .mobileActions { justify-content: flex-end; }
+}

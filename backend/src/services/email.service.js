@@ -1,0 +1,123 @@
+import nodemailer from "nodemailer";
+import env from "../config/env.js";
+
+const hasSmtp = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
+
+const transporter = hasSmtp
+  ? nodemailer.createTransport({
+      host: env.smtp.host,
+      port: env.smtp.port,
+      secure: env.smtp.port === 465,
+      auth: { user: env.smtp.user, pass: env.smtp.pass },
+    })
+  : null;
+
+export const sendMail = async ({ to, subject, html, text }) => {
+  if (!transporter) {
+    // Dev fallback: no SMTP configured — log instead of sending
+    console.log(`\n📧 [EMAIL DEV] To: ${to} | Subject: ${subject}\n${text}\n`);
+    return { dev: true };
+  }
+  return transporter.sendMail({
+    from: env.smtp.from,
+    to,
+    subject,
+    html,
+    text,
+  });
+};
+
+export const sendOtpEmail = async (email, otp, purpose = "signup") => {
+  const isReset = purpose === "password_reset";
+  const subject = isReset
+    ? "AYM Yoga School — Password Reset Code"
+    : "AYM Yoga School — Verify Your Email";
+  const text = `Your verification code is ${otp}. It expires in 10 minutes.`;
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
+      <h2 style="color:#4a5568">AYM Yoga School</h2>
+      <p>Your verification code is:</p>
+      <p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#2d3748">${otp}</p>
+      <p>This code expires in <strong>10 minutes</strong>. If you did not request it, ignore this email.</p>
+    </div>`;
+  return sendMail({ to: email, subject, html, text });
+};
+
+export const sendWelcomeEmail = async (email, name) => {
+  return sendMail({
+    to: email,
+    subject: "Welcome to AYM Yoga School",
+    text: `Hi ${name}, your account has been created successfully.`,
+    html: `<p>Hi ${name},</p><p>Your AYM Yoga School account is ready. Happy learning!</p>`,
+  });
+};
+
+const layout = (title, body) => `
+  <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#2d3748">
+    <h2 style="color:#4a5568">AYM Yoga School</h2>
+    <h3>${title}</h3>
+    ${body}
+    <hr style="border:none;border-top:1px solid #e2e8f0"/>
+    <p style="font-size:12px;color:#718096">AYM Yoga School LMS — you received this because you have an account.</p>
+  </div>`;
+
+export const sendEnrollmentEmail = async ({ to, name, courseTitle, isPaid = false }) => {
+  return sendMail({
+    to,
+    subject: `You're enrolled: ${courseTitle}`,
+    text: `Hi ${name}, you are now enrolled in ${courseTitle}. Start learning today!`,
+    html: layout(
+      "Enrollment confirmed",
+      `<p>Hi ${name},</p><p>Your enrollment in <strong>${courseTitle}</strong> is confirmed.${isPaid ? " Payment received — thank you!" : ""}</p><p>Log in to your dashboard to start learning.</p>`
+    ),
+  });
+};
+
+export const sendPaymentReceiptEmail = async ({ to, name, courseTitle, amount, currency }) => {
+  return sendMail({
+    to,
+    subject: `Payment received — ${courseTitle}`,
+    text: `Hi ${name}, we received your payment of ${currency} ${amount} for ${courseTitle}.`,
+    html: layout(
+      "Payment receipt",
+      `<p>Hi ${name},</p><p>We received your payment of <strong>${currency} ${amount}</strong> for <strong>${courseTitle}</strong>.</p><p>Your enrollment is now active.</p>`
+    ),
+  });
+};
+
+export const sendAssignmentFeedbackEmail = async ({ to, name, assignmentTitle, courseTitle, score, feedback }) => {
+  return sendMail({
+    to,
+    subject: `Assignment reviewed: ${assignmentTitle}`,
+    text: `Hi ${name}, your submission for ${assignmentTitle} (${courseTitle}) has been reviewed.${score != null ? ` Score: ${score}.` : ""}${feedback ? ` Feedback: ${feedback}` : ""}`,
+    html: layout(
+      "Assignment reviewed",
+      `<p>Hi ${name},</p><p>Your submission for <strong>${assignmentTitle}</strong> in <strong>${courseTitle}</strong> has been reviewed.${score != null ? ` Score: <strong>${score}</strong>.` : ""}</p>${feedback ? `<p>Feedback: ${feedback}</p>` : ""}`
+    ),
+  });
+};
+
+export const sendCertificateEmail = async ({ to, name, courseTitle, certificateNumber }) => {
+  return sendMail({
+    to,
+    subject: `Certificate issued: ${courseTitle}`,
+    text: `Congratulations ${name}! Your certificate for ${courseTitle} (${certificateNumber}) is ready.`,
+    html: layout(
+      "Certificate issued",
+      `<p>Congratulations ${name}!</p><p>Your certificate for <strong>${courseTitle}</strong> has been issued.</p><p>Certificate number: <strong>${certificateNumber}</strong></p><p>Download it from your dashboard.</p>`
+    ),
+  });
+};
+
+export const sendMeetingReminderEmail = async ({ to, name, title, courseTitle, scheduledAt, joinUrl }) => {
+  const when = new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  return sendMail({
+    to,
+    subject: `Reminder: ${title} — ${when}`,
+    text: `Hi ${name}, reminder: "${title}" (${courseTitle}) starts at ${when}. Join: ${joinUrl}`,
+    html: layout(
+      "Class reminder",
+      `<p>Hi ${name},</p><p>Reminder: <strong>${title}</strong> for <strong>${courseTitle}</strong> starts at <strong>${when}</strong>.</p><p><a href="${joinUrl}">Join the class</a></p>`
+    ),
+  });
+};

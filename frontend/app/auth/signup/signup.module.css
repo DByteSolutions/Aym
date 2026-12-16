@@ -1,0 +1,603 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f2ec;
+}
+
+/* ---------- Left panel (image / branding) ---------- */
+.leftPanel {
+  position: relative;
+  flex: 1;
+  max-width: 45%;
+  min-height: 100vh;
+  background:
+    linear-gradient(160deg, rgba(255, 122, 0, 0.85), rgba(26, 26, 26, 0.85)),
+    url("/images/signup-yoga.jpg") center/cover no-repeat;
+  display: flex;
+  align-items: flex-end;
+  padding: 48px;
+  flex-shrink: 0;
+}
+
+.leftOverlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%);
+}
+
+.leftContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #fff;
+  max-width: 440px;
+}
+
+.brandTag {
+  display: inline-block;
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.leftTitle {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.leftSubtitle {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+/* ---------- Right panel (form) ---------- */
+.rightPanel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  overflow-y: auto;
+}
+
+.formWrap {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #777;
+  margin: 0;
+}
+
+.link {
+  color: #ff7a00;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Social login ---------- */
+.socialRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.socialBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.socialBtn:hover {
+  background: #faf7f2;
+  border-color: #ddd5c8;
+}
+
+.facebookBtn svg {
+  color: #1877f2;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #999;
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e0d8;
+}
+
+/* ---------- Form ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.optionalTag {
+  font-weight: 400;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputIcon {
+  position: absolute;
+  left: 12px;
+  color: #aaa;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.input {
+  width: 100%;
+  padding: 11px 14px 11px 38px;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1a1a1a;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
+}
+
+.input:disabled {
+  background: #f5f2ec;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.eyeBtn:hover {
+  color: #333;
+}
+
+.verifiedIcon {
+  position: absolute;
+  right: 12px;
+  color: #4caf50;
+  flex-shrink: 0;
+}
+
+.errorText {
+  font-size: 12px;
+  color: #e53935;
+  font-weight: 500;
+}
+
+.hintText {
+  font-size: 12px;
+  color: #999;
+}
+
+/* Email + verify button row */
+.emailRow {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.emailRow .inputWrap {
+  flex: 1;
+}
+
+.otpRow {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 4px;
+}
+
+.otpRow .inputWrap {
+  flex: 1;
+}
+
+.verifyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 18px;
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.verifyBtn:hover:not(:disabled) {
+  background: #333;
+}
+
+.verifyBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Captcha (static "I'm not a robot") ---------- */
+.captchaBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: #fff;
+}
+
+.captchaLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  user-select: none;
+}
+
+.captchaLabel input[type="checkbox"] {
+  display: none;
+}
+
+.checkboxCustom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  color: #4caf50;
+  flex-shrink: 0;
+  transition: border-color 0.2s;
+}
+
+.captchaLabel input:checked+.checkboxCustom {
+  border-color: #4caf50;
+}
+
+.captchaLogo {
+  color: #ccc;
+  flex-shrink: 0;
+}
+
+/* ---------- Submit ---------- */
+.submitBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: #e56e00;
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.terms {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ---------- Success state ---------- */
+.successBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 20px;
+  background: #fff;
+  border: 1px solid #e8f5e9;
+  border-radius: 14px;
+}
+
+.successIcon {
+  color: #4caf50;
+  margin-bottom: 4px;
+}
+
+.successBox h3 {
+  font-size: 18px;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.successBox p {
+  font-size: 14px;
+  color: #777;
+  margin: 0;
+}
+
+/* ================= Responsive breakpoints ================= */
+
+/* Large laptop */
+@media (max-width: 1280px) {
+  .leftPanel {
+    padding: 40px;
+  }
+
+  .leftTitle {
+    font-size: 28px;
+  }
+}
+
+/* Small laptop / tablet landscape - narrower image panel */
+@media (max-width: 1100px) {
+  .leftPanel {
+    max-width: 40%;
+  }
+
+  .rightPanel {
+    padding: 40px 24px;
+  }
+}
+
+/* Tablet portrait - stack image on top, form below */
+@media (max-width: 900px) {
+  .page {
+    flex-direction: column;
+  }
+
+  .leftPanel {
+    max-width: 100%;
+    min-height: 260px;
+    padding: 32px 28px;
+  }
+
+  .leftContent {
+    max-width: 100%;
+  }
+
+  .leftTitle {
+    font-size: 24px;
+  }
+
+  .leftSubtitle {
+    font-size: 14px;
+  }
+
+  .rightPanel {
+    padding: 32px 20px 48px;
+  }
+
+  .fieldRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}
+
+/* Large phones - single column fields */
+@media (max-width: 640px) {
+  .leftPanel {
+    min-height: 200px;
+    padding: 24px 20px;
+  }
+
+  .leftTitle {
+    font-size: 20px;
+  }
+
+  .leftSubtitle {
+    display: none;
+  }
+
+  .formWrap {
+    gap: 20px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .fieldRow {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .emailRow {
+    flex-direction: column;
+  }
+
+  .verifyBtn {
+    padding: 11px 18px;
+  }
+
+  .otpRow {
+    flex-direction: column;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .leftPanel {
+    min-height: 160px;
+    padding: 20px 16px;
+  }
+
+  .brandTag {
+    font-size: 11px;
+    padding: 5px 12px;
+  }
+
+  .leftTitle {
+    font-size: 18px;
+  }
+
+  .rightPanel {
+    padding: 24px 16px 40px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .socialBtn {
+    font-size: 13px;
+    padding: 11px 14px;
+  }
+
+  .input {
+    font-size: 13px;
+    padding: 10px 12px 10px 36px;
+  }
+
+  .submitBtn {
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  .captchaBox {
+    padding: 10px 12px;
+  }
+
+  .captchaLabel {
+    font-size: 13px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 340px) {
+  .leftPanel {
+    min-height: 130px;
+  }
+
+  .leftTitle {
+    font-size: 16px;
+  }
+}

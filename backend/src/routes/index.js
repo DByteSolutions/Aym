@@ -1,0 +1,40 @@
+import { Router } from "express";
+import authRoutes from "./auth.routes.js";
+import adminRoutes from "./admin.routes.js";
+import courseRoutes from "./course.routes.js";
+import studentRoutes from "./student.routes.js";
+import paymentRoutes from "./payment.routes.js";
+import blogRoutes from "./blog.routes.js";
+import contactRoutes from "./contact.routes.js";
+import meetingRoutes from "./meeting.routes.js";
+import assignmentRoutes from "./assignment.routes.js";
+import recordedClassRoutes from "./recordedClass.routes.js";
+import instructorRoutes from "./instructor.routes.js";
+import mediaRoutes from "./media.routes.js";
+
+const router = Router();
+
+/**
+* Health Check Route
+*/
+router.get("/health", (req, res) => {
+res.status(200).json({
+  success: true,
+  message: "AYM Yoga School LMS API is running",
+});
+});
+
+router.use("/auth", authRoutes);
+router.use("/admin", adminRoutes);
+router.use("/courses", courseRoutes);
+router.use("/user", studentRoutes);
+router.use("/payment", paymentRoutes);
+router.use("/blogs", blogRoutes);
+router.use("/contact", contactRoutes);
+router.use("/meetings", meetingRoutes);
+router.use("/assignments", assignmentRoutes);
+router.use("/recorded-classes", recordedClassRoutes);
+router.use("/instructor", instructorRoutes);
+router.use("/media", mediaRoutes);
+
+export default router;

@@ -1,0 +1,88 @@
+import { z } from "zod";
+
+const optStr = (max = 5000) => z.string().trim().max(max).optional();
+
+const lessonSchema = z.looseObject({
+  id: z.string().optional(),
+  _id: z.string().optional(),
+  moduleId: z.string().optional(),
+  title: z.string().trim().min(1, "Lesson title is required").max(200),
+  description: optStr(2000),
+  videoUrl: optStr(1000),
+  resources: z.array(z.string()).optional(),
+  type: z.enum(["video", "quiz"]).optional(),
+  quiz: z.looseObject({
+    questions: z.array(z.looseObject({
+      id: z.string().optional(),
+      question: z.string(),
+      options: z.array(z.string()),
+      correctAnswer: z.number(),
+      explanation: z.string().optional(),
+      points: z.number().optional(),
+    })).optional(),
+    passingScore: z.number().optional(),
+  }).nullable().optional(),
+  isPreview: z.boolean().optional(),
+  order: z.number().optional(),
+  duration: optStr(50),
+  status: z.enum(["draft", "published"]).optional(),
+});
+
+const moduleSchema = z.looseObject({
+  id: z.string().optional(),
+  _id: z.string().optional(),
+  moduleNumber: z.number().optional(),
+  title: z.string().trim().min(1, "Module title is required").max(200),
+  description: optStr(2000),
+  duration: optStr(50),
+  lessons: z.array(lessonSchema).optional(),
+});
+
+const priceSchema = z.looseObject({
+  oldPrice: z.number().min(0).optional(),
+  newPrice: z.number().min(0).optional(),
+  currency: optStr(10),
+  startingFromLabel: optStr(100),
+});
+
+// Loose object so rich content sections (hero, intro, aims, dates, etc.)
+// pass through untouched — the course builder owns their shape.
+export const coursePayloadSchema = z.looseObject({
+  title: optStr(150),
+  courseName: optStr(150),
+  slug: optStr(200),
+  courseType: z.enum(["paid", "free"]).optional(),
+  status: z.enum(["draft", "active", "inactive"]).optional(),
+  category: optStr(80),
+  level: optStr(80),
+  duration: optStr(80),
+  certification: optStr(200),
+  yogaStyle: optStr(200),
+  language: optStr(80),
+  thumbnail: optStr(1000),
+  heroImage: optStr(1000),
+  heroImageAlt: optStr(300),
+  shortDescription: optStr(2000),
+  fullDescription: optStr(20000),
+  instructorId: optStr(50),
+  price: priceSchema.optional(),
+  priceUSD: z.number().min(0).optional(),
+  hero: z.any().optional(),
+  intro: z.any().optional(),
+  aims: z.any().optional(),
+  dates: z.any().optional(),
+  ashtangaHatha: z.any().optional(),
+  programs: z.any().optional(),
+  faq: z.array(z.any()).optional(),
+  seo: z.any().optional(),
+  modules: z.array(moduleSchema).optional(),
+});
+
+export const courseListQuerySchema = z.looseObject({
+  search: optStr(100),
+  category: optStr(80),
+  level: optStr(80),
+  courseType: z.enum(["paid", "free"]).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});

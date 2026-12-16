@@ -1,0 +1,244 @@
+.container {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  z-index: 1000;
+}
+
+.floatWrap {
+  position: relative;
+  display: flex;
+}
+
+.pulseRing {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: rgba(37, 211, 102, 0.4);
+  z-index: -1;
+}
+
+.iconButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    0 2px 4px rgba(0, 0, 0, 0.05);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.whatsapp {
+  background: linear-gradient(145deg, #25d366, #128c7e);
+  box-shadow:
+    0 4px 16px rgba(37, 211, 102, 0.35),
+    0 2px 4px rgba(37, 211, 102, 0.15);
+}
+
+.whatsapp:hover {
+  box-shadow:
+    0 6px 24px rgba(37, 211, 102, 0.45),
+    0 2px 4px rgba(37, 211, 102, 0.2);
+}
+
+.chatbot {
+  background: linear-gradient(145deg, #6c5ce7, #4a3db8);
+  box-shadow:
+    0 4px 16px rgba(108, 92, 231, 0.35),
+    0 2px 4px rgba(108, 92, 231, 0.15);
+}
+
+.chatbot:hover {
+  box-shadow:
+    0 6px 24px rgba(108, 92, 231, 0.45),
+    0 2px 4px rgba(108, 92, 231, 0.2);
+}
+
+.chatbotActive {
+  background: linear-gradient(145deg, #4a3db8, #3a2d9e);
+  box-shadow:
+    0 0 0 4px rgba(108, 92, 231, 0.2),
+    0 4px 16px rgba(108, 92, 231, 0.4);
+}
+
+/* Scroll to Top - Orange Theme */
+.scrollTop {
+  background: linear-gradient(145deg, #ff8c00, #e67e00);
+  box-shadow:
+    0 4px 16px rgba(255, 140, 0, 0.4),
+    0 2px 4px rgba(255, 140, 0, 0.15);
+  width: 48px;
+  height: 48px;
+}
+
+.scrollTop:hover {
+  box-shadow:
+    0 6px 24px rgba(255, 140, 0, 0.55),
+    0 2px 4px rgba(255, 140, 0, 0.2);
+}
+
+/* Chat Panel */
+.chatPanel {
+  position: fixed;
+  right: 24px;
+  bottom: 210px;
+  width: 300px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chatPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #6c5ce7, #4a3db8);
+  color: #fff;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.chatPanelClose {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.chatPanelClose:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.chatPanelBody {
+  padding: 24px 20px;
+  background: #fafafa;
+}
+
+.chatPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.chatAvatar {
+  font-size: 48px;
+  margin-bottom: 12px;
+  background: linear-gradient(145deg, #6c5ce7, #4a3db8);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+
+.chatPlaceholder p {
+  font-size: 15px;
+  color: #1a1a2e;
+  font-weight: 600;
+  margin: 0;
+}
+
+.chatSubtext {
+  font-size: 13px !important;
+  color: #6b7280 !important;
+  font-weight: 400 !important;
+  margin-top: 4px !important;
+}
+
+.chatChips {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.chip {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.chip:hover {
+  background: #6c5ce7;
+  color: #fff;
+  border-color: #6c5ce7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .container {
+    right: 16px;
+    bottom: 16px;
+    gap: 12px;
+  }
+
+  .iconButton {
+    width: 50px;
+    height: 50px;
+  }
+
+  .scrollTop {
+    width: 44px;
+    height: 44px;
+  }
+
+  .chatPanel {
+    width: calc(100vw - 32px);
+    right: 16px;
+    bottom: 190px;
+  }
+
+  .chatPanelBody {
+    padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .floatWrap,
+  .pulseRing {
+    animation: none !important;
+  }
+}

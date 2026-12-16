@@ -1,0 +1,1382 @@
+.page {
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Header card ---------- */
+
+.headerCard {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.avatarWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarEditBtn {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  color: #fff;
+  border: 2px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.avatarEditBtn:hover {
+  background: #333;
+}
+
+.headerInfo {
+  flex: 1;
+  min-width: 180px;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 4px;
+}
+
+.role {
+  font-size: 13px;
+  color: #888;
+  margin: 0 0 6px;
+}
+
+.email {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #555;
+  margin: 0;
+}
+
+.headerStats {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.statBadge {
+  background: #faf7f2;
+  border: 1px solid #f0ece5;
+  border-radius: 10px;
+  padding: 8px 16px;
+  text-align: center;
+  min-width: 72px;
+}
+
+.statValue {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #999;
+}
+
+/* ---------- Tabs ---------- */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #777;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tab:hover {
+  background: #f5f2ec;
+  color: #333;
+}
+
+.activeTab {
+  background: #ff7a00;
+  color: #fff;
+}
+
+.activeTab:hover {
+  background: #ff7a00;
+  color: #fff;
+}
+
+/* ---------- Panel ---------- */
+
+.panel {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.panelTitle {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 4px;
+}
+
+.panelSubtitle {
+  font-size: 13px;
+  color: #888;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+/* ---------- Form ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #444;
+}
+
+.input,
+.textarea {
+  padding: 10px 12px;
+  border: 1px solid #e8e4dd;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: #ff7a00;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.charCount {
+  align-self: flex-end;
+  font-size: 11px;
+  color: #aaa;
+}
+
+.inputWithIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputIcon {
+  position: absolute;
+  left: 12px;
+  color: #aaa;
+  pointer-events: none;
+}
+
+.inputWithIcon .input {
+  padding-left: 36px;
+}
+
+.disabledInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #faf7f2;
+  border: 1px solid #f0ece5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.disabledInputIcon {
+  color: #bbb;
+  flex-shrink: 0;
+}
+
+.disabledInput {
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 13.5px;
+  color: #888;
+  flex: 1;
+  min-width: 0;
+}
+
+.lockedTag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #999;
+  background: #f0ece5;
+  padding: 3px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.passwordInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInputWrap .input {
+  padding-right: 38px;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.eyeBtn:hover {
+  color: #555;
+}
+
+.rulesList {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.ruleItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.ruleItem svg {
+  opacity: 0.4;
+}
+
+.ruleValid {
+  color: #4caf50;
+}
+
+.ruleValid svg {
+  opacity: 1;
+}
+
+.errorMsg {
+  font-size: 12.5px;
+  color: #c62828;
+  background: #ffebee;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  border-top: 1px solid #f5f2ec;
+  margin-top: 4px;
+  padding-top: 16px;
+}
+
+.savedMsg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4caf50;
+}
+
+.primaryBtn {
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.primaryBtn:hover {
+  background: #e56e00;
+}
+
+/* ---------- Purchased courses tab ---------- */
+
+.coursesHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.coursesHeaderRow .panelTitle,
+.coursesHeaderRow .panelSubtitle {
+  margin-bottom: 0;
+}
+
+.totalSpent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: #faf7f2;
+  border: 1px solid #f0ece5;
+  padding: 8px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.totalSpent svg {
+  color: #ff7a00;
+}
+
+.courseList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.courseRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.courseRowThumb {
+  width: 84px;
+  height: 60px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffd9b0, #ff7a00);
+  flex-shrink: 0;
+}
+
+.courseRowInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.courseRowTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 3px;
+}
+
+.courseRowInstructor {
+  font-size: 12px;
+  color: #888;
+  margin: 0 0 8px;
+}
+
+.courseRowMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: #999;
+}
+
+.courseRowMeta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.statusTag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+
+.statusInProgress {
+  background: #fff3e0;
+  color: #ff7a00;
+}
+
+.statusCompleted {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.miniProgressBar {
+  margin-top: 8px;
+  height: 4px;
+  background: #f0ece5;
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 220px;
+}
+
+.miniProgressFill {
+  height: 100%;
+  background: #ff7a00;
+  border-radius: 2px;
+}
+
+.courseRowActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.continueBtn {
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.continueBtn:hover {
+  background: #e56e00;
+}
+
+.certBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  background: #fff;
+  color: #1a1a1a;
+  border: 1px solid #e8e4dd;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.certBtn:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+/* ---------- Active subscriptions tab ---------- */
+
+.subscriptionGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.subscriptionCard {
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.subscriptionTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.planName {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.planDesc {
+  font-size: 12.5px;
+  color: #888;
+  margin: 0 0 14px;
+}
+
+.statusPill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.statusActive {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.statusExpired {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.statusCancelled {
+  background: #f0ece5;
+  color: #888;
+}
+
+.subscriptionMeta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metaLabel {
+  font-size: 10.5px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.metaValue {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.subscriptionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid #f5f2ec;
+}
+
+.autoRenewTag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #666;
+}
+
+.manageBtn {
+  background: #fff;
+  border: 1px solid #e8e4dd;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #1a1a1a;
+  transition: all 0.2s;
+}
+
+.manageBtn:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+/* ---------- Upcoming live classes tab ---------- */
+
+.liveClassList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.liveClassRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.dateBox {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #faf7f2;
+  border: 1px solid #f0ece5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dateDay {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ff7a00;
+  line-height: 1;
+}
+
+.dateMonth {
+  font-size: 10px;
+  font-weight: 600;
+  color: #999;
+  text-transform: uppercase;
+}
+
+.liveClassInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.liveClassTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 3px;
+}
+
+.liveClassCourse {
+  font-size: 12px;
+  color: #888;
+  margin: 0 0 6px;
+}
+
+.liveClassMeta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: #999;
+}
+
+.liveClassMeta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4caf50;
+  display: inline-block;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.5);
+  }
+
+  70% {
+    box-shadow: 0 0 0 6px rgba(76, 175, 80, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+  }
+}
+
+.joinBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.joinBtn:hover {
+  background: #e56e00;
+}
+
+.joinBtnLive {
+  background: #4caf50;
+}
+
+.joinBtnLive:hover {
+  background: #43a047;
+}
+
+.reminderBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e8e4dd;
+  color: #1a1a1a;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.reminderBtn:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+/* ---------- Certificates tab ---------- */
+
+.certGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.certCard {
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.certCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff7a00, #ffb066);
+}
+
+.certIconWrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff3e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff7a00;
+}
+
+.certCourseTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.certInstructor {
+  font-size: 12px;
+  color: #888;
+  margin: 0;
+}
+
+.certMetaRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #999;
+  padding-top: 8px;
+  border-top: 1px solid #f5f2ec;
+}
+
+.certId {
+  font-family: monospace;
+  color: #777;
+}
+
+.certActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.certDownloadBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.certDownloadBtn:hover {
+  background: #e56e00;
+}
+
+.certVerifyBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e8e4dd;
+  color: #1a1a1a;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.certVerifyBtn:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+/* ---------- Payment history tab ---------- */
+
+.paymentSummary {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.paymentSummaryCard {
+  flex: 1;
+  min-width: 140px;
+  background: #faf7f2;
+  border: 1px solid #f0ece5;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.paymentSummaryLabel {
+  font-size: 11px;
+  color: #999;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.paymentSummaryValue {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.paymentList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paymentRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.paymentIconWrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #faf7f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff7a00;
+  flex-shrink: 0;
+}
+
+.paymentInfo {
+  flex: 1;
+  min-width: 140px;
+}
+
+.paymentDesc {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 2px;
+}
+
+.paymentMeta {
+  font-size: 11.5px;
+  color: #999;
+}
+
+.paymentAmount {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  min-width: 80px;
+  text-align: right;
+}
+
+.paymentStatusPill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.paymentSuccess {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.paymentFailed {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.paymentPending {
+  background: #fff3e0;
+  color: #ff7a00;
+}
+
+.invoiceBtn {
+  background: none;
+  border: 1px solid #e8e4dd;
+  color: #666;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.invoiceBtn:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+/* ---------- Course progress tab ---------- */
+
+.progressList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.progressCard {
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.progressTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.progressTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 3px;
+}
+
+.progressInstructor {
+  font-size: 12px;
+  color: #888;
+  margin: 0;
+}
+
+.progressPercent {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ff7a00;
+}
+
+.progressBarLarge {
+  height: 8px;
+  background: #f0ece5;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progressBarLargeFill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff7a00, #ffb066);
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.progressFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.progressStats {
+  display: flex;
+  gap: 16px;
+  font-size: 11.5px;
+  color: #999;
+  flex-wrap: wrap;
+}
+
+.progressStats span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.continueBtnSmall {
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.continueBtnSmall:hover {
+  background: #e56e00;
+}
+
+/* ---------- Empty state ---------- */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.emptyIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #faf7f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ccc;
+  margin-bottom: 14px;
+}
+
+.emptyTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  margin: 0 0 4px;
+}
+
+.emptyDesc {
+  font-size: 12.5px;
+  color: #999;
+  margin: 0;
+  max-width: 280px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 700px) {
+  .page {
+    padding: 16px 0;
+    gap: 16px;
+  }
+
+  .headerCard {
+    padding: 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .headerStats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .statBadge {
+    flex: 1;
+    min-width: unset;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+
+  .coursesHeaderRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .totalSpent {
+    justify-content: center;
+  }
+
+  .courseRow {
+    flex-wrap: wrap;
+  }
+
+  .courseRowThumb {
+    width: 100%;
+    height: 100px;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .tab {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+    padding: 10px 8px;
+    font-size: 12.5px;
+  }
+
+  .courseRowActions {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .continueBtn,
+  .certBtn {
+    flex: 1;
+  }
+
+  .formFooter {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .primaryBtn {
+    width: 100%;
+  }
+
+  /* Subscriptions */
+  .subscriptionMeta {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .subscriptionFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manageBtn {
+    width: 100%;
+  }
+
+  /* Live classes */
+  .liveClassRow {
+    flex-wrap: wrap;
+  }
+
+  .joinBtn,
+  .reminderBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Certificates */
+  .certGrid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Payments */
+  .paymentRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .paymentAmount {
+    text-align: left;
+  }
+
+  .invoiceBtn {
+    justify-content: center;
+  }
+
+  /* Progress */
+  .progressTop {
+    flex-direction: column;
+  }
+
+  .continueBtnSmall {
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 20px;
+  }
+
+  .name {
+    font-size: 18px;
+  }
+
+  .headerStats {
+    gap: 8px;
+  }
+
+  .statBadge {
+    padding: 6px 8px;
+  }
+
+  .subscriptionMeta {
+    grid-template-columns: 1fr;
+  }
+
+  .dateBox {
+    width: 48px;
+    height: 48px;
+  }
+
+  .tab {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,207 @@
+.section {
+  --ink: #1a1a1a;
+  --ink-soft: #888;
+  --paper: #fafaf9;
+  --card: #ffffff;
+  --border: #f0ece5;
+  --live: #ff7a00;
+  --live-soft: #fff1e2;
+  --danger: #e34848;
+  --danger-soft: #fdeaea;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sectionHint {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: -10px 0 0;
+}
+
+.formRow {
+  display: flex;
+  flex-direction: column;
+}
+
+.formRow2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.formRow3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.formLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.formInput,
+.formTextarea,
+.formSelect {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+}
+
+.formInput:focus,
+.formTextarea:focus,
+.formSelect:focus {
+  outline: none;
+  border-color: var(--live);
+}
+
+.formTextarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.repeatCard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--paper);
+}
+
+.repeatCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.repeatCardLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--live);
+}
+
+.repeatList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.iconBtn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: #666;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.iconBtn:hover {
+  border-color: var(--live);
+  color: var(--live);
+}
+
+.iconBtnDanger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.iconGroup {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.addBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px dashed var(--live);
+  background: var(--live-soft);
+  color: var(--live);
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.addBtn:hover {
+  background: #ffe3c2;
+}
+
+.tagInput {
+  display: flex;
+  gap: 8px;
+}
+
+.tagInput .formInput {
+  flex: 1;
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--live-soft);
+  color: #b35900;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip button {
+  display: flex;
+  background: none;
+  border: none;
+  color: #b35900;
+  cursor: pointer;
+  padding: 0;
+}
+
+.disabledNote {
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 640px) {
+  .formRow2, .formRow3 { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,413 @@
+
+
+.topbar {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  min-height: 64px;
+  padding: 0 20px;
+  background: #fff;
+  border-bottom: 1px solid #f0ece5;
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  width: 100%;
+}
+
+.menuToggle {
+  display: none;
+  border: none;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  padding: 4px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.iconBtn {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.iconBtn:hover {
+  background: #f5f2ec;
+  color: #333;
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.divider {
+  width: 1px;
+  height: 26px;
+  background: #f0ece5;
+  flex-shrink: 0;
+}
+
+/* ===== Notifications ===== */
+.notifWrapper {
+  position: relative;
+}
+
+.notifDropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -8px;
+  width: 360px;
+  max-width: 90vw;
+  background: #ffffff;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  z-index: 50;
+  animation: notifFadeIn 0.15s ease-out;
+}
+
+@keyframes notifFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notifHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 8px;
+}
+
+.notifHeaderTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.markAllBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #ff7a00;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.markAllBtn:hover {
+  text-decoration: underline;
+}
+
+.notifList {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notifItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  border-bottom: 1px solid #f6f6f6;
+  position: relative;
+  transition: background 0.15s ease;
+}
+
+.notifItem:hover {
+  background: #fafafa;
+}
+
+.notifItem:last-child {
+  border-bottom: none;
+}
+
+.notifItemUnread {
+  background: #fff8f2;
+}
+
+.notifItemUnread:hover {
+  background: #fff2e6;
+}
+
+.notifIconWrap {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notifBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.notifTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.notifMessage {
+  font-size: 12.5px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.notifTime {
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.notifDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff7a00;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.notifEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: #999;
+  font-size: 13px;
+}
+
+.notifFooter {
+  padding: 10px 16px;
+  border-top: 1px solid #f0f0f0;
+  text-align: center;
+}
+
+.notifViewAll {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ff7a00;
+  text-decoration: none;
+}
+
+.notifViewAll:hover {
+  text-decoration: underline;
+}
+
+/* ===== Profile dropdown ===== */
+.userWrapper {
+  position: relative;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px 6px 4px 4px;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.user:hover {
+  background: #f5f2ec;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.userName {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: #999;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 190px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  z-index: 50;
+  animation: notifFadeIn 0.15s ease-out;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: #444;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dropdownItem:hover {
+  background: #f5f2ec;
+  color: #1a1a1a;
+}
+
+.dropdownItem:last-child {
+  color: #e34848;
+}
+
+.dropdownItem:last-child:hover {
+  background: #fdeaea;
+}
+
+.dropdownDivider {
+  height: 1px;
+  background: #f0ece5;
+  margin: 4px 0;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .topbar {
+    height: 58px;
+    min-height: 58px;
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .menuToggle {
+    display: flex;
+  }
+
+  .right {
+    gap: 8px;
+  }
+
+  .iconBtn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .divider {
+    height: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .userName {
+    display: none;
+  }
+
+  .user {
+    padding: 4px;
+    gap: 0;
+  }
+
+  .notifDropdown {
+    right: -50px;
+    width: 320px;
+  }
+
+  .dropdown {
+    width: 170px;
+  }
+}
+
+@media (max-width: 360px) {
+  .notifDropdown {
+    right: -70px;
+    width: 280px;
+  }
+}

@@ -1,0 +1,105 @@
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+      trim: true,
+      maxlength: 80,
+    },
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
+    phone: {
+      type: String,
+      required: [true, "Phone number is required"],
+      trim: true,
+    },
+    dob: {
+      type: Date,
+    },
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+      minlength: 8,
+      select: false,
+    },
+    role: {
+      type: String,
+      enum: ["user", "instructor", "admin"],
+      default: "user",
+    },
+    // Instructor profile (only used when role === "instructor")
+    instructorType: {
+      type: String,
+      enum: ["full-time", "guest"],
+    },
+    specializations: {
+      type: [String],
+      default: [],
+    },
+    bio: {
+      type: String,
+      default: "",
+    },
+    courseIds: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Course",
+      },
+    ],
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    refreshTokenHash: {
+      type: String,
+      default: "",
+      select: false,
+    },
+    avatar: {
+      type: String,
+      default: "",
+    },
+  },
+  { timestamps: true }
+);
+
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 12);
+});
+
+userSchema.methods.comparePassword = async function (candidate) {
+  return bcrypt.compare(candidate, this.password);
+};
+
+userSchema.methods.toPublicJSON = function () {
+  return {
+    id: this._id.toString(),
+    name: this.name,
+    email: this.email,
+    phone: this.phone,
+    role: this.role,
+    avatar: this.avatar,
+    bio: this.bio || "",
+    dob: this.dob || null,
+    isEmailVerified: this.isEmailVerified,
+    createdAt: this.createdAt,
+  };
+};
+
+const User = mongoose.model("User", userSchema);
+
+export default User;

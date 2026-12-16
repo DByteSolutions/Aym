@@ -1,0 +1,804 @@
+.container {
+  padding: 20px;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.headerStats {
+  display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.statBadge {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 10px;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.statValue {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #999;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  color: #888;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Top Grid */
+.topGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  border: 1px solid #f0ece5;
+  min-width: 0;
+}
+
+.cardLabel {
+  font-size: 12px;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.courseName {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 4px 0 14px;
+  color: #1a1a1a;
+}
+
+.progressRow {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: #666;
+  margin-top: 6px;
+}
+
+.meta {
+  font-size: 13px;
+  color: #777;
+  margin: 2px 0;
+}
+
+.primaryBtn {
+  margin-top: 14px;
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.primaryBtn:hover {
+  background: #e56e00;
+}
+
+.rowBtns {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.linkBtn {
+  background: none;
+  border: none;
+  color: #ff7a00;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+/* Section */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.sectionIcon {
+  color: #ff7a00;
+  flex-shrink: 0;
+}
+
+.sectionSubtitle {
+  font-size: 12px;
+  color: #999;
+  font-weight: 400;
+}
+
+/* Quick Access */
+.quickAccessSection {
+  margin-bottom: 32px;
+}
+
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.quickItem {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 18px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #444;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  text-align: center;
+}
+
+.quickItem:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.1);
+}
+
+/* Course Grid */
+.recommendedSection,
+.trendingSection {
+  margin-bottom: 32px;
+}
+
+.courseGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.courseCard {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.courseCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.courseThumbnail {
+  position: relative;
+  height: 280px;
+  background: #f5f2ec;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.thumbnailImage {
+  object-fit: cover;
+}
+
+/* Lock Badge - Top Right Corner */
+.lockBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.lockBadge svg {
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+/* Trending Badge - Top Right Corner */
+.trendingBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #ff7a00;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+/* When both badges are present (trending + not enrolled), stack them */
+.trendingBadge+.lockBadge {
+  top: 36px;
+}
+
+.courseInfo {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.courseCardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.courseCardInstructor {
+  font-size: 12px;
+  color: #888;
+  margin: 0 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.courseMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  min-height: 24px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.students {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #888;
+}
+
+.level {
+  background: #f5f2ec;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  text-transform: capitalize;
+  color: #666;
+}
+
+/* Course card action row: Demo + View Course side by side */
+.courseActions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.viewBtnLink {
+  flex: 1;
+  display: flex;
+  text-decoration: none;
+}
+
+.viewBtn {
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  color: #ff7a00;
+  border: 1.5px solid #ff7a00;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.viewBtn:hover {
+  background: #ff7a00;
+  color: #fff;
+}
+
+.demoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 12px;
+  background: #f5f2ec;
+  color: #444;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.demoBtn:hover {
+  background: #fff;
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+.demoBtn svg {
+  flex-shrink: 0;
+}
+
+/* Filter */
+.filterToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.filterToggle:hover {
+  border-color: #ff7a00;
+  color: #ff7a00;
+}
+
+.filterToggle .rotate {
+  transform: rotate(180deg);
+  transition: transform 0.3s;
+}
+
+.filterPanel {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 14px;
+  border: 1px solid #f0ece5;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.searchInput:focus {
+  border-color: #ff7a00;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filterLabel {
+  font-size: 13px;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.filterButtons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  padding: 4px 12px;
+  background: #f5f2ec;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.filterBtn:hover {
+  background: #e8e4dd;
+}
+
+.activeFilter {
+  background: #ff7a00;
+  color: #fff;
+}
+
+.activeFilter:hover {
+  background: #e56e00;
+}
+
+.clearFilters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.clearFilters:hover {
+  color: #ff7a00;
+}
+
+.noResults {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #999;
+  padding: 40px 0;
+}
+
+/* Recent Activity */
+.activitySection {
+  margin-top: 8px;
+}
+
+.activityCard {
+  background: #fff;
+  border: 1px solid #f0ece5;
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activityRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #444;
+  padding: 4px 0;
+  flex-wrap: wrap;
+}
+
+.activityRow>span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.activityDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4caf50;
+  flex-shrink: 0;
+}
+
+.activityTime {
+  margin-left: auto;
+  color: #999;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* Meta items for course cards */
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #888;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ============ RESPONSIVE - ADJUSTS NUMBER OF CARDS PER ROW ============ */
+
+/* Large screens - 4 columns (default) */
+@media (min-width: 1201px) {
+  .courseGrid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Medium-large screens - 3 columns */
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .courseGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+}
+
+/* Tablets - 2 columns */
+@media (max-width: 1024px) {
+  .topGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .courseGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .quickGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Small tablets - 2 columns */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+
+  .headerStats {
+    width: 100%;
+  }
+
+  .statBadge {
+    flex: 1;
+    padding: 8px 10px;
+  }
+
+  .topGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .courseGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .quickGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+  }
+
+  .filterRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .searchInput {
+    min-width: unset;
+  }
+
+  .filterGroup {
+    justify-content: space-between;
+  }
+
+  .activityTime {
+    margin-left: 0;
+    width: 100%;
+    padding-left: 18px;
+  }
+}
+
+/* Large phones - 2 columns */
+@media (max-width: 600px) {
+  .courseGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .quickGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .quickItem {
+    padding: 14px 6px;
+    font-size: 11px;
+  }
+
+  .courseThumbnail {
+    height: 140px;
+  }
+
+  .statBadge {
+    padding: 6px 8px;
+  }
+
+  .statValue {
+    font-size: 17px;
+  }
+
+  .statLabel {
+    font-size: 10px;
+  }
+
+  .rowBtns {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .rowBtns .primaryBtn {
+    width: 100%;
+  }
+
+  .courseMeta {
+    gap: 8px;
+  }
+
+  /* Stack Demo + View Course on very tight cards */
+  .courseActions {
+    flex-direction: column;
+  }
+
+  .demoBtn {
+    width: 100%;
+  }
+}
+
+/* Small phones - 1 column */
+@media (max-width: 400px) {
+  .container {
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .headerStats {
+    gap: 10px;
+  }
+
+  .courseGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .quickGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filterButtons {
+    width: 100%;
+  }
+
+  .filterBtn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .primaryBtn {
+    width: 100%;
+  }
+
+  .courseThumbnail {
+    height: 160px;
+  }
+}

@@ -1,0 +1,242 @@
+.page {
+  padding: 32px;
+  padding-bottom: 100px;
+  background: #f5f2ec;
+  min-height: 100vh;
+}
+
+.header {
+  margin-bottom: 20px;
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #6b6b6b;
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.section {
+  background: #fff;
+  border: 1px solid #e5e0d8;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  margin: 10px 0 6px;
+}
+
+.label:first-child {
+  margin-top: 0;
+}
+
+.input,
+.textarea,
+.pointsInput,
+.optionInput {
+  border: 1px solid #e5e0d8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fdfcfa;
+}
+
+.input:focus,
+.textarea:focus,
+.optionInput:focus {
+  outline: none;
+  border-color: #ff7a00;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.questionsSection {
+  margin-bottom: 20px;
+}
+
+.questionsSectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.addQuestionBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.addQBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff2e5;
+  color: #ff7a00;
+  border: 1px solid #ffd8b0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.addQBtn:hover {
+  background: #ffe5c7;
+}
+
+.emptyHint {
+  font-size: 13px;
+  color: #999;
+  padding: 20px;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #e5e0d8;
+  border-radius: 12px;
+}
+
+.questionCard {
+  background: #fff;
+  border: 1px solid #e5e0d8;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.questionCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.questionBadge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff7a00;
+  background: #fff2e5;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.removeBtn {
+  background: none;
+  border: none;
+  color: #d9363e;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.pointsRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pointsRow .label {
+  margin: 10px 0 0;
+}
+
+.pointsInput {
+  width: 70px;
+}
+
+.optionsBlock {
+  margin-top: 6px;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.optionInput {
+  flex: 1;
+}
+
+.removeOptBtn,
+.addOptBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.addOptBtn {
+  color: #ff7a00;
+  margin-top: 2px;
+}
+
+.footerBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #e5e0d8;
+  padding: 14px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footerHint {
+  font-size: 13px;
+  color: #6b6b6b;
+}
+
+.saveBtn {
+  background: #ff7a00;
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.saveBtn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.notFound {
+  padding: 60px;
+  text-align: center;
+}

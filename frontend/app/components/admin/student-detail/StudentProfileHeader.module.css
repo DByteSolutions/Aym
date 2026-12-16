@@ -1,0 +1,96 @@
+.header {
+  --ink: #1a1a1a;
+  --ink-soft: #888;
+  --paper: #fafaf9;
+  --card: #ffffff;
+  --border: #f0ece5;
+  --live: #ff7a00;
+  --live-soft: #fff1e2;
+
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  gap: 18px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--live-soft);
+  color: #b35900;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.name {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.contactRow {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.contactItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metaLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #aaa;
+}
+
+.metaValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--live);
+}
+
+@media (max-width: 640px) {
+  .header { flex-direction: column; }
+}

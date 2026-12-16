@@ -1,0 +1,144 @@
+import mongoose from "mongoose";
+import Meeting from "../models/Meeting.model.js";
+import Enrollment from "../models/Enrollment.model.js";
+import ApiError from "../utils/ApiError.js";
+
+const toJSON = (doc) => {
+  const o = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  return {
+    id: String(o._id),
+    title: o.title,
+    description: o.description || "",
+    courseId: o.course ? String(o.course._id || o.course) : "",
+    courseTitle: o.course?.title || o.courseName || "",
+    courseName: o.courseName || "",
+    level: o.level || "beginner",
+    platform: o.platform,
+    joinUrl: o.joinUrl,
+    meetingId: o.meetingId || "",
+    passcode: o.passcode || "",
+    scheduledAt: o.scheduledAt,
+    scheduledDate: o.scheduledAt ? new Date(o.scheduledAt).toISOString().slice(0, 10) : "",
+    scheduledTime: o.scheduledAt
+      ? new Date(o.scheduledAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+      : "",
+    startDateTime: o.scheduledAt,
+    durationMinutes: o.durationMinutes,
+    instructor: o.instructor ? String(o.instructor._id || o.instructor) : "",
+    instructorName: o.instructor?.name || "",
+    status: o.status,
+    createdAt: o.createdAt,
+  };
+};
+
+/* ---------------- admin ---------------- */
+
+export const adminList = async ({ courseId, status, search } = {}) => {
+  const query = {};
+  if (mongoose.isValidObjectId(courseId)) query.course = courseId;
+  if (["upcoming", "live", "ended"].includes(status)) query.status = status;
+  if (search) query.title = { $regex: search, $options: "i" };
+  const meetings = await Meeting.find(query)
+    .populate("course", "title")
+    .populate("instructor", "name")
+    .sort({ scheduledAt: 1 })
+    .limit(500)
+    .lean();
+  return meetings.map(toJSON);
+};
+
+const cleanData = (data) => {
+  const out = { ...data };
+  if (out.courseId !== undefined) {
+    out.course = mongoose.isValidObjectId(out.courseId) ? out.courseId : null;
+    delete out.courseId;
+  }
+  if (out.scheduledAt) out.scheduledAt = new Date(out.scheduledAt);
+  return out;
+};
+
+export const adminCreate = async (data, userId) => {
+  const meeting = await Meeting.create({ ...cleanData(data), instructor: userId });
+  return toJSON(await Meeting.findById(meeting._id).populate("course", "title").populate("instructor", "name").lean());
+};
+
+export const adminUpdate = async (id, data) => {
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid meeting ID");
+  const meeting = await Meeting.findById(id);
+  if (!meeting) throw new ApiError(404, "Meeting not found");
+  const clean = cleanData(data);
+  delete clean.courseId;
+  Object.assign(meeting, clean);
+  await meeting.save();
+  return toJSON(await Meeting.findById(id).populate("course", "title").populate("instructor", "name").lean());
+};
+
+export const adminDelete = async (id) => {
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid meeting ID");
+  const meeting = await Meeting.findById(id);
+  if (!meeting) throw new ApiError(404, "Meeting not found");
+  await meeting.deleteOne();
+};
+
+/* ---------------- student ---------------- */
+
+// Meetings for courses the student is enrolled in (plus unassigned/global ones)
+export const myMeetings = async (userId, { scope = "upcoming" } = {}) => {
+  const enrollments = await Enrollment.find({
+    user: userId,
+    status: { $in: ["active", "completed"] },
+  }).select("course");
+  const courseIds = enrollments.map((e) => e.course);
+
+  const query = {
+    $or: [{ course: { $in: courseIds } }, { course: null }, { course: { $exists: false } }],
+  };
+  if (scope === "upcoming") query.scheduledAt = { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
+  if (scope === "past") query.scheduledAt = { $lt: new Date() };
+
+  const meetings = await Meeting.find(query)
+    .populate("course", "title")
+    .populate("instructor", "name")
+    .sort({ scheduledAt: 1 })
+    .limit(200)
+    .lean();
+  return meetings.map(toJSON);
+};
+
+export const courseMeetings = async (userId, courseIdOrSlug) => {
+  const Course = (await import("../models/Course.model.js")).default;
+  const course = await Course.findOne(
+    mongoose.isValidObjectId(courseIdOrSlug)
+      ? { $or: [{ _id: courseIdOrSlug }, { slug: courseIdOrSlug }] }
+      : { slug: courseIdOrSlug }
+  ).select("_id");
+  if (!course) throw new ApiError(404, "Course not found");
+
+  const enrolled = await Enrollment.exists({
+    user: userId,
+    course: course._id,
+    status: { $in: ["active", "completed"] },
+  });
+  if (!enrolled) throw new ApiError(403, "Enroll in this course to see its meetings");
+
+  const meetings = await Meeting.find({ course: course._id })
+    .populate("instructor", "name")
+    .sort({ scheduledAt: 1 })
+    .lean();
+  return meetings.map(toJSON);
+};
+
+/* ---------------- instructor ---------------- */
+
+export const instructorList = async (userId, courseIds = []) => {
+  const or = [{ instructor: userId }];
+  const valid = courseIds.filter((i) => mongoose.isValidObjectId(i));
+  if (valid.length) or.push({ course: { $in: valid.map((i) => new mongoose.Types.ObjectId(i)) } });
+  const meetings = await Meeting.find({ $or: or })
+    .populate("course", "title")
+    .populate("instructor", "name")
+    .sort({ scheduledAt: 1 })
+    .limit(300)
+    .lean();
+  return meetings.map(toJSON);
+};

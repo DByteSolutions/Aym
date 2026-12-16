@@ -1,0 +1,258 @@
+.hero {
+  position: relative;
+  background: radial-gradient(
+    ellipse at 70% 27%,
+    #fffdf8 0%,
+    #f9f0e6 45%,
+    #eadbca 100%
+  );
+  overflow: hidden;
+}
+
+.inner {
+  max-width: 1500px;
+  margin: 0 auto;
+  min-height: 760px;
+  padding: 0 5vw;
+  display: grid;
+  grid-template-columns: 36% 64%;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+/* ---------- Left content ---------- */
+
+.content {
+  position: relative;
+  z-index: 5;
+  padding: 48px 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #68585a;
+}
+
+.eyebrowLine {
+  display: inline-block;
+  width: 34px;
+  height: 2px;
+  background: #ba1e2e;
+  border-radius: 2px;
+}
+
+.headline {
+  margin: 0 0 24px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(46px, 5.25vw, 78px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: #302426;
+}
+
+.headline em {
+  font-style: italic;
+  color: #ae2631;
+}
+
+.description {
+  margin: 0 0 34px;
+  max-width: 420px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: #68585a;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 15px 34px;
+  border-radius: 999px;
+  background: #ba1e2e;
+  color: #fffdf8;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 14px 28px -12px rgba(186, 30, 46, 0.55);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.primaryBtn:hover {
+  background: #a31727;
+  transform: translateY(-2px);
+  box-shadow: 0 20px 34px -12px rgba(186, 30, 46, 0.6);
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1px solid #d6b6ae;
+  background: rgba(255, 250, 244, 0.6);
+  color: #4a2129;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.secondaryBtn:hover {
+  border-color: #ba1e2e;
+  color: #ba1e2e;
+  background: #fffdf8;
+  transform: translateY(-2px);
+}
+
+.practiceName {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ae2631;
+  opacity: 0.75;
+  transition: opacity 0.4s ease;
+}
+
+/* ---------- Right gallery ---------- */
+
+.galleryWrap {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+/* ---------- Bottom divider ---------- */
+
+.bottomBar {
+  position: relative;
+  z-index: 5;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 5vw 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: #68585a;
+}
+
+.bottomBar::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 5vw;
+  right: 5vw;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    #e8dbd1 18%,
+    #e8dbd1 82%,
+    transparent
+  );
+}
+
+.bottomLeft {
+  font-weight: 600;
+}
+
+.bottomRight {
+  font-style: italic;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1100px) {
+  .inner {
+    grid-template-columns: 38% 62%;
+    min-height: 680px;
+  }
+
+  .headline {
+    font-size: clamp(42px, 6vw, 60px);
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 720px) {
+  .inner {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-top: 44px;
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+
+  .content {
+    padding: 0;
+    text-align: center;
+  }
+
+  .eyebrow {
+    justify-content: center;
+  }
+
+  .description {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+
+  .headline {
+    font-size: clamp(42px, 10.5vw, 64px);
+  }
+
+  .practiceName {
+    margin-bottom: 8px;
+  }
+
+  .galleryWrap {
+    margin-top: 8px;
+  }
+
+  .bottomBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-bottom: 22px;
+  }
+
+  .bottomRight {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .bottomRight {
+    display: none;
+  }
+}

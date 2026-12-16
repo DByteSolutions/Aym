@@ -1,0 +1,143 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px dashed #f0ece5;
+  border-radius: 10px;
+  background: #fafaf9;
+  padding: 22px 14px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dropzone:hover,
+.dropzoneActive {
+  border-color: #ff7a00;
+  background: #fff1e2;
+}
+
+.dropzoneIcon {
+  color: #ff7a00;
+}
+
+.dropzoneText {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #444;
+}
+
+.dropzoneHint {
+  font-size: 11px;
+  color: #999;
+}
+
+.preview {
+  position: relative;
+  border: 1px solid #f0ece5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+
+.previewImage {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  display: block;
+  background: #fafaf9;
+}
+
+.previewVideo {
+  width: 100%;
+  max-height: 220px;
+  display: block;
+  background: #000;
+}
+
+.previewActions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.previewBtn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  border-radius: 8px;
+  color: #444;
+  cursor: pointer;
+}
+
+.previewBtn:hover {
+  background: #fff;
+  color: #ff7a00;
+}
+
+.previewBtnDanger:hover {
+  color: #e34848;
+}
+
+.urlToggle {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #ff7a00;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.urlToggle:hover {
+  text-decoration: underline;
+}
+
+.urlInput {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 11px;
+  border: 1px solid #f0ece5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1a1a1a;
+  width: 100%;
+}
+
+.urlInput:focus {
+  outline: none;
+  border-color: #ff7a00;
+}
+
+.errorText {
+  font-size: 11.5px;
+  color: #e34848;
+  font-weight: 600;
+}
+
+.fileName {
+  font-size: 11px;
+  color: #888;
+  word-break: break-all;
+}

@@ -1,0 +1,26 @@
+import ApiError from "../utils/ApiError.js";
+import { verifyToken } from "../utils/generateToken.js";
+import env from "../config/env.js";
+import User from "../models/User.model.js";
+import asyncHandler from "../utils/asyncHandler.js";
+
+const authMiddleware = asyncHandler(async (req, res, next) => {
+  const token = req.cookies?.[env.cookie.name];
+  if (!token) throw new ApiError(401, "Authentication required");
+
+  let payload;
+  try {
+    payload = verifyToken(token);
+  } catch {
+    throw new ApiError(401, "Invalid or expired session");
+  }
+
+  const user = await User.findById(payload.id);
+  if (!user) throw new ApiError(401, "User no longer exists");
+  if (user.isActive === false) throw new ApiError(403, "This account has been disabled");
+
+  req.user = user;
+  next();
+});
+
+export default authMiddleware;
