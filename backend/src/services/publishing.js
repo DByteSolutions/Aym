@@ -101,7 +101,8 @@ export const templates = {
   ...home(DEFAULT_CONTENT),
   openingAnimation: {
     enabled: true,
-    duration: 1000,
+    duration: 3300,
+    refreshDuration: 1000,
     logo: "/aym-yoga-school-logo.png",
     backgroundColor: "#faf4e9",
     accentColor: "#bc8d5c",
@@ -234,6 +235,8 @@ export function validate(key, input) {
     }));
   if (key === "navigation" && Array.isArray(normalized?.items))
     normalized.items = normalized.items.map((x) => ({ children: [], ...x }));
+  if (key === "openingAnimation" && normalized && typeof normalized === "object")
+    normalized.refreshDuration ??= 1000;
   const result = schemas.get(key)?.safeParse(normalized);
   if (!result?.success)
     throw new ApiError(
@@ -266,6 +269,8 @@ export function validate(key, input) {
   if (key === "openingAnimation") {
     if (d.duration < 500 || d.duration > 10000)
       throw new ApiError(400, "Animation duration must be between 500ms and 10000ms");
+    if (d.refreshDuration < 500 || d.refreshDuration > 10000)
+      throw new ApiError(400, "Refresh duration must be between 500ms and 10000ms");
     if (!["once-per-session", "every-visit"].includes(d.playbackMode))
       throw new ApiError(400, "Invalid playback mode");
   }

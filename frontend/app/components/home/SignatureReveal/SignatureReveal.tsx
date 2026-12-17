@@ -6,6 +6,7 @@ import styles from "./SignatureReveal.module.css";
 export interface OpeningAnimationConfig {
   enabled?: boolean;
   duration?: number;
+  refreshDuration?: number;
   logo?: string;
   backgroundColor?: string;
   accentColor?: string;
@@ -25,6 +26,10 @@ interface Props {
 // keeps the flag, so the animation never replays while browsing the site.
 let playedThisPageLoad = false;
 
+// Per-tab flag. sessionStorage survives a refresh but not a new tab, which is
+// exactly the "first visit vs reload" split the durations below key off.
+const SEEN_KEY = "aym-opening-seen";
+
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => {
   const c = clamp(x);
@@ -35,7 +40,11 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function SignatureReveal({ config, onComplete, previewNonce }: Props) {
   const enabled = config?.enabled !== false;
-  const totalMs = Math.max(500, Math.min(10000, config?.duration ?? 1000));
+  const firstMs = Math.max(500, Math.min(10000, config?.duration ?? 3300));
+  const refreshMs = Math.max(
+    500,
+    Math.min(10000, config?.refreshDuration ?? 1000),
+  );
   const logoSrc = config?.logo || "/aym-yoga-school-logo.png";
   const bg = config?.backgroundColor || "#faf4e9";
   const accent = config?.accentColor || "#bc8d5c";
@@ -75,6 +84,18 @@ export default function SignatureReveal({ config, onComplete, previewNonce }: Pr
       return;
     }
 
+    // First load in this tab plays the full reveal; every reload after that
+    // plays the short variant.
+    let seenBefore = false;
+    if (!isPreview) {
+      try {
+        seenBefore = sessionStorage.getItem(SEEN_KEY) === "1";
+      } catch {
+        seenBefore = false;
+      }
+    }
+    const totalMs = seenBefore ? refreshMs : firstMs;
+
     if (
       !isPreview &&
       playbackMode === "once-per-session" &&
@@ -113,6 +134,11 @@ export default function SignatureReveal({ config, onComplete, previewNonce }: Pr
       }
 
       if (!isPreview) {
+        try {
+          sessionStorage.setItem(SEEN_KEY, "1");
+        } catch {
+          /* private mode — keep replaying the full reveal */
+        }
         navLogoEl = document.querySelector("header a img");
         if (navLogoEl) {
           navLogoEl.style.opacity = "0";
@@ -231,7 +257,7 @@ export default function SignatureReveal({ config, onComplete, previewNonce }: Pr
       cancelAnimationFrame(rafId);
       restoreHeaderLogo();
     };
-  }, [enabled, totalMs, logoSrc, playbackMode, previewNonce]);
+  }, [enabled, firstMs, refreshMs, logoSrc, playbackMode, previewNonce]);
 
   if (!visible) return null;
 
