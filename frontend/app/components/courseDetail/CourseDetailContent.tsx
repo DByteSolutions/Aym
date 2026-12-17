@@ -118,8 +118,16 @@ const toCourseDetail = (c: any, related: any[] = []): CourseDetail => {
 export default function CourseDetailContent({ id, basePath }: Props) {
   const router = useRouter();
   const [course, setCourse] = useState<CourseDetail | null>(null);
+  const [rawCourse, setRawCourse] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+
+  const [currency, setCurrency] = useState<"INR" | "USD">("USD");
+  const [accommodationType, setAccommodationType] = useState<
+    "dormitory" | "shared" | "private" | "luxury" | "course-only" | ""
+  >("");
+  const [batchId, setBatchId] = useState("");
+  const [paymentMode, setPaymentMode] = useState<"full" | "deposit">("full");
 
   const [openSections, setOpenSections] = useState<Set<string>>(new Set());
   const [learnExpanded, setLearnExpanded] = useState(false);
@@ -140,7 +148,16 @@ export default function CourseDetailContent({ id, basePath }: Props) {
         } catch {}
         if (cancelled) return;
         const detail = toCourseDetail(c, related);
+        setRawCourse(c);
         setCourse(detail);
+        const hasInr = Boolean(c.pricing?.inr?.amount || c.pricing?.inr?.minAmount || c.pricing?.inr?.min || c.price?.newPrice);
+        const hasUsd = Boolean(c.pricing?.usd?.amount || c.pricing?.usd?.minAmount || c.pricing?.usd?.min || c.priceUSD);
+        if (hasUsd) setCurrency("USD");
+        else if (hasInr) setCurrency("INR");
+        const firstAcc = c.pricing?.accommodations?.find((a: any) => a.available !== false);
+        if (firstAcc?.type) setAccommodationType(firstAcc.type);
+        const firstBatch = c.batches?.find((b: any) => b.status === "available" || b.status === "limited" || b.status === "open" || b.status === "filling-fast");
+        if (firstBatch?.id) setBatchId(firstBatch.id);
         if (detail.curriculum[0]) {
           setOpenSections(new Set([detail.curriculum[0].id]));
         }
@@ -207,14 +224,49 @@ export default function CourseDetailContent({ id, basePath }: Props) {
   const alreadyInCart = isInCart(course.id);
   const isDashboardContext = basePath.includes("studentdashboard");
 
+  const accommodations: any[] = (rawCourse?.pricing?.accommodations || []).filter(
+    (a: any) => a.available !== false,
+  );
+  const batches: any[] = rawCourse?.batches || [];
+  const policy =
+    rawCourse?.paymentPolicy && typeof rawCourse.paymentPolicy === "object"
+      ? rawCourse.paymentPolicy
+      : null;
+  const selectedAccObj = accommodations.find((a) => a.type === accommodationType) || null;
+  const selectedBatchObj = batches.find((b) => b.id === batchId) || null;
+  const isEnquire =
+    rawCourse?.pricing?.pricingStatus === "enquire" ||
+    rawCourse?.bookingAvailable === false;
+  const resolvedCourseFee =
+    currency === "USD"
+      ? selectedAccObj?.priceUSD ?? selectedAccObj?.usd ?? rawCourse?.pricing?.usd?.amount ?? rawCourse?.pricing?.usd?.minAmount ?? rawCourse?.pricing?.usd?.min ?? rawCourse?.priceUSD ?? 0
+      : selectedAccObj?.priceINR ?? selectedAccObj?.inr ?? rawCourse?.pricing?.inr?.amount ?? rawCourse?.pricing?.inr?.minAmount ?? rawCourse?.pricing?.inr?.min ?? course.price ?? 0;
+  const depositFee =
+    paymentMode === "deposit" && policy?.allowAdvanceDeposit
+      ? currency === "USD"
+        ? policy.depositAmountUSD || 0
+        : policy.depositAmountINR || 0
+      : 0;
+  const payableAmount =
+    paymentMode === "deposit" && depositFee > 0
+      ? Math.min(depositFee, resolvedCourseFee || depositFee)
+      : resolvedCourseFee;
+  const currencySymbol = currency === "USD" ? "$" : "₹";
+
   const handleAddToCart = () => {
-    if (alreadyInCart) return;
+    if (alreadyInCart || isEnquire || payableAmount <= 0) return;
     addToCart({
       id: course.id,
       title: course.title,
       instructor: course.instructor,
-      price: course.price,
-      originalPrice: course.originalPrice,
+      price: payableAmount,
+      originalPrice: resolvedCourseFee || course.originalPrice,
+      currency,
+      accommodationType: (accommodationType || undefined) as any,
+      accommodationLabel: selectedAccObj?.label || "",
+      batchId: batchId || undefined,
+      batchLabel: selectedBatchObj?.label || "",
+      paymentMode,
     });
   };
 
@@ -530,29 +582,170 @@ export default function CourseDetailContent({ id, basePath }: Props) {
               <span className={styles.previewLabel}>Preview this course</span>
             </div>
 
-            <div className={styles.priceBlock}>
-              <span className={styles.priceNowBig}>
-                ₹{course.price.toLocaleString()}
-              </span>
-              <span className={styles.priceOldBig}>
-                ₹{course.originalPrice.toLocaleString()}
-              </span>
-              <span className={styles.discountTag}>
-                {course.discountPercent}% off
-              </span>
-            </div>
+            {isEnquire || (!resolvedCourseFee && rawCourse?.courseType !== "free") ? (
+              <div style={{ padding: "12px 0" }}>
+                <p style={{ fontSize: 18, fontWeight: 700, color: "#1f2937", margin: "0 0 6px" }}>
+                  Enquire for Pricing
+                </p>
+                <p style={{ fontSize: 13, color: "#6b7280", margin: "0 0 12px" }}>
+                  Fee schedule for this programme requires admissions confirmation.
+                </p>
+                <button
+                  className={styles.enrollBtn}
+                  onClick={() => router.push("/contact-us")}
+                >
+                  Enquire Now
+                </button>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                  {(["INR", "USD"] as const).map((cur) => (
+                    <button
+                      key={cur}
+                      type="button"
+                      onClick={() => setCurrency(cur)}
+                      style={{
+                        flex: 1,
+                        padding: "6px 10px",
+                        borderRadius: 8,
+                        border: currency === cur ? "1.5px solid #ff7a00" : "1px solid #e5e7eb",
+                        background: currency === cur ? "#fff4e8" : "#fff",
+                        color: currency === cur ? "#b45309" : "#4b5563",
+                        fontWeight: 600,
+                        fontSize: 12,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {cur === "INR" ? "₹ INR (Domestic)" : "$ USD (International)"}
+                    </button>
+                  ))}
+                </div>
 
-            <button className={styles.enrollBtn} onClick={handleEnrollNow}>
-              {isDashboardContext ? "Continue Learning" : "Enroll Now"}
-            </button>
-            <button
-              className={styles.cartBtn}
-              onClick={handleAddToCart}
-              disabled={alreadyInCart}
-            >
-              <ShoppingCart size={15} />
-              {alreadyInCart ? "Added to Cart" : "Add to Cart"}
-            </button>
+                {accommodations.length > 0 && (
+                  <div style={{ marginBottom: 10 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                      Accommodation
+                    </label>
+                    <select
+                      value={accommodationType}
+                      onChange={(e) => setAccommodationType(e.target.value as any)}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13 }}
+                    >
+                      {accommodations.map((a) => (
+                        <option key={a.type} value={a.type}>
+                          {a.label || a.type}{" "}
+                          {currency === "USD"
+                            ? (a.priceUSD ?? a.usd) ? `($${(a.priceUSD ?? a.usd).toLocaleString()})` : "(USD N/A)"
+                            : (a.priceINR ?? a.inr) ? `(₹${(a.priceINR ?? a.inr).toLocaleString("en-IN")})` : "(INR N/A)"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {batches.length > 0 && (
+                  <div style={{ marginBottom: 10 }}>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                      Select Batch
+                    </label>
+                    <select
+                      value={batchId}
+                      onChange={(e) => setBatchId(e.target.value)}
+                      style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13 }}
+                    >
+                      {batches.map((b) => (
+                        <option key={b.id} value={b.id} disabled={b.status === "full" || b.status === "closed"}>
+                          {b.label || `${b.startDate} – ${b.endDate}`} ({b.status})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {policy?.allowAdvanceDeposit && (
+                  <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMode("full")}
+                      style={{
+                        flex: 1,
+                        padding: "6px 8px",
+                        borderRadius: 8,
+                        border: paymentMode === "full" ? "1.5px solid #2f5d50" : "1px solid #e5e7eb",
+                        background: paymentMode === "full" ? "#ecfdf5" : "#fff",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Full Fee
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMode("deposit")}
+                      style={{
+                        flex: 1,
+                        padding: "6px 8px",
+                        borderRadius: 8,
+                        border: paymentMode === "deposit" ? "1.5px solid #2f5d50" : "1px solid #e5e7eb",
+                        background: paymentMode === "deposit" ? "#ecfdf5" : "#fff",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Reserve ({currency === "USD" ? `$${policy.depositAmountUSD}` : `₹${policy.depositAmountINR}`})
+                    </button>
+                  </div>
+                )}
+
+                <div className={styles.priceBlock}>
+                  <span className={styles.priceNowBig}>
+                    {payableAmount > 0
+                      ? `${currencySymbol}${payableAmount.toLocaleString()}`
+                      : "Enquire for Pricing"}
+                  </span>
+                  {paymentMode === "deposit" && resolvedCourseFee > payableAmount && (
+                    <span style={{ fontSize: 12, color: "#4b5563" }}>
+                      of {currencySymbol}{resolvedCourseFee.toLocaleString()} total
+                    </span>
+                  )}
+                  {paymentMode === "full" && course.originalPrice > resolvedCourseFee && currency === "INR" && (
+                    <>
+                      <span className={styles.priceOldBig}>
+                        ₹{course.originalPrice.toLocaleString()}
+                      </span>
+                      <span className={styles.discountTag}>
+                        {course.discountPercent}% off
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {policy?.balanceDuePolicy && (
+                  <p style={{ fontSize: 12, color: "#6b7280", margin: "0 0 10px", lineHeight: 1.4 }}>
+                    {policy.balanceDuePolicy}
+                  </p>
+                )}
+
+                <button
+                  className={styles.enrollBtn}
+                  onClick={handleEnrollNow}
+                  disabled={payableAmount <= 0}
+                >
+                  {isDashboardContext ? "Continue Learning" : paymentMode === "deposit" ? "Reserve Seat" : "Enroll Now"}
+                </button>
+                <button
+                  className={styles.cartBtn}
+                  onClick={handleAddToCart}
+                  disabled={alreadyInCart || payableAmount <= 0}
+                >
+                  <ShoppingCart size={15} />
+                  {alreadyInCart ? "Added to Cart" : "Add to Cart"}
+                </button>
+              </>
+            )}
 
             <div className={styles.sidebarActions}>
               {/* <button className={styles.iconTextBtn}>

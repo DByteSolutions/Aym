@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -7,11 +9,12 @@ import { getPublicCourses } from "@/app/lib/studentApi";
 import styles from "./ExploreCourses.module.css";
 
 const CATEGORIES = [
-  { id: "all", label: "All practices" },
-  { id: "teacher-training", label: "Yoga Teacher Training" },
-  { id: "ashtanga", label: "Ashtanga Yoga" },
-  { id: "pranayama", label: "Pranayama" },
-  { id: "meditation", label: "Meditation" },
+  { id: "all", label: "All programmes" },
+  { id: "residential", label: "Residential TTC" },
+  { id: "specialized", label: "Specialized TTC" },
+  { id: "online", label: "Online Yoga" },
+  { id: "retreats", label: "Retreats & Workshops" },
+  { id: "ayush", label: "AYUSH & College" },
 ];
 
 const FALLBACK_IMAGES = [
@@ -24,10 +27,11 @@ const FALLBACK_IMAGES = [
 ];
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  "teacher-training": ["teacher training", "ttc", "200", "300"],
-  ashtanga: ["ashtanga"],
-  pranayama: ["pranayama", "breath", "prana"],
-  meditation: ["meditation", "mindfulness", "dhyana"],
+  residential: ["residential teacher training", "100 hour", "200 hour yoga teacher", "300 hour yoga teacher", "500 hour yoga teacher"],
+  specialized: ["specialized training", "kundalini", "prenatal", "ayurveda teacher training", "hatha yoga teacher", "ashtanga vinyasa"],
+  online: ["online yoga", "live online", "recorded"],
+  retreats: ["retreat", "sound healing", "holidays", "inner awakening", "meditation"],
+  ayush: ["ayush", "college", "diploma", "m.a.", "certificate course"],
 };
 
 interface PublicCourse {
@@ -40,6 +44,12 @@ interface PublicCourse {
   heroImage?: string;
   thumbnail?: string;
   price?: { newPrice?: number; oldPrice?: number };
+  priceUSD?: number;
+  pricing?: {
+    pricingStatus?: string;
+    inr?: { amount?: number; minAmount?: number; label?: string };
+    usd?: { amount?: number; minAmount?: number; label?: string };
+  };
   courseType?: string;
   instructorName?: string;
   duration?: string;
@@ -54,6 +64,8 @@ function matchesCategory(course: PublicCourse, catId: string): boolean {
 }
 
 export default function ExploreCourses() {
+  const copy = useCopy("exploreCourses");
+
   const [courses, setCourses] = useState<PublicCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCat, setActiveCat] = useState("all");
@@ -65,10 +77,16 @@ export default function ExploreCourses() {
       .finally(() => setLoading(false));
   }, []);
 
-  const visible = useMemo(
-    () => courses.filter((c) => matchesCategory(c, activeCat)),
-    [courses, activeCat]
-  );
+  const visible = useMemo(() => {
+    const filtered = courses.filter((c) => matchesCategory(c, activeCat));
+    return [...filtered].sort((a, b) => {
+      const aUsd = a.pricing?.usd?.amount ?? a.pricing?.usd?.minAmount ?? a.priceUSD ?? 0;
+      const bUsd = b.pricing?.usd?.amount ?? b.pricing?.usd?.minAmount ?? b.priceUSD ?? 0;
+      const aIsRes = (a.category || "").includes("Residential") ? 2 : aUsd > 0 ? 1 : 0;
+      const bIsRes = (b.category || "").includes("Residential") ? 2 : bUsd > 0 ? 1 : 0;
+      return bIsRes - aIsRes;
+    });
+  }, [courses, activeCat]);
 
   return (
     <section className={styles.section}>
@@ -76,14 +94,9 @@ export default function ExploreCourses() {
         <div className={styles.head}>
           <div>
             <p className={styles.eyebrow}>
-              <span className={styles.eyebrowLine} aria-hidden="true" />
-              Our Courses
-            </p>
-            <h2 className={styles.title}>Explore our courses</h2>
-            <p className={styles.subtitle}>
-              Traditional teachings, modern guidance — choose a path that fits
-              your practice.
-            </p>
+              <span className={styles.eyebrowLine} aria-hidden="true" />{copy.text1 ?? "Our Courses"}</p>
+            <h2 className={styles.title}>{copy.text2 ?? "Explore our courses"}</h2>
+            <p className={styles.subtitle}>{copy.text3 ?? "Traditional teachings, modern guidance — choose a path that fits your practice."}</p>
           </div>
 
           <nav className={styles.pills} aria-label="Course categories">
@@ -109,9 +122,8 @@ export default function ExploreCourses() {
           </div>
         ) : visible.length === 0 ? (
           <div className={styles.empty}>
-            <p>No courses in this category yet.</p>
-            <Link href="/all-courses" className={styles.emptyLink}>
-              Browse all courses <ArrowRight size={15} />
+            <p>{copy.text4 ?? "No courses in this category yet."}</p>
+            <Link href={copy.href5 ?? "/all-courses"} className={styles.emptyLink}>{copy.text6 ?? "Browse all courses "}<ArrowRight size={15} />
             </Link>
           </div>
         ) : (
@@ -121,9 +133,11 @@ export default function ExploreCourses() {
                 course.heroImage ||
                 course.thumbnail ||
                 FALLBACK_IMAGES[i % FALLBACK_IMAGES.length];
-              const price = course.price?.newPrice ?? 0;
+              const price = course.pricing?.inr?.amount ?? course.pricing?.inr?.minAmount ?? course.price?.newPrice ?? 0;
+              const usdPrice = course.pricing?.usd?.amount ?? course.pricing?.usd?.minAmount ?? course.priceUSD ?? 0;
               const oldPrice = course.price?.oldPrice ?? 0;
-              const isFree = course.courseType === "free" || price === 0;
+              const isFree = course.courseType === "free";
+              const isEnquire = !isFree && (course.pricing?.pricingStatus === "enquire" || (price === 0 && usdPrice === 0));
               const href = course.slug ? `/course/${course.slug}` : "/all-courses";
               return (
                 <Link key={course.slug ?? course.id ?? i} href={href} className={styles.card}>
@@ -138,7 +152,7 @@ export default function ExploreCourses() {
                     <span className={styles.cardBadge}>
                       {course.category || course.level || "Yoga"}
                     </span>
-                    {isFree && <span className={styles.freeTag}>Free</span>}
+                    {isFree && <span className={styles.freeTag}>{copy.text7 ?? "Free"}</span>}
                   </div>
                   <div className={styles.cardBody}>
                     <h3 className={styles.cardTitle}>
@@ -152,6 +166,13 @@ export default function ExploreCourses() {
                       <span className={styles.price}>
                         {isFree ? (
                           "Free"
+                        ) : isEnquire ? (
+                          "Enquire for Pricing"
+                        ) : usdPrice > 0 ? (
+                          <>
+                            ${usdPrice.toLocaleString()}
+                            {price > 0 ? ` · ₹${price.toLocaleString("en-IN")}` : ""}
+                          </>
                         ) : (
                           <>
                             ₹{price.toLocaleString("en-IN")}
@@ -177,8 +198,7 @@ export default function ExploreCourses() {
         )}
 
         <div className={styles.moreWrap}>
-          <Link href="/all-courses" className={styles.moreLink}>
-            View all courses <ArrowRight size={16} />
+          <Link href={copy.href8 ?? "/all-courses"} className={styles.moreLink}>{copy.text9 ?? "View all courses "}<ArrowRight size={16} />
           </Link>
         </div>
       </div>

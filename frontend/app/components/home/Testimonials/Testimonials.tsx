@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -11,10 +13,10 @@ type Testimonial = {
   image: string;
   quote: string;
   rating: number;
-  course: string;
+  course: string; video?:string;
 };
 
-const testimonials: Testimonial[] = [
+const originaltestimonials: Testimonial[] = [
   {
     id: "r1",
     name: "Priya Sharma",
@@ -89,6 +91,13 @@ const quoteVariants = {
 };
 
 export default function Testimonials() {
+  const copy = useCopy<Record<string,string> & {testimonials:typeof originaltestimonials}>("testimonials");
+  const testimonials = copy.testimonials ?? originaltestimonials;
+  return testimonials.length?<Stories key={JSON.stringify(testimonials)} testimonials={testimonials}/>:null
+}
+function Stories({testimonials}:{testimonials:Testimonial[]}){
+  const copy=useCopy("testimonials");
+
   const [[active, direction], setActiveState] = useState<[number, number]>([
     0, 1,
   ]);
@@ -140,9 +149,7 @@ export default function Testimonials() {
 
       <div className={styles.header}>
         <span className={styles.eyebrow}>
-          <span className={styles.eyebrowDot} />
-          STUDENT STORIES
-        </span>
+          <span className={styles.eyebrowDot} />{copy.text1 ?? "STUDENT STORIES"}</span>
         <span className={styles.counter}>
           {String(active + 1).padStart(2, "0")}
           <span className={styles.counterSlash}>/</span>
@@ -197,7 +204,7 @@ export default function Testimonials() {
 
         {/* ---------- Right: quote ---------- */}
         <div className={styles.quoteCol}>
-          <span className={styles.quoteMark}>&ldquo;</span>
+          <span className={styles.quoteMark}>{copy.text2 ?? "&ldquo;"}</span>
 
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
@@ -209,7 +216,7 @@ export default function Testimonials() {
               exit="exit"
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             >
-              <p className={styles.quote}>{current.quote}</p>
+              {current.video&&<video controls src={current.video} style={{maxWidth:"100%"}}/>}<p className={styles.quote}>{current.quote}</p>
               <div className={styles.person}>
                 <span className={styles.personLine} />
                 <div>

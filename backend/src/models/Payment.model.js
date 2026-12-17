@@ -38,6 +38,10 @@ const paymentSchema = new mongoose.Schema(
     orderId: { type: String }, // razorpay order id / stripe payment intent id
     paymentId: { type: String }, // razorpay payment id / stripe payment id
     signature: { type: String },
+    paymentMode: { type: String, enum: ["full", "deposit"], default: "full" },
+    accommodationType: { type: String, default: "" },
+    batchId: { type: String, default: "" },
+    pricingSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
     raw: { type: mongoose.Schema.Types.Mixed, default: {} },
     paidAt: { type: Date },
   },

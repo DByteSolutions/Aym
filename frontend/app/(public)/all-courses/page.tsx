@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -48,6 +50,8 @@ interface Course {
   certificate: boolean;
   lifetimeAccess: boolean;
   price: number;
+  priceUSD?: number;
+  pricingStatus?: string;
   originalPrice?: number;
   discount?: number;
   trending?: boolean;
@@ -59,11 +63,15 @@ interface Course {
   sessions?: number;
 }
 
+const FALLBACK_COURSE_IMG =
+  "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=900&auto=format&fit=crop";
+
 // Map API course payloads to the card shape used by this page.
 const toCourseCard = (api: any): Course => {
   const price = api.price || {};
-  const newPrice = price.newPrice ?? 0;
-  const oldPrice = price.oldPrice ?? 0;
+  const newPrice = api.pricing?.inr?.amount ?? api.pricing?.inr?.minAmount ?? api.pricing?.inr?.min ?? price.newPrice ?? 0;
+  const oldPrice = api.pricing?.inr?.maxAmount ?? api.pricing?.inr?.max ?? price.oldPrice ?? 0;
+  const usdPrice = api.pricing?.usd?.amount ?? api.pricing?.usd?.minAmount ?? api.pricing?.usd?.min ?? api.priceUSD ?? 0;
   const modules: any[] = api.modules || [];
   const lessons = modules.reduce(
     (n: number, m: any) => n + (m.lessons?.length || 0),
@@ -84,7 +92,7 @@ const toCourseCard = (api: any): Course => {
     slug: api.slug || api.id,
     title: api.courseName || api.title || "",
     description: api.shortDescription || api.fullDescription || "",
-    image: api.heroImage || api.thumbnail || "",
+    image: api.heroImage || api.thumbnail || FALLBACK_COURSE_IMG,
     category: api.category || "Yoga",
     durationDays: daysMatch ? parseInt(daysMatch[1], 10) : undefined,
     durationHours: hoursMatch ? parseInt(hoursMatch[1], 10) : undefined,
@@ -101,6 +109,8 @@ const toCourseCard = (api: any): Course => {
     certificate: !!api.certification,
     lifetimeAccess: true,
     price: newPrice,
+    priceUSD: usdPrice,
+    pricingStatus: api.pricing?.pricingStatus || "verified",
     originalPrice: oldPrice > newPrice ? oldPrice : undefined,
     discount:
       oldPrice > newPrice && oldPrice > 0
@@ -116,6 +126,8 @@ const toCourseCard = (api: any): Course => {
 
 // ===== MAIN COMPONENT =====
 const AllCourses: React.FC = () => {
+  const copy = useCopy("page:all-courses");
+
   const router = useRouter();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
@@ -157,13 +169,12 @@ const AllCourses: React.FC = () => {
 
   const categories = [
     "All",
-    "Yoga",
-    "Meditation",
-    "Pranayama",
-    "Yoga Philosophy",
-    "Anatomy",
-    "Teacher Training",
-    "Wellness",
+    "Residential Teacher Training",
+    "Specialized Training",
+    "Online Yoga",
+    "Retreats and Workshops",
+    "Other Locations",
+    "AYUSH and College Programmes",
   ];
   const types = ["All", "live", "recorded", "live-recorded"];
   const levels = ["All", "beginner", "intermediate", "advanced", "all"];
@@ -311,7 +322,12 @@ const AllCourses: React.FC = () => {
 
     switch (sortBy) {
       case "Most Popular":
-        filtered.sort((a, b) => b.students - a.students);
+        filtered.sort((a, b) => {
+          const aRank = a.category.includes("Residential") ? 2 : (a.priceUSD || 0) > 0 ? 1 : 0;
+          const bRank = b.category.includes("Residential") ? 2 : (b.priceUSD || 0) > 0 ? 1 : 0;
+          if (bRank !== aRank) return bRank - aRank;
+          return b.students - a.students;
+        });
         break;
       case "Trending":
         filtered.sort((a, b) => (a.trending ? 1 : 0) - (b.trending ? 1 : 0));
@@ -391,7 +407,7 @@ const AllCourses: React.FC = () => {
         style={{ cursor: "pointer" }}
       >
         <div className={styles.cardImage}>
-          <img src={course.image} alt={course.title} loading="lazy" />
+          <img src={course.image || FALLBACK_COURSE_IMG} alt={course.title} loading="lazy" />
 
           <button
             className={styles.wishlistBtn}
@@ -406,19 +422,19 @@ const AllCourses: React.FC = () => {
 
           <div className={styles.cardBadges}>
             {course.trending && (
-              <span className={styles.badgeTrending}>🔥 Trending</span>
+              <span className={styles.badgeTrending}>{copy.text1 ?? "🔥 Trending"}</span>
             )}
             {course.popular && (
-              <span className={styles.badgePopular}>⭐ Popular</span>
+              <span className={styles.badgePopular}>{copy.text2 ?? "⭐ Popular"}</span>
             )}
             {course.featured && (
-              <span className={styles.badgeFeatured}>✨ Featured</span>
+              <span className={styles.badgeFeatured}>{copy.text3 ?? "✨ Featured"}</span>
             )}
             {course.type === "live" && (
-              <span className={styles.badgeLive}>🔴 Live</span>
+              <span className={styles.badgeLive}>{copy.text4 ?? "🔴 Live"}</span>
             )}
             {course.type === "recorded" && (
-              <span className={styles.badgeRecorded}>📹 Recorded</span>
+              <span className={styles.badgeRecorded}>{copy.text5 ?? "📹 Recorded"}</span>
             )}
           </div>
           <div className={styles.cardOverlay}>
@@ -429,7 +445,7 @@ const AllCourses: React.FC = () => {
                 setSelectedCourse(course);
               }}
             >
-              <FaPlay /> <span>Preview</span>
+              <FaPlay /> <span>{copy.text6 ?? "Preview"}</span>
             </button>
           </div>
         </div>
@@ -438,7 +454,26 @@ const AllCourses: React.FC = () => {
           <h3 className={styles.cardTitle}>{course.title}</h3>
           <p className={styles.cardDescription}>{course.description}</p>
           <div className={styles.cardInstructor}>
-            <img src={course.instructor.image} alt={course.instructor.name} />
+            {course.instructor.image ? (
+              <img src={course.instructor.image} alt={course.instructor.name} />
+            ) : (
+              <span
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: "50%",
+                  background: "#fff4e8",
+                  color: "#b45309",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              >
+                {(course.instructor.name || "A").charAt(0).toUpperCase()}
+              </span>
+            )}
             <span>{course.instructor.name}</span>
           </div>
           <div className={styles.cardRating}>
@@ -468,15 +503,26 @@ const AllCourses: React.FC = () => {
           </div>
           <div className={styles.cardFooter}>
             <div className={styles.cardPrice}>
-              <span className={styles.currentPrice}>
-                ₹{course.price.toLocaleString()}
-              </span>
-              {course.originalPrice && (
+              {course.pricingStatus === "enquire" || (!course.priceUSD && !course.price) ? (
+                <span className={styles.currentPrice}>Enquire for Pricing</span>
+              ) : course.priceUSD && course.priceUSD > 0 ? (
+                <span className={styles.currentPrice}>
+                  ${course.priceUSD.toLocaleString()}
+                  {course.price > 0 ? ` · ₹${course.price.toLocaleString("en-IN")}` : ""}
+                </span>
+              ) : (
                 <>
-                  <span className={styles.originalPrice}>
-                    ₹{course.originalPrice.toLocaleString()}
+                  <span className={styles.currentPrice}>
+                    ₹{course.price.toLocaleString("en-IN")}
                   </span>
-                  <span className={styles.discount}>-{course.discount}%</span>
+                  {course.originalPrice && (
+                    <>
+                      <span className={styles.originalPrice}>
+                        ₹{course.originalPrice.toLocaleString("en-IN")}
+                      </span>
+                      <span className={styles.discount}>-{course.discount}%</span>
+                    </>
+                  )}
                 </>
               )}
             </div>
@@ -488,9 +534,7 @@ const AllCourses: React.FC = () => {
                 e.stopPropagation();
                 goToCourse(course);
               }}
-            >
-              View Course
-            </motion.button>
+            >{copy.text7 ?? "View Course"}</motion.button>
           </div>
         </div>
       </motion.div>
@@ -548,10 +592,10 @@ const AllCourses: React.FC = () => {
   // Desktop Filter Section
   const FilterSection = () => (
     <div className={styles.filterSection}>
-      <h4>Filters</h4>
+      <h4>{copy.text8 ?? "Filters"}</h4>
 
       <div className={styles.filterGroup}>
-        <h5>Category</h5>
+        <h5>{copy.text9 ?? "Category"}</h5>
         {categories.map((cat) => (
           <label key={cat} className={styles.filterOption}>
             <input
@@ -566,7 +610,7 @@ const AllCourses: React.FC = () => {
       </div>
 
       <div className={styles.filterGroup}>
-        <h5>Course Type</h5>
+        <h5>{copy.text10 ?? "Course Type"}</h5>
         {types.map((type) => (
           <label key={type} className={styles.filterOption}>
             <input
@@ -585,7 +629,7 @@ const AllCourses: React.FC = () => {
       </div>
 
       <div className={styles.filterGroup}>
-        <h5>Level</h5>
+        <h5>{copy.text11 ?? "Level"}</h5>
         {levels.map((level) => (
           <label key={level} className={styles.filterOption}>
             <input
@@ -604,7 +648,7 @@ const AllCourses: React.FC = () => {
       </div>
 
       <div className={styles.filterGroup}>
-        <h5>Duration</h5>
+        <h5>{copy.text12 ?? "Duration"}</h5>
         {durations.map((dur) => (
           <label key={dur} className={styles.filterOption}>
             <input
@@ -619,7 +663,7 @@ const AllCourses: React.FC = () => {
       </div>
 
       <div className={styles.filterGroup}>
-        <h5>Price</h5>
+        <h5>{copy.text13 ?? "Price"}</h5>
         {prices.map((price) => (
           <label key={price} className={styles.filterOption}>
             <input
@@ -634,7 +678,7 @@ const AllCourses: React.FC = () => {
       </div>
 
       <div className={styles.filterGroup}>
-        <h5>Rating</h5>
+        <h5>{copy.text14 ?? "Rating"}</h5>
         {ratings.map((rating) => (
           <label key={rating} className={styles.filterOption}>
             <input
@@ -670,14 +714,14 @@ const AllCourses: React.FC = () => {
             transition={{ type: "spring", damping: 25 }}
           >
             <div className={styles.drawerHeader}>
-              <h3>Filter & Sort</h3>
+              <h3>{copy.text15 ?? "Filter & Sort"}</h3>
               <button onClick={() => setIsFilterOpen(false)}>
                 <FaTimes />
               </button>
             </div>
             <div className={styles.drawerContent}>
               <div className={styles.filterGroup}>
-                <h5>Sort By</h5>
+                <h5>{copy.text16 ?? "Sort By"}</h5>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -691,7 +735,7 @@ const AllCourses: React.FC = () => {
               </div>
 
               <div className={styles.filterGroup}>
-                <h5>Category</h5>
+                <h5>{copy.text17 ?? "Category"}</h5>
                 <div className={styles.filterOptionsGrid}>
                   {categories.map((cat) => (
                     <button
@@ -706,7 +750,7 @@ const AllCourses: React.FC = () => {
               </div>
 
               <div className={styles.filterGroup}>
-                <h5>Course Type</h5>
+                <h5>{copy.text18 ?? "Course Type"}</h5>
                 <div className={styles.filterOptionsGrid}>
                   {types.map((type) => (
                     <button
@@ -723,7 +767,7 @@ const AllCourses: React.FC = () => {
               </div>
 
               <div className={styles.filterGroup}>
-                <h5>Level</h5>
+                <h5>{copy.text19 ?? "Level"}</h5>
                 <div className={styles.filterOptionsGrid}>
                   {levels.map((level) => (
                     <button
@@ -740,7 +784,7 @@ const AllCourses: React.FC = () => {
               </div>
 
               <div className={styles.filterGroup}>
-                <h5>Duration</h5>
+                <h5>{copy.text20 ?? "Duration"}</h5>
                 <div className={styles.filterOptionsGrid}>
                   {durations.map((dur) => (
                     <button
@@ -755,7 +799,7 @@ const AllCourses: React.FC = () => {
               </div>
 
               <div className={styles.filterGroup}>
-                <h5>Price</h5>
+                <h5>{copy.text21 ?? "Price"}</h5>
                 <div className={styles.filterOptionsGrid}>
                   {prices.map((price) => (
                     <button
@@ -770,7 +814,7 @@ const AllCourses: React.FC = () => {
               </div>
 
               <div className={styles.filterGroup}>
-                <h5>Rating</h5>
+                <h5>{copy.text22 ?? "Rating"}</h5>
                 <div className={styles.filterOptionsGrid}>
                   {ratings.map((rating) => (
                     <button
@@ -787,9 +831,7 @@ const AllCourses: React.FC = () => {
               <button
                 className={styles.applyFiltersBtn}
                 onClick={() => setIsFilterOpen(false)}
-              >
-                Apply Filters
-              </button>
+              >{copy.text23 ?? "Apply Filters"}</button>
             </div>
           </motion.div>
         </>
@@ -823,7 +865,7 @@ const AllCourses: React.FC = () => {
             </button>
             <div className={styles.modalContent}>
               <div className={styles.modalVideo}>
-                <img src={selectedCourse.image} alt={selectedCourse.title} />
+                <img src={selectedCourse.image || FALLBACK_COURSE_IMG} alt={selectedCourse.title} />
                 <div className={styles.modalPlayBtn}>
                   <FaPlay />
                 </div>
@@ -833,18 +875,14 @@ const AllCourses: React.FC = () => {
                 <p>{selectedCourse.description}</p>
                 <div className={styles.modalDetails}>
                   <div>
-                    <FaUser /> Instructor: {selectedCourse.instructor.name}
+                    <FaUser />{copy.text24 ?? " Instructor: "}{selectedCourse.instructor.name}
                   </div>
                   <div>
-                    <FaClock /> Duration: {selectedCourse.durationDays} days
-                  </div>
+                    <FaClock />{copy.text25 ?? " Duration: "}{selectedCourse.durationDays}{copy.text26 ?? " days"}</div>
                   <div>
-                    <FaBook /> {selectedCourse.lessons} lessons
-                  </div>
+                    <FaBook /> {selectedCourse.lessons}{copy.text27 ?? " lessons"}</div>
                   <div>
-                    <FaUsers /> {selectedCourse.students.toLocaleString()}{" "}
-                    students
-                  </div>
+                    <FaUsers /> {selectedCourse.students.toLocaleString()}{" "}{copy.text28 ?? "students"}</div>
                   <div>
                     <FaCertificate />{" "}
                     {selectedCourse.certificate
@@ -871,16 +909,14 @@ const AllCourses: React.FC = () => {
                   )}
                 </div>
                 <div className={styles.modalActions}>
-                  <button className={styles.enrollBtn}>Enroll Now</button>
+                  <button className={styles.enrollBtn}>{copy.text29 ?? "Enroll Now"}</button>
                   <button
                     className={styles.viewCourseBtn}
                     onClick={() => {
                       goToCourse(selectedCourse);
                       setSelectedCourse(null);
                     }}
-                  >
-                    View Full Course
-                  </button>
+                  >{copy.text30 ?? "View Full Course"}</button>
                 </div>
               </div>
             </div>
@@ -905,39 +941,34 @@ const AllCourses: React.FC = () => {
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            Explore Our <span className={styles.highlight}>Yoga Courses</span>
+          >{copy.text31 ?? "Explore Our "}<span className={styles.highlight}>{copy.text32 ?? "Yoga Courses"}</span>
           </motion.h1>
           <motion.p
             className={styles.heroDescription}
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            Learn from experienced yoga teachers through structured online
-            courses, live classes and recorded learning programs designed for
-            every level.
-          </motion.p>
+          >{copy.text33 ?? "Learn from experienced yoga teachers through structured online courses, live classes and recorded learning programs designed for every level."}</motion.p>
           <motion.div
             className={styles.heroButtons}
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.6 }}
           >
-            <button className={styles.btnPrimary}>Explore Courses</button>
-            <button className={styles.btnSecondary}>Start Learning</button>
+            <button className={styles.btnPrimary}>{copy.text34 ?? "Explore Courses"}</button>
+            <button className={styles.btnSecondary}>{copy.text35 ?? "Start Learning"}</button>
           </motion.div>
         </motion.div>
         <div className={styles.heroBackground}>
           <div className={styles.heroImageWrapper}>
             <img
-              src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-              alt="Yoga hero"
+              src={copy.src36 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+              alt={copy.alt37 ?? "Yoga hero"}
               className={styles.heroImage}
             />
-            <div className={styles.floatingCard1}>🧘 200+ Courses</div>
-            <div className={styles.floatingCard2}>⭐ 4.9 Rating</div>
-            <div className={styles.floatingCard3}>🌍 Global Community</div>
+            <div className={styles.floatingCard1}>{copy.text38 ?? "🧘 200+ Courses"}</div>
+            <div className={styles.floatingCard2}>{copy.text39 ?? "⭐ 4.9 Rating"}</div>
+            <div className={styles.floatingCard3}>{copy.text40 ?? "🌍 Global Community"}</div>
           </div>
         </div>
       </section>
@@ -945,9 +976,7 @@ const AllCourses: React.FC = () => {
       {/* ===== SEARCH SECTION ===== */}
       <section className={styles.searchSection}>
         <div className={styles.searchContainer}>
-          <h2 className={styles.searchTitle}>
-            Find the Right Yoga Course for You
-          </h2>
+          <h2 className={styles.searchTitle}>{copy.text41 ?? "Find the Right Yoga Course for You"}</h2>
           <div className={styles.searchBar}>
             <FaSearch className={styles.searchIcon} />
             <input
@@ -993,8 +1022,8 @@ const AllCourses: React.FC = () => {
         <div className={styles.courseGridContainer}>
           <div className={styles.topBar}>
             <div className={styles.resultsCount}>
-              <h3>All Courses</h3>
-              <span>{filteredCourses.length} Courses Available</span>
+              <h3>{copy.text42 ?? "All Courses"}</h3>
+              <span>{filteredCourses.length}{copy.text43 ?? " Courses Available"}</span>
             </div>
             <div className={styles.topBarControls}>
               <select
@@ -1012,17 +1041,14 @@ const AllCourses: React.FC = () => {
                 className={styles.mobileFilterBtn}
                 onClick={() => setIsFilterOpen(true)}
               >
-                <FaFilter /> Filter
-              </button>
+                <FaFilter />{copy.text44 ?? " Filter"}</button>
             </div>
           </div>
 
           <AnimatePresence>
             <motion.div className={styles.courseGrid} layout>
               {coursesLoading && (
-                <p style={{ gridColumn: "1 / -1", textAlign: "center", padding: "2rem" }}>
-                  Loading courses…
-                </p>
+                <p style={{ gridColumn: "1 / -1", textAlign: "center", padding: "2rem" }}>{copy.text45 ?? "Loading courses…"}</p>
               )}
               {visibleFilteredCourses.map((course, index) => (
                 <CourseCard key={course.id} course={course} index={index} />
@@ -1053,9 +1079,8 @@ const AllCourses: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-          >
-            Everything You Need to{" "}
-            <span className={styles.highlight}>Learn Yoga</span>
+          >{copy.text46 ?? "Everything You Need to"}{" "}
+            <span className={styles.highlight}>{copy.text47 ?? "Learn Yoga"}</span>
           </motion.h2>
           <motion.div
             className={styles.featuresGrid}
@@ -1128,8 +1153,7 @@ const AllCourses: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-          >
-            What Will <span className={styles.highlight}>You Learn</span>?
+          >{copy.text48 ?? "What Will "}<span className={styles.highlight}>{copy.text49 ?? "You Learn"}</span>?
           </motion.h2>
           <motion.div
             className={styles.outcomesGrid}
@@ -1175,9 +1199,8 @@ const AllCourses: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-          >
-            Why Learn With{" "}
-            <span className={styles.highlight}>AYM Yoga School</span>?
+          >{copy.text50 ?? "Why Learn With"}{" "}
+            <span className={styles.highlight}>{copy.text51 ?? "AYM Yoga School"}</span>?
           </motion.h2>
           <motion.div
             className={styles.whyGrid}
@@ -1188,25 +1211,23 @@ const AllCourses: React.FC = () => {
           >
             <div className={styles.whyCard}>
               <div className={styles.whyIcon}>🧘</div>
-              <h4>Experienced Instructors</h4>
-              <p>
-                Learn from certified yoga teachers with years of experience.
-              </p>
+              <h4>{copy.text52 ?? "Experienced Instructors"}</h4>
+              <p>{copy.text53 ?? "Learn from certified yoga teachers with years of experience."}</p>
             </div>
             <div className={styles.whyCard}>
               <div className={styles.whyIcon}>📚</div>
-              <h4>Authentic Education</h4>
-              <p>Rooted in traditional yoga practices and philosophies.</p>
+              <h4>{copy.text54 ?? "Authentic Education"}</h4>
+              <p>{copy.text55 ?? "Rooted in traditional yoga practices and philosophies."}</p>
             </div>
             <div className={styles.whyCard}>
               <div className={styles.whyIcon}>🌍</div>
-              <h4>Global Community</h4>
-              <p>Connect with students from 60+ countries worldwide.</p>
+              <h4>{copy.text56 ?? "Global Community"}</h4>
+              <p>{copy.text57 ?? "Connect with students from 60+ countries worldwide."}</p>
             </div>
             <div className={styles.whyCard}>
               <div className={styles.whyIcon}>🎓</div>
-              <h4>Certification</h4>
-              <p>Earn recognized certificates upon course completion.</p>
+              <h4>{copy.text58 ?? "Certification"}</h4>
+              <p>{copy.text59 ?? "Earn recognized certificates upon course completion."}</p>
             </div>
           </motion.div>
         </div>
@@ -1221,18 +1242,13 @@ const AllCourses: React.FC = () => {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className={styles.ctaTitle}>
-            Start Your{" "}
-            <span className={styles.highlight}>Yoga Learning Journey</span>
+          <h2 className={styles.ctaTitle}>{copy.text60 ?? "Start Your"}{" "}
+            <span className={styles.highlight}>{copy.text61 ?? "Yoga Learning Journey"}</span>
           </h2>
-          <p className={styles.ctaDescription}>
-            Choose a course that fits your goals, experience and schedule.
-          </p>
+          <p className={styles.ctaDescription}>{copy.text62 ?? "Choose a course that fits your goals, experience and schedule."}</p>
           <div className={styles.ctaButtons}>
-            <button className={styles.btnPrimary}>Explore Courses</button>
-            <button className={styles.btnSecondary}>
-              Join AYM Yoga School
-            </button>
+            <button className={styles.btnPrimary}>{copy.text63 ?? "Explore Courses"}</button>
+            <button className={styles.btnSecondary}>{copy.text64 ?? "Join AYM Yoga School"}</button>
           </div>
         </motion.div>
       </section>

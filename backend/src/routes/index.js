@@ -11,6 +11,8 @@ import assignmentRoutes from "./assignment.routes.js";
 import recordedClassRoutes from "./recordedClass.routes.js";
 import instructorRoutes from "./instructor.routes.js";
 import mediaRoutes from "./media.routes.js";
+import publicContentRoutes from "./publicContent.routes.js";
+import cmsRoutes from "./cms.routes.js";
 
 const router = Router();
 
@@ -26,6 +28,7 @@ res.status(200).json({
 
 router.use("/auth", authRoutes);
 router.use("/admin", adminRoutes);
+router.use("/admin/cms", cmsRoutes);
 router.use("/courses", courseRoutes);
 router.use("/user", studentRoutes);
 router.use("/payment", paymentRoutes);
@@ -36,5 +39,6 @@ router.use("/assignments", assignmentRoutes);
 router.use("/recorded-classes", recordedClassRoutes);
 router.use("/instructor", instructorRoutes);
 router.use("/media", mediaRoutes);
+router.use("/content", publicContentRoutes);
 
 export default router;

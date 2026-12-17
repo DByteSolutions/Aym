@@ -3,7 +3,7 @@ import ApiResponse from "../../utils/ApiResponse.js";
 import * as paymentService from "../../services/payment.service.js";
 
 export const createRazorpayOrder = asyncHandler(async (req, res) => {
-  const data = await paymentService.createRazorpayOrder(req.user._id, req.body.courseId);
+  const data = await paymentService.createRazorpayOrder(req.user._id, req.body);
   ApiResponse.success(res, { message: "Order created", data });
 });
 
@@ -13,7 +13,7 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
 });
 
 export const createStripeIntent = asyncHandler(async (req, res) => {
-  const data = await paymentService.createStripeIntent(req.user._id, req.body.courseId);
+  const data = await paymentService.createStripeIntent(req.user._id, req.body);
   ApiResponse.success(res, { message: "Payment intent created", data });
 });
 

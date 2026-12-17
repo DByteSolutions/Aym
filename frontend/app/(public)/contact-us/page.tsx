@@ -1,11 +1,13 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useEffect, useMemo, useState } from "react";
 import { Mail, MapPin, Phone, Clock, Send, CheckCircle2 } from "lucide-react";
 import { submitContact } from "@/app/lib/studentApi";
 import styles from "./ContactUs.module.css";
 
-const STUDIO = {
+const originalStudio = {
   name: "AYM Yoga School",
   addressLine1: "12 Tapovan Road, Near Ganga Ghat",
   addressLine2: "Rishikesh, Uttarakhand 249192, India",
@@ -63,6 +65,10 @@ type FormState = {
 const EMPTY_FORM: FormState = { name: "", email: "", subject: "", message: "" };
 
 export default function ContactUsPage() {
+const contact=useCopy("contact")
+const STUDIO=contact.address?{...originalStudio,addressLine1:contact.address,addressLine2:"",phone:contact.phone!,email:contact.email!,mapQuery:contact.address}:originalStudio
+  const copy = useCopy("page:contact-us");
+
   const { label: hoursLabel, open } = useStudioOpenStatus();
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [submitted, setSubmitted] = useState(false);
@@ -132,15 +138,9 @@ export default function ContactUsPage() {
         </svg>
 
         <div className={styles.bannerInner}>
-          <span className={styles.eyebrow}>
-            We&apos;d love to hear from you
-          </span>
-          <h1 className={styles.bannerTitle}>Get in Touch</h1>
-          <p className={styles.bannerSubtitle}>
-            Questions about a course, a batch date, or just want to say namaste?
-            Reach out — a real person from our team replies within one business
-            day.
-          </p>
+          <span className={styles.eyebrow}>{copy.text1 ?? "We'd love to hear from you"}</span>
+          <h1 className={styles.bannerTitle}>{copy.text2 ?? "Get in Touch"}</h1>
+          <p className={styles.bannerSubtitle}>{copy.text3 ?? "Questions about a course, a batch date, or just want to say namaste? Reach out — a real person from our team replies within one business day."}</p>
 
           <span
             className={`${styles.statusPill} ${open ? styles.statusOpen : styles.statusClosed}`}
@@ -159,7 +159,7 @@ export default function ContactUsPage() {
             <span className={styles.infoIcon} style={{ background: "#ff7a00" }}>
               <MapPin size={18} />
             </span>
-            <h3 className={styles.infoTitle}>Visit the studio</h3>
+            <h3 className={styles.infoTitle}>{copy.text4 ?? "Visit the studio"}</h3>
             <p className={styles.infoText}>
               {STUDIO.addressLine1}
               <br />
@@ -171,7 +171,7 @@ export default function ContactUsPage() {
             <span className={styles.infoIcon} style={{ background: "#a5622f" }}>
               <Phone size={18} />
             </span>
-            <h3 className={styles.infoTitle}>Call us</h3>
+            <h3 className={styles.infoTitle}>{copy.text5 ?? "Call us"}</h3>
             <p className={styles.infoText}>
               <a
                 className={styles.infoLink}
@@ -179,50 +179,39 @@ export default function ContactUsPage() {
               >
                 {STUDIO.phone}
               </a>
-              <br />
-              Mon–Sat, 6am–8pm IST
-            </p>
+              <br />{copy.text6 ?? "Mon–Sat, 6am–8pm IST"}</p>
           </div>
 
           <div className={styles.infoCard}>
             <span className={styles.infoIcon} style={{ background: "#7c6a94" }}>
               <Mail size={18} />
             </span>
-            <h3 className={styles.infoTitle}>Email us</h3>
+            <h3 className={styles.infoTitle}>{copy.text7 ?? "Email us"}</h3>
             <p className={styles.infoText}>
               <a className={styles.infoLink} href={`mailto:${STUDIO.email}`}>
                 {STUDIO.email}
               </a>
-              <br />
-              We reply within 1 business day
-            </p>
+              <br />{copy.text8 ?? "We reply within 1 business day"}</p>
           </div>
         </div>
 
         {/* Form + Map */}
         <div className={styles.mainGrid}>
           <div className={styles.panel}>
-            <h2 className={styles.panelTitle}>Send us a message</h2>
-            <p className={styles.panelSubtitle}>
-              Tell us what you&apos;re looking for and we&apos;ll point you to
-              the right course or batch.
-            </p>
+            <h2 className={styles.panelTitle}>{copy.text9 ?? "Send us a message"}</h2>
+            <p className={styles.panelSubtitle}>{copy.text10 ?? "Tell us what you're looking for and we'll point you to the right course or batch."}</p>
 
             {submitted && (
               <div className={styles.successBanner}>
                 <CheckCircle2 size={18} />
-                <span>
-                  Thanks — your message is in. We&apos;ll get back to you soon.
-                </span>
+                <span>{copy.text11 ?? "Thanks — your message is in. We'll get back to you soon."}</span>
               </div>
             )}
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
               <div className={styles.formRow}>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="name">
-                    Name
-                  </label>
+                  <label className={styles.label} htmlFor="name">{copy.text12 ?? "Name"}</label>
                   <input
                     id="name"
                     className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
@@ -237,9 +226,7 @@ export default function ContactUsPage() {
                 </div>
 
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="email">
-                    Email
-                  </label>
+                  <label className={styles.label} htmlFor="email">{copy.text13 ?? "Email"}</label>
                   <input
                     id="email"
                     className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
@@ -255,8 +242,7 @@ export default function ContactUsPage() {
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="subject">
-                  Subject <span className={styles.optional}>(optional)</span>
+                <label className={styles.label} htmlFor="subject">{copy.text14 ?? "Subject "}<span className={styles.optional}>{copy.text15 ?? "(optional)"}</span>
                 </label>
                 <input
                   id="subject"
@@ -269,9 +255,7 @@ export default function ContactUsPage() {
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="message">
-                  Message
-                </label>
+                <label className={styles.label} htmlFor="message">{copy.text16 ?? "Message"}</label>
                 <textarea
                   id="message"
                   className={`${styles.textarea} ${errors.message ? styles.inputError : ""}`}
@@ -294,11 +278,8 @@ export default function ContactUsPage() {
           </div>
 
           <div className={styles.panel}>
-            <h2 className={styles.panelTitle}>Find us</h2>
-            <p className={styles.panelSubtitle}>
-              Nestled by the Ganga in Tapovan — a two-minute walk from Laxman
-              Jhula.
-            </p>
+            <h2 className={styles.panelTitle}>{copy.text17 ?? "Find us"}</h2>
+            <p className={styles.panelSubtitle}>{copy.text18 ?? "Nestled by the Ganga in Tapovan — a two-minute walk from Laxman Jhula."}</p>
             <div className={styles.mapWrap}>
               <iframe
                 className={styles.map}
@@ -315,9 +296,7 @@ export default function ContactUsPage() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-            >
-              Get directions
-            </a>
+            >{copy.text19 ?? "Get directions"}</a>
           </div>
         </div>
       </div>

@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -58,6 +60,8 @@ interface FilterConfig {
 
 // ===== MAIN COMPONENT =====
 const FreeCourses: React.FC = () => {
+  const copy = useCopy("page:free-courses");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStyle, setSelectedStyle] = useState("All");
   const [selectedLevel, setSelectedLevel] = useState("All");
@@ -217,9 +221,16 @@ const FreeCourses: React.FC = () => {
         whileTap={{ scale: 0.98 }}
       >
         <div className={styles.cardImage}>
-          <img src={course.thumbnail} alt={course.title} loading="lazy" />
+          <img
+            src={
+              course.thumbnail ||
+              "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=900&auto=format&fit=crop"
+            }
+            alt={course.title}
+            loading="lazy"
+          />
           <div className={styles.cardImageOverlay} />
-          <div className={styles.freeBadge}>Free</div>
+          <div className={styles.freeBadge}>{copy.text1 ?? "Free"}</div>
           {course.rating && (
             <div className={styles.ratingBadge}>
               <FaStar /> {course.rating}
@@ -249,26 +260,21 @@ const FreeCourses: React.FC = () => {
               <FaClock /> {course.duration}
             </span>
             <span>
-              <FaBook /> {course.modules.length} modules
-            </span>
+              <FaBook /> {course.modules.length}{copy.text2 ?? " modules"}</span>
             <span>
-              <FaUsers /> {totalLessons} lessons
-            </span>
+              <FaUsers /> {totalLessons}{copy.text3 ?? " lessons"}</span>
           </div>
 
           <div className={styles.cardFooter}>
             <div className={styles.cardMeta}>
               <span className={styles.freeLessons}>
-                {freeLessons} free lessons
-              </span>
+                {freeLessons}{copy.text4 ?? " free lessons"}</span>
               {course.students && (
                 <span className={styles.students}>
-                  {course.students.toLocaleString()} students
-                </span>
+                  {course.students.toLocaleString()}{copy.text5 ?? " students"}</span>
               )}
             </div>
-            <span className={styles.viewBtn}>
-              Explore <FaChevronRight />
+            <span className={styles.viewBtn}>{copy.text6 ?? "Explore "}<FaChevronRight />
             </span>
           </div>
         </div>
@@ -335,9 +341,7 @@ const FreeCourses: React.FC = () => {
             {f.value} <FaTimes />
           </button>
         ))}
-        <button className={styles.clearAllBtn} onClick={clearAllFilters}>
-          Clear all
-        </button>
+        <button className={styles.clearAllBtn} onClick={clearAllFilters}>{copy.text7 ?? "Clear all"}</button>
       </div>
     );
 
@@ -362,7 +366,7 @@ const FreeCourses: React.FC = () => {
           >
             <div className={styles.drawerHandle} />
             <div className={styles.drawerHeader}>
-              <h3>Filter &amp; sort</h3>
+              <h3>{copy.text8 ?? "Filter & sort"}</h3>
               <button
                 onClick={() => setIsFilterOpen(false)}
                 aria-label="Close filters"
@@ -373,7 +377,7 @@ const FreeCourses: React.FC = () => {
 
             <div className={styles.drawerContent}>
               <div className={styles.drawerField}>
-                <label className={styles.drawerFieldLabel}>Sort by</label>
+                <label className={styles.drawerFieldLabel}>{copy.text9 ?? "Sort by"}</label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -395,15 +399,11 @@ const FreeCourses: React.FC = () => {
                 <button
                   className={styles.drawerResetBtn}
                   onClick={clearAllFilters}
-                >
-                  Reset
-                </button>
+                >{copy.text10 ?? "Reset"}</button>
                 <button
                   className={styles.applyBtn}
                   onClick={() => setIsFilterOpen(false)}
-                >
-                  Show {filteredCourses.length} courses
-                </button>
+                >{copy.text11 ?? "Show "}{filteredCourses.length}{copy.text12 ?? " courses"}</button>
               </div>
             </div>
           </motion.div>
@@ -422,27 +422,20 @@ const FreeCourses: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <span className={styles.heroBadge}>AYM Yoga School</span>
+            <span className={styles.heroBadge}>{copy.text13 ?? "AYM Yoga School"}</span>
           </motion.div>
           <motion.h1
             className={styles.heroTitle}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
-          >
-            Begin your <span className={styles.highlight}>yoga journey</span> —
-            free
-          </motion.h1>
+          >{copy.text14 ?? "Begin your "}<span className={styles.highlight}>{copy.text15 ?? "yoga journey"}</span>{copy.text16 ?? " — free"}</motion.h1>
           <motion.p
             className={styles.heroDescription}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            Explore authentic yoga practices, meditation techniques and mindful
-            living through our free introductory courses, taught by experienced
-            teachers.
-          </motion.p>
+          >{copy.text17 ?? "Explore authentic yoga practices, meditation techniques and mindful living through our free introductory courses, taught by experienced teachers."}</motion.p>
           <motion.div
             className={styles.heroButtons}
             initial={{ opacity: 0, y: 20 }}
@@ -456,10 +449,8 @@ const FreeCourses: React.FC = () => {
                   .getElementById("courses")
                   ?.scrollIntoView({ behavior: "smooth" })
               }
-            >
-              Explore free courses
-            </button>
-            <button className={styles.btnSecondary}>Start your practice</button>
+            >{copy.text18 ?? "Explore free courses"}</button>
+            <button className={styles.btnSecondary}>{copy.text19 ?? "Start your practice"}</button>
           </motion.div>
           <motion.div
             className={styles.heroStats}
@@ -467,9 +458,9 @@ const FreeCourses: React.FC = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.6 }}
           >
-            <span>{loading ? "…" : freeCourses.length} free courses</span>
-            <span>Expert teachers</span>
-            <span>Start anytime</span>
+            <span>{loading ? "…" : freeCourses.length}{copy.text20 ?? " free courses"}</span>
+            <span>{copy.text21 ?? "Expert teachers"}</span>
+            <span>{copy.text22 ?? "Start anytime"}</span>
           </motion.div>
         </div>
         <div className={styles.heroDecorations} aria-hidden="true">
@@ -484,10 +475,9 @@ const FreeCourses: React.FC = () => {
       <section id="courses" className={styles.filterSection}>
         <div className={styles.filterContainer}>
           <div className={styles.filterHeader}>
-            <h2>Explore free yoga courses</h2>
+            <h2>{copy.text23 ?? "Explore free yoga courses"}</h2>
             <span className={styles.resultCount}>
-              {filteredCourses.length} courses
-            </span>
+              {filteredCourses.length}{copy.text24 ?? " courses"}</span>
           </div>
 
           <div className={styles.filterBar}>
@@ -520,7 +510,7 @@ const FreeCourses: React.FC = () => {
                 <FilterSelect key={f.key} config={f} variant="bar" />
               ))}
               <div className={styles.filterField}>
-                <label className={styles.filterFieldLabel}>Sort</label>
+                <label className={styles.filterFieldLabel}>{copy.text25 ?? "Sort"}</label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -540,8 +530,7 @@ const FreeCourses: React.FC = () => {
               className={styles.mobileFilterBtn}
               onClick={() => setIsFilterOpen(true)}
             >
-              <FaSlidersH /> Filter &amp; sort
-              {activeFilterCount > 0 && (
+              <FaSlidersH />{copy.text26 ?? " Filter & sort"}{activeFilterCount > 0 && (
                 <span className={styles.filterCountBadge}>
                   {activeFilterCount}
                 </span>
@@ -565,22 +554,16 @@ const FreeCourses: React.FC = () => {
           ) : (
             <div className={styles.emptyState}>
               <span aria-hidden="true">🧘</span>
-              <h3>No courses match those filters</h3>
-              <p>
-                Try a different combination, or clear filters to see everything.
-              </p>
-              <button className={styles.clearAllBtn} onClick={clearAllFilters}>
-                Clear all filters
-              </button>
+              <h3>{copy.text27 ?? "No courses match those filters"}</h3>
+              <p>{copy.text28 ?? "Try a different combination, or clear filters to see everything."}</p>
+              <button className={styles.clearAllBtn} onClick={clearAllFilters}>{copy.text29 ?? "Clear all filters"}</button>
             </div>
           )}
 
           {visibleFilteredCourses.length < filteredCourses.length &&
             filteredCourses.length > 0 && (
               <div className={styles.loadMore}>
-                <button className={styles.loadMoreBtn} onClick={handleLoadMore}>
-                  Load more courses
-                </button>
+                <button className={styles.loadMoreBtn} onClick={handleLoadMore}>{copy.text30 ?? "Load more courses"}</button>
               </div>
             )}
         </div>

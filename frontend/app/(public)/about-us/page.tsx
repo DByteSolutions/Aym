@@ -1,5 +1,6 @@
-
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./AboutUs.module.css";
 
@@ -8,18 +9,21 @@ const Icon = ({ name }: { name: string }) => (
 );
 
 const AYMAboutUs: React.FC = () => {
+  const copy = useCopy("page:about-us");
+
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [statsVisible, setStatsVisible] = useState(false);
   const statsRef = useRef<HTMLDivElement>(null);
 
-  const statsData = [
+  const initialstatsData = [
     { label: "Years of Experience", value: 15, suffix: "+" },
     { label: "Students Trained", value: 5000, suffix: "+" },
     { label: "Courses Available", value: 45, suffix: "+" },
     { label: "Countries Reached", value: 60, suffix: "+" },
   ];
+  const statsData=useCopy<{statsData:typeof initialstatsData}>("page:about-us").statsData??initialstatsData;
 
-  const teachers = [
+  const initialteachers = [
     {
       id: 1,
       name: "Swami AYM",
@@ -51,8 +55,9 @@ const AYMAboutUs: React.FC = () => {
         "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
     },
   ];
+  const teachers=useCopy<{teachers:typeof initialteachers}>("page:about-us").teachers??initialteachers;
 
-  const testimonials = [
+  const initialtestimonials = [
     {
       id: 1,
       name: "Sarah Johnson",
@@ -81,9 +86,10 @@ const AYMAboutUs: React.FC = () => {
         "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
     },
   ];
+  const testimonials=useCopy<{testimonials:typeof initialtestimonials}>("page:about-us").testimonials??initialtestimonials;
 
   // FAQ data (dynamic from API)
-  const faqs = [
+  const initialfaqs = [
     {
       q: "What is AYM Yoga School?",
       a: "AYM Yoga School is a premium online Learning Management System (LMS) offering authentic yoga education through live classes, recorded sessions, structured courses, and teacher training programs.",
@@ -109,6 +115,7 @@ const AYMAboutUs: React.FC = () => {
       a: "Yes, AYM is fully online. You can learn from anywhere in the world with an internet connection.",
     },
   ];
+  const faqs=useCopy<{faqs:typeof initialfaqs}>("page:about-us").faqs??initialfaqs;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -166,36 +173,25 @@ const AYMAboutUs: React.FC = () => {
         <div className={styles.heroBackground}>
           <div className={styles.heroContent}>
             <div className={styles.heroText}>
-              <div className={styles.heroBadge}>AYM Yoga School</div>
-              <h1 className={styles.heroTitle}>
-                Discover the{" "}
-                <span className={styles.highlight}>AYM Yoga School</span>{" "}
-                Experience
-              </h1>
-              <p className={styles.heroDescription}>
-                Transform your yoga practice with our comprehensive online
-                platform. Access live classes, recorded sessions, structured
-                courses, teacher training, meditation, and pranayama — all
-                guided by experienced teachers from the heart of Himalayan
-                tradition.
-              </p>
+              <div className={styles.heroBadge}>{copy.text1 ?? "AYM Yoga School"}</div>
+              <h1 className={styles.heroTitle}>{copy.text2 ?? "Discover the"}{" "}
+                <span className={styles.highlight}>{copy.text3 ?? "AYM Yoga School"}</span>{" "}{copy.text4 ?? "Experience"}</h1>
+              <p className={styles.heroDescription}>{copy.text5 ?? "Transform your yoga practice with our comprehensive online platform. Access live classes, recorded sessions, structured courses, teacher training, meditation, and pranayama — all guided by experienced teachers from the heart of Himalayan tradition."}</p>
               <div className={styles.heroButtons}>
-                <button className={styles.btnPrimary}>
-                  Explore Our Courses
-                </button>
-                <button className={styles.btnSecondary}>Start Learning</button>
+                <button className={styles.btnPrimary}>{copy.text6 ?? "Explore Our Courses"}</button>
+                <button className={styles.btnSecondary}>{copy.text7 ?? "Start Learning"}</button>
               </div>
               <div className={styles.heroStats}>
-                <span>🌍 60+ Countries</span>
-                <span>🧘 5000+ Students</span>
-                <span>📚 45+ Courses</span>
+                <span>{copy.text8 ?? "🌍 60+ Countries"}</span>
+                <span>{copy.text9 ?? "🧘 5000+ Students"}</span>
+                <span>{copy.text10 ?? "📚 45+ Courses"}</span>
               </div>
             </div>
             <div className={styles.heroImage}>
               <div className={styles.floatingImage}>
                 <img
-                  src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-                  alt="Yoga practice"
+                  src={copy.src11 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+                  alt={copy.alt12 ?? "Yoga practice"}
                   loading="lazy"
                 />
               </div>
@@ -209,26 +205,16 @@ const AYMAboutUs: React.FC = () => {
         <div className={styles.aboutGrid}>
           <div className={styles.aboutImage}>
             <img
-              src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-              alt="Yoga school"
+              src={copy.src13 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+              alt={copy.alt14 ?? "Yoga school"}
               loading="lazy"
             />
           </div>
           <div className={styles.aboutContent}>
-            <span className={styles.sectionTag}>About AYM</span>
-            <h2 className={styles.sectionTitle}>About AYM Yoga School</h2>
-            <p className={styles.aboutText}>
-              AYM Yoga School is a premier online yoga education platform
-              dedicated to preserving and sharing authentic yoga traditions. Our
-              mission is to make traditional yoga education accessible to
-              students worldwide through modern online learning technology.
-            </p>
-            <p className={styles.aboutText}>
-              Combining ancient wisdom with contemporary teaching methods, AYM
-              offers a comprehensive learning experience that includes live
-              classes, recorded sessions, structured courses, and teacher
-              training programs.
-            </p>
+            <span className={styles.sectionTag}>{copy.text15 ?? "About AYM"}</span>
+            <h2 className={styles.sectionTitle}>{copy.text16 ?? "About AYM Yoga School"}</h2>
+            <p className={styles.aboutText}>{copy.text17 ?? "AYM Yoga School is a premier online yoga education platform dedicated to preserving and sharing authentic yoga traditions. Our mission is to make traditional yoga education accessible to students worldwide through modern online learning technology."}</p>
+            <p className={styles.aboutText}>{copy.text18 ?? "Combining ancient wisdom with contemporary teaching methods, AYM offers a comprehensive learning experience that includes live classes, recorded sessions, structured courses, and teacher training programs."}</p>
             <div ref={statsRef} className={styles.statsGrid}>
               {statsData.map((stat, index) => (
                 <div key={index} className={styles.statItem}>
@@ -244,14 +230,9 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== WHAT IS AYM LMS ===== */}
       <section className={`${styles.lmsSection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Our Platform</span>
-          <h2 className={styles.sectionTitle}>
-            Learn Yoga. Anytime. Anywhere.
-          </h2>
-          <p className={styles.sectionSubtitle}>
-            AYM is a complete Learning Management System designed for yoga
-            education.
-          </p>
+          <span className={styles.sectionTag}>{copy.text19 ?? "Our Platform"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text20 ?? "Learn Yoga. Anytime. Anywhere."}</h2>
+          <p className={styles.sectionSubtitle}>{copy.text21 ?? "AYM is a complete Learning Management System designed for yoga education."}</p>
         </div>
         <div className={styles.lmsFeatures}>
           {[
@@ -302,8 +283,8 @@ const AYMAboutUs: React.FC = () => {
         className={`${styles.providesSection} ${styles.animateOnScroll}`}
       >
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Our Offerings</span>
-          <h2 className={styles.sectionTitle}>What We Provide</h2>
+          <span className={styles.sectionTag}>{copy.text22 ?? "Our Offerings"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text23 ?? "What We Provide"}</h2>
         </div>
         <div className={styles.providesGrid}>
           {[
@@ -325,7 +306,7 @@ const AYMAboutUs: React.FC = () => {
             <div key={index} className={styles.provideCard}>
               <div className={styles.provideIcon}>🧘</div>
               <h4>{item}</h4>
-              <p>Deepen your practice with our comprehensive programs.</p>
+              <p>{copy.text24 ?? "Deepen your practice with our comprehensive programs."}</p>
             </div>
           ))}
         </div>
@@ -336,46 +317,46 @@ const AYMAboutUs: React.FC = () => {
         className={`${styles.learningSection} ${styles.animateOnScroll}`}
       >
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Flexible Learning</span>
-          <h2 className={styles.sectionTitle}>Learn Your Way</h2>
+          <span className={styles.sectionTag}>{copy.text25 ?? "Flexible Learning"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text26 ?? "Learn Your Way"}</h2>
         </div>
         <div className={styles.learningGrid}>
           <div className={styles.learningCard}>
             <div className={styles.learningImage}>
               <img
-                src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-                alt="Live class"
+                src={copy.src27 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+                alt={copy.alt28 ?? "Live class"}
                 loading="lazy"
               />
-              <span className={styles.liveBadge}>Live</span>
+              <span className={styles.liveBadge}>{copy.text29 ?? "Live"}</span>
             </div>
-            <h3>Live Learning</h3>
+            <h3>{copy.text30 ?? "Live Learning"}</h3>
             <ul>
-              <li>Real-time instructor interaction</li>
-              <li>Guided practice sessions</li>
-              <li>Questions & answers</li>
-              <li>Interactive sessions</li>
-              <li>Community learning</li>
-              <li>Direct instructor guidance</li>
+              <li>{copy.text31 ?? "Real-time instructor interaction"}</li>
+              <li>{copy.text32 ?? "Guided practice sessions"}</li>
+              <li>{copy.text33 ?? "Questions & answers"}</li>
+              <li>{copy.text34 ?? "Interactive sessions"}</li>
+              <li>{copy.text35 ?? "Community learning"}</li>
+              <li>{copy.text36 ?? "Direct instructor guidance"}</li>
             </ul>
           </div>
           <div className={styles.learningCard}>
             <div className={styles.learningImage}>
               <img
-                src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-                alt="Recorded class"
+                src={copy.src37 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+                alt={copy.alt38 ?? "Recorded class"}
                 loading="lazy"
               />
-              <span className={styles.recordedBadge}>On-Demand</span>
+              <span className={styles.recordedBadge}>{copy.text39 ?? "On-Demand"}</span>
             </div>
-            <h3>Recorded Learning</h3>
+            <h3>{copy.text40 ?? "Recorded Learning"}</h3>
             <ul>
-              <li>Learn anytime</li>
-              <li>Replay classes</li>
-              <li>Flexible schedule</li>
-              <li>Practice at your own pace</li>
-              <li>Revisit difficult concepts</li>
-              <li>On-demand access</li>
+              <li>{copy.text41 ?? "Learn anytime"}</li>
+              <li>{copy.text42 ?? "Replay classes"}</li>
+              <li>{copy.text43 ?? "Flexible schedule"}</li>
+              <li>{copy.text44 ?? "Practice at your own pace"}</li>
+              <li>{copy.text45 ?? "Revisit difficult concepts"}</li>
+              <li>{copy.text46 ?? "On-demand access"}</li>
             </ul>
           </div>
         </div>
@@ -384,14 +365,14 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== VIDEO SECTION ===== */}
       <section className={`${styles.videoSection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Visual Experience</span>
-          <h2 className={styles.sectionTitle}>Experience AYM Yoga School</h2>
+          <span className={styles.sectionTag}>{copy.text47 ?? "Visual Experience"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text48 ?? "Experience AYM Yoga School"}</h2>
         </div>
         <div className={styles.videoWrapper}>
           <div className={styles.videoContainer}>
             <img
-              src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-              alt="Video thumbnail"
+              src={copy.src49 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+              alt={copy.alt50 ?? "Video thumbnail"}
               className={styles.videoThumbnail}
             />
             <div className={styles.playButton}>
@@ -404,10 +385,8 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== WHY CHOOSE AYM ===== */}
       <section className={`${styles.whySection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Why AYM</span>
-          <h2 className={styles.sectionTitle}>
-            Why Learn With AYM Yoga School?
-          </h2>
+          <span className={styles.sectionTag}>{copy.text51 ?? "Why AYM"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text52 ?? "Why Learn With AYM Yoga School?"}</h2>
         </div>
         <div className={styles.whyGrid}>
           {[
@@ -431,8 +410,8 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== LEARNING JOURNEY ===== */}
       <section className={`${styles.journeySection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Your Path</span>
-          <h2 className={styles.sectionTitle}>Your Yoga Learning Journey</h2>
+          <span className={styles.sectionTag}>{copy.text53 ?? "Your Path"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text54 ?? "Your Yoga Learning Journey"}</h2>
         </div>
         <div className={styles.journeyTimeline}>
           {[
@@ -452,7 +431,7 @@ const AYMAboutUs: React.FC = () => {
               </div>
               <div className={styles.stepContent}>
                 <h4>{step}</h4>
-                <p>Progress through your yoga education journey.</p>
+                <p>{copy.text55 ?? "Progress through your yoga education journey."}</p>
               </div>
             </div>
           ))}
@@ -465,16 +444,9 @@ const AYMAboutUs: React.FC = () => {
       >
         <div className={styles.approachGrid}>
           <div className={styles.approachContent}>
-            <span className={styles.sectionTag}>Philosophy</span>
-            <h2 className={styles.sectionTitle}>
-              Our Approach to Yoga Education
-            </h2>
-            <p>
-              Our teaching philosophy integrates theory, practice,
-              understanding, discipline, meditation, breathing, philosophy, and
-              practical application. We believe in holistic education that
-              transforms both body and mind.
-            </p>
+            <span className={styles.sectionTag}>{copy.text56 ?? "Philosophy"}</span>
+            <h2 className={styles.sectionTitle}>{copy.text57 ?? "Our Approach to Yoga Education"}</h2>
+            <p>{copy.text58 ?? "Our teaching philosophy integrates theory, practice, understanding, discipline, meditation, breathing, philosophy, and practical application. We believe in holistic education that transforms both body and mind."}</p>
             <div className={styles.approachValues}>
               {[
                 "Theory",
@@ -492,8 +464,8 @@ const AYMAboutUs: React.FC = () => {
           </div>
           <div className={styles.approachImage}>
             <img
-              src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-              alt="Teaching approach"
+              src={copy.src59 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+              alt={copy.alt60 ?? "Teaching approach"}
               loading="lazy"
             />
           </div>
@@ -505,8 +477,8 @@ const AYMAboutUs: React.FC = () => {
         className={`${styles.categoriesSection} ${styles.animateOnScroll}`}
       >
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Explore</span>
-          <h2 className={styles.sectionTitle}>Courses & Learning Categories</h2>
+          <span className={styles.sectionTag}>{copy.text61 ?? "Explore"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text62 ?? "Courses & Learning Categories"}</h2>
         </div>
         <div className={styles.categoriesGrid}>
           {[
@@ -523,14 +495,14 @@ const AYMAboutUs: React.FC = () => {
             <div key={index} className={styles.categoryCard}>
               <div className={styles.categoryImage}>
                 <img
-                  src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+                  src={copy.src63 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
                   alt={category}
                   loading="lazy"
                 />
               </div>
               <h4>{category}</h4>
-              <p>Explore our {category.toLowerCase()} programs.</p>
-              <button className={styles.categoryBtn}>Explore →</button>
+              <p>{copy.text64 ?? "Explore our "}{category.toLowerCase()}{copy.text65 ?? " programs."}</p>
+              <button className={styles.categoryBtn}>{copy.text66 ?? "Explore →"}</button>
             </div>
           ))}
         </div>
@@ -541,10 +513,8 @@ const AYMAboutUs: React.FC = () => {
         className={`${styles.teachersSection} ${styles.animateOnScroll}`}
       >
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Instructors</span>
-          <h2 className={styles.sectionTitle}>
-            Learn From Experienced Yoga Teachers
-          </h2>
+          <span className={styles.sectionTag}>{copy.text67 ?? "Instructors"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text68 ?? "Learn From Experienced Yoga Teachers"}</h2>
         </div>
         <div className={styles.teachersGrid}>
           {teachers.map((teacher) => (
@@ -554,8 +524,7 @@ const AYMAboutUs: React.FC = () => {
               </div>
               <h3>{teacher.name}</h3>
               <p className={styles.teacherRole}>{teacher.role}</p>
-              <p className={styles.teacherExp}>
-                Experience: {teacher.experience}
+              <p className={styles.teacherExp}>{copy.text69 ?? "Experience: "}{teacher.experience}
               </p>
               <p className={styles.teacherSpecialization}>
                 {teacher.specialization}
@@ -569,10 +538,8 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== STUDENT EXPERIENCE ===== */}
       <section className={`${styles.studentSection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Experience</span>
-          <h2 className={styles.sectionTitle}>
-            A Learning Experience Designed Around You
-          </h2>
+          <span className={styles.sectionTag}>{copy.text70 ?? "Experience"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text71 ?? "A Learning Experience Designed Around You"}</h2>
         </div>
         <div className={styles.studentGrid}>
           {[
@@ -584,7 +551,7 @@ const AYMAboutUs: React.FC = () => {
           ].map((experience, index) => (
             <div key={index} className={styles.studentCard}>
               <img
-                src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+                src={copy.src72 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
                 alt={experience}
                 loading="lazy"
               />
@@ -599,8 +566,8 @@ const AYMAboutUs: React.FC = () => {
         className={`${styles.testimonialsSection} ${styles.animateOnScroll}`}
       >
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Testimonials</span>
-          <h2 className={styles.sectionTitle}>What Our Students Say</h2>
+          <span className={styles.sectionTag}>{copy.text73 ?? "Testimonials"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text74 ?? "What Our Students Say"}</h2>
         </div>
         <div className={styles.testimonialsGrid}>
           {testimonials.map((testimonial) => (
@@ -630,29 +597,23 @@ const AYMAboutUs: React.FC = () => {
         className={`${styles.communitySection} ${styles.animateOnScroll}`}
       >
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Community</span>
-          <h2 className={styles.sectionTitle}>
-            A Global Community of Yoga Learners
-          </h2>
+          <span className={styles.sectionTag}>{copy.text75 ?? "Community"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text76 ?? "A Global Community of Yoga Learners"}</h2>
         </div>
         <div className={styles.communityContent}>
           <div className={styles.communityImage}>
             <img
-              src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
-              alt="Global community"
+              src={copy.src77 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
+              alt={copy.alt78 ?? "Global community"}
               loading="lazy"
             />
           </div>
           <div className={styles.communityText}>
-            <p>
-              Join thousands of students from 60+ countries learning authentic
-              yoga online. Connect with a global community of practitioners and
-              teachers.
-            </p>
+            <p>{copy.text79 ?? "Join thousands of students from 60+ countries learning authentic yoga online. Connect with a global community of practitioners and teachers."}</p>
             <div className={styles.communityStats}>
-              <span>🌍 60+ Countries</span>
-              <span>🧘 5000+ Students</span>
-              <span>🌿 45+ Courses</span>
+              <span>{copy.text80 ?? "🌍 60+ Countries"}</span>
+              <span>{copy.text81 ?? "🧘 5000+ Students"}</span>
+              <span>{copy.text82 ?? "🌿 45+ Courses"}</span>
             </div>
           </div>
         </div>
@@ -661,14 +622,14 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== IMAGE GALLERY ===== */}
       <section className={`${styles.gallerySection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Gallery</span>
-          <h2 className={styles.sectionTitle}>AYM Yoga Gallery</h2>
+          <span className={styles.sectionTag}>{copy.text83 ?? "Gallery"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text84 ?? "AYM Yoga Gallery"}</h2>
         </div>
         <div className={styles.galleryGrid}>
           {[...Array(6)].map((_, index) => (
             <div key={index} className={styles.galleryItem}>
               <img
-                src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+                src={copy.src85 ?? "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"}
                 alt={`Gallery ${index + 1}`}
                 loading="lazy"
               />
@@ -680,8 +641,8 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== FAQ SECTION ===== */}
       <section className={`${styles.faqSection} ${styles.animateOnScroll}`}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTag}>Questions</span>
-          <h2 className={styles.sectionTitle}>Frequently Asked Questions</h2>
+          <span className={styles.sectionTag}>{copy.text86 ?? "Questions"}</span>
+          <h2 className={styles.sectionTitle}>{copy.text87 ?? "Frequently Asked Questions"}</h2>
         </div>
         <div className={styles.faqList}>
           {faqs.map((faq, index) => (
@@ -708,19 +669,11 @@ const AYMAboutUs: React.FC = () => {
       {/* ===== FINAL CTA ===== */}
       <section className={`${styles.ctaSection} ${styles.animateOnScroll}`}>
         <div className={styles.ctaContainer}>
-          <h2 className={styles.ctaTitle}>
-            Start Your Yoga Journey With AYM Yoga School
-          </h2>
-          <p className={styles.ctaDescription}>
-            Discover authentic yoga education, learn from experienced teachers,
-            join live classes, explore recorded sessions and build your yoga
-            practice from anywhere in the world.
-          </p>
+          <h2 className={styles.ctaTitle}>{copy.text88 ?? "Start Your Yoga Journey With AYM Yoga School"}</h2>
+          <p className={styles.ctaDescription}>{copy.text89 ?? "Discover authentic yoga education, learn from experienced teachers, join live classes, explore recorded sessions and build your yoga practice from anywhere in the world."}</p>
           <div className={styles.ctaButtons}>
-            <button className={styles.btnPrimary}>Explore Courses</button>
-            <button className={styles.btnSecondary}>
-              Join AYM Yoga School
-            </button>
+            <button className={styles.btnPrimary}>{copy.text90 ?? "Explore Courses"}</button>
+            <button className={styles.btnSecondary}>{copy.text91 ?? "Join AYM Yoga School"}</button>
           </div>
         </div>
       </section>

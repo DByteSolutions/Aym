@@ -31,6 +31,8 @@ import * as contactController from "../controllers/contact/contact.controller.js
 import * as meetingController from "../controllers/meeting/meeting.controller.js";
 import * as assignmentController from "../controllers/assignment/assignment.controller.js";
 import * as recordedClassController from "../controllers/recordedClass/recordedClass.controller.js";
+import * as websiteContentController from "../controllers/admin/websiteContent.controller.js";
+import * as paymentPolicyController from "../controllers/admin/paymentPolicy.controller.js";
 
 const router = Router();
 
@@ -53,6 +55,11 @@ router.post("/courses", validate(coursePayloadSchema), adminController.createCou
 router.put("/courses/:id", validate(coursePayloadSchema), adminController.updateCourse);
 router.delete("/courses/:id", adminController.deleteCourse);
 
+router.get("/course-categories", adminController.listCourseCategories);
+router.post("/course-categories", adminController.createCourseCategory);
+router.put("/course-categories/:id", adminController.updateCourseCategory);
+router.delete("/course-categories/:id", adminController.deleteCourseCategory);
+
 router.post("/upload/video", uploadVideo, adminController.uploadVideoFile);
 router.post("/upload/book", uploadBook, adminController.uploadBookFile);
 router.post("/upload/image", uploadImage, adminController.uploadImageFile);
@@ -60,6 +67,11 @@ router.post("/upload/image", uploadImage, adminController.uploadImageFile);
 /* Payments + certificates */
 router.get("/payments", adminController.payments);
 router.get("/payments/export", adminController.exportPayments);
+router.get("/payment-policies", paymentPolicyController.listPolicies);
+router.get("/payment-policies/:id", paymentPolicyController.getPolicy);
+router.post("/payment-policies", paymentPolicyController.createPolicy);
+router.put("/payment-policies/:id", paymentPolicyController.updatePolicy);
+router.delete("/payment-policies/:id", paymentPolicyController.deletePolicy);
 router.get("/certificates", adminController.certificates);
 
 /* Blogs */
@@ -97,7 +109,11 @@ router.post("/recorded-classes", validate(recordedClassSchema), recordedClassCon
 router.put("/recorded-classes/:id", validate(recordedClassUpdateSchema), recordedClassController.adminUpdateRecordedClass);
 router.delete("/recorded-classes/:id", recordedClassController.adminDeleteRecordedClass);
 
-export default router;
-
+/* Settings */
 router.get("/settings", adminController.getSettings);
 router.put("/settings", adminController.updateSettings);
+
+/* Website Content */
+router.get("/website-content", websiteContentController.getHomepageContent);
+
+export default router;

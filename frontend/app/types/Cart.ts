@@ -5,4 +5,10 @@ export interface CartItem {
   price: number;
   originalPrice?: number;
   thumbnail?: string;
+  currency?: "INR" | "USD";
+  accommodationType?: "dormitory" | "shared" | "private" | "luxury" | "course-only";
+  accommodationLabel?: string;
+  batchId?: string;
+  batchLabel?: string;
+  paymentMode?: "full" | "deposit";
 }

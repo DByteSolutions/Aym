@@ -1,4 +1,5 @@
 "use client";
+import {useCopy} from "@/app/lib/site";import {NAV_DEFAULTS} from "@/app/lib/cmsSchemas";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -46,6 +47,7 @@ export default function Header({
   cartCount?: number;
   wishlistCount?: number;
 }) {
+  const nav=useCopy<Omit<typeof NAV_DEFAULTS,"items"> & {items:{label:string,visible:boolean,href:string,children?:typeof NAV_DEFAULTS.items}[],logo:string,cta:{href:string,label:string,visible:boolean}}>("navigation");
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -116,7 +118,7 @@ export default function Header({
       <div className={styles.inner}>
         <Link href="/" className={styles.logo}>
           <Image
-            src="/aym-yoga-school-logo.png"
+            unoptimized src={nav.logo||"/aym-yoga-school-logo.png"}
             alt="AYM Yoga School"
             width={194}
             height={56}
@@ -134,28 +136,9 @@ export default function Header({
 
         <nav className={`${styles.nav} ${menuOpen ? styles.navOpen : ""}`}>
           <div className={styles.centerNav}>
-            <Link
-              href="/all-courses"
-              className={styles.navLink}
-              onClick={() => setMenuOpen(false)}
-            >
-              All Courses
-            </Link>
-            <Link
-              href="/free-courses"
-              className={styles.navLink}
-              onClick={() => setMenuOpen(false)}
-            >
-              Free Lessons
-            </Link>
-            <Link
-              href="/contact-us"
-              className={styles.navLink}
-              onClick={() => setMenuOpen(false)}
-            >
-              Contact Us
-            </Link>
-          </div>
+            {nav.announcement?.visible&&<a href={nav.announcement.link}>{nav.announcement.text}</a>}
+{[...(nav.items??NAV_DEFAULTS.items),nav.cta].map((item: {label:string,href:string,visible:boolean,children?:typeof NAV_DEFAULTS.items}|undefined,i)=>item?.visible&&("children" in item&&item.children?.length?<details key={i}><summary>{item.label}</summary><div style={{position:"absolute",background:"white",padding:12}}><a href={item.href}>{item.label}</a>{item.children.filter(c=>c.visible).map(c=><div key={c.href}><a href={c.href}>{c.label}</a></div>)}</div></details>:<Link key={i} href={item.href} className={styles.navLink} onClick={()=>setMenuOpen(false)}>{item.label}</Link>))}
+</div>
 
           <div className={styles.rightGroup}>
             <form

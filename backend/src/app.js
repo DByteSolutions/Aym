@@ -9,6 +9,7 @@ import stripeWebhookRoutes from "./routes/stripeWebhook.routes.js";
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 
+
 const app = express();
 
 /**
@@ -38,6 +39,7 @@ credentials: true,
 
 app.use(cookieParser());
 
+
 // Stripe webhook needs the raw body for signature verification — mount before JSON parser
 app.use("/api/v1/payment/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhookRoutes);
 
@@ -48,6 +50,7 @@ app.use("/api/v1/payment/webhooks/stripe", express.raw({ type: "application/json
 * ==========================================================
   */
 
+app.use("/api/v1/admin/cms",express.json({limit:"512kb"}));
 app.use(express.json({ limit: "10kb" }));
 
 app.use(

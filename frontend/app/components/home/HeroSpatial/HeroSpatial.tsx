@@ -7,10 +7,31 @@ import SpatialGallery, {
   type GalleryItem,
 } from "@/app/components/home/SpatialGallery/SpatialGallery";
 import { getPublicCourses } from "@/app/lib/studentApi";
+import type { GalleryItem as WebsiteGalleryItem } from "@/app/lib/websiteContent";
 import styles from "./HeroSpatial.module.css";
 
-const GALLERY_DEFS = [
+interface HeroContent {
+  animation?: import("@/app/lib/websiteContent").AnimationSettings;
+  highlight?: string;
+  backgroundImage?: string;
+  eyebrow: string;
+  headline: string;
+  description: string;
+  primaryButtonText: string;
+  primaryButtonLink: string;
+  primaryButtonVisible?: boolean;
+  secondaryButtonText: string;
+  secondaryButtonLink: string;
+  secondaryButtonVisible?: boolean;
+  bottomLeftText: string;
+  bottomRightText: string;
+  galleryItems: WebsiteGalleryItem[];
+}
+
+const DEFAULT_GALLERY_DEFS: WebsiteGalleryItem[] = [
   {
+    order: 0,
+    href: "/all-courses",
     id: "ttc",
     title: "Yoga Teacher Training",
     cta: "Discover course",
@@ -20,6 +41,8 @@ const GALLERY_DEFS = [
     keywords: ["teacher training", "ttc", "200", "300"],
   },
   {
+    order: 0,
+    href: "/all-courses",
     id: "ashtanga",
     title: "Ashtanga Yoga",
     cta: "Discover course",
@@ -29,6 +52,8 @@ const GALLERY_DEFS = [
     keywords: ["ashtanga"],
   },
   {
+    order: 0,
+    href: "/all-courses",
     id: "pranayama",
     title: "Pranayama",
     cta: "Discover course",
@@ -38,6 +63,8 @@ const GALLERY_DEFS = [
     keywords: ["pranayama", "breath", "prana"],
   },
   {
+    order: 0,
+    href: "/all-courses",
     id: "meditation",
     title: "Meditation",
     cta: "Discover course",
@@ -48,10 +75,31 @@ const GALLERY_DEFS = [
   },
 ];
 
-export default function HeroSpatial() {
-  const [activeIndex, setActiveIndex] = useState(0);
+export default function HeroSpatial({
+  content,
+  autoplayEnabled = true,
+}: {
+  content?: HeroContent;
+  autoplayEnabled?: boolean;
+}) {
+  const [activeIndex, setActiveIndex] = useState(
+    content?.animation?.initial ?? 0,
+  );
+  const galleryDefs = (content?.galleryItems || DEFAULT_GALLERY_DEFS)
+    .filter((item) => item.visible !== false)
+    .slice()
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const [items, setItems] = useState<GalleryItem[]>(() =>
-    GALLERY_DEFS.map((d) => ({ ...d, href: "/all-courses" }))
+    galleryDefs.map((d) => ({
+      ...d,
+      id: d.id,
+      title: d.title,
+      cta: d.cta,
+      practice: d.practice,
+      image: d.image,
+      keywords: d.keywords || [],
+      href: d.href || "/all-courses",
+    })),
   );
 
   // Resolve each gallery card to a real course when one matches
@@ -62,69 +110,131 @@ export default function HeroSpatial() {
         if (cancelled) return;
         const courses = res.courses || [];
         setItems(
-          GALLERY_DEFS.map((d) => {
-            const match = courses.find((c: { courseName?: string; title?: string; category?: string; yogaStyle?: string; slug?: string }) => {
-              const hay = `${c.courseName || c.title || ""} ${c.category || ""} ${c.yogaStyle || ""}`.toLowerCase();
-              return d.keywords.some((k) => hay.includes(k));
-            });
+          galleryDefs.map((d) => {
+            const match = courses.find(
+              (c: {
+                courseName?: string;
+                title?: string;
+                category?: string;
+                yogaStyle?: string;
+                slug?: string;
+              }) => {
+                const hay =
+                  `${c.courseName || c.title || ""} ${c.category || ""} ${c.yogaStyle || ""}`.toLowerCase();
+                return (d.keywords || []).some((k) => hay.includes(k));
+              },
+            );
             return {
               ...d,
-              href: match?.slug ? `/course/${match.slug}` : "/all-courses",
+              id: d.id,
+              title: d.title,
+              cta: d.cta,
+              practice: d.practice,
+              image: d.image,
+              keywords: d.keywords || [],
+              href:
+                d.href && d.href !== "/all-courses"
+                  ? d.href
+                  : match?.slug
+                    ? `/course/${match.slug}`
+                    : d.href || "/all-courses",
             };
-          })
+          }),
         );
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [galleryDefs]);
+
+  // Use content from API or fallback to defaults
+  const eyebrow = content?.eyebrow || "Authentic Yoga Education";
+  const headline = content?.headline || "Your journey, your practice.";
+  const description =
+    content?.description ||
+    "Discover traditional yoga, deepen your understanding and learn at your own pace.";
+  const primaryButtonText = content?.primaryButtonText || "Explore Courses";
+  const primaryButtonLink = content?.primaryButtonLink || "/all-courses";
+  const secondaryButtonText = content?.secondaryButtonText || "Free Lessons";
+  const secondaryButtonLink = content?.secondaryButtonLink || "/free-courses";
+  const bottomLeftText =
+    content?.bottomLeftText || "Rooted in Rishikesh, India";
+  const bottomRightText =
+    content?.bottomRightText ||
+    "Move your cursor across the gallery to explore";
+
+  const showPrimary = content?.primaryButtonVisible !== false;
+  const showSecondary = content?.secondaryButtonVisible !== false;
 
   return (
-    <section className={styles.hero}>
+    <section
+      className={styles.hero}
+      style={
+        content?.backgroundImage
+          ? {
+              backgroundImage: `linear-gradient(120deg, rgba(255,253,248,0.92), rgba(249,240,230,0.88)), url(${content.backgroundImage})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
+          : undefined
+      }
+    >
       <div className={styles.inner}>
         <div className={styles.content}>
           <p className={styles.eyebrow}>
             <span className={styles.eyebrowLine} aria-hidden="true" />
-            Authentic Yoga Education
+            {eyebrow}
           </p>
 
           <h1 className={styles.headline}>
-            Your journey,
-            <br />
-            <em>your practice.</em>
+            {headline.split("\n").map((line, i) => (
+              <span key={i}>
+                {i === 1 ? <em>{line}</em> : line}
+                {i < headline.split("\n").length - 1 && <br />}
+              </span>
+            ))}
+            {content?.highlight && <em> {content.highlight}</em>}
           </h1>
 
-          <p className={styles.description}>
-            Discover traditional yoga, deepen your understanding and learn at
-            your own pace.
-          </p>
+          <p className={styles.description}>{description}</p>
 
-          <div className={styles.actions}>
-            <Link href="/all-courses" className={styles.primaryBtn}>
-              Explore Courses
-            </Link>
-            <Link href="/free-courses" className={styles.secondaryBtn}>
-              <Play size={14} fill="currentColor" />
-              Free Lessons
-            </Link>
-          </div>
+          {(showPrimary || showSecondary) && (
+            <div className={styles.actions}>
+              {showPrimary && (
+                <Link href={primaryButtonLink} className={styles.primaryBtn}>
+                  {primaryButtonText}
+                </Link>
+              )}
+              {showSecondary && (
+                <Link href={secondaryButtonLink} className={styles.secondaryBtn}>
+                  <Play size={14} fill="currentColor" />
+                  {secondaryButtonText}
+                </Link>
+              )}
+            </div>
+          )}
 
           <p className={styles.practiceName} aria-live="polite">
-            {GALLERY_DEFS[activeIndex]?.practice}
+            {galleryDefs[activeIndex]?.practice}
           </p>
         </div>
 
         <div className={styles.galleryWrap}>
-          <SpatialGallery items={items} onActiveChange={setActiveIndex} />
+          {items.length > 0 && (
+            <SpatialGallery
+              settings={content?.animation}
+              items={items}
+              onActiveChange={setActiveIndex}
+              autoplayEnabled={autoplayEnabled}
+            />
+          )}
         </div>
       </div>
 
       <div className={styles.bottomBar}>
-        <span className={styles.bottomLeft}>Rooted in Rishikesh, India</span>
-        <span className={styles.bottomRight}>
-          Move your cursor across the gallery to explore
-        </span>
+        <span className={styles.bottomLeft}>{bottomLeftText}</span>
+        <span className={styles.bottomRight}>{bottomRightText}</span>
       </div>
     </section>
   );

@@ -2,6 +2,11 @@ import { z } from "zod";
 
 export const paymentOrderSchema = z.object({
   courseId: z.string().trim().min(1, "Course ID is required"),
+  paymentMode: z.enum(["full", "deposit"]).optional(),
+  accommodationType: z
+    .enum(["dormitory", "shared", "private", "luxury", "course-only"])
+    .optional(),
+  batchId: z.string().trim().max(80).optional(),
 });
 
 export const razorpayVerifySchema = z.object({

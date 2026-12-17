@@ -72,8 +72,28 @@ export const createCourse = asyncHandler(async (req, res) => {
 });
 
 export const updateCourse = asyncHandler(async (req, res) => {
-  const course = await courseService.adminUpdateCourse(req.params.id, req.body);
+  const course = await courseService.adminUpdateCourse(req.params.id, req.body, req.user?.id);
   ApiResponse.success(res, { message: "Course updated successfully", data: { course } });
+});
+
+export const listCourseCategories = asyncHandler(async (req, res) => {
+  const categories = await courseService.listCourseCategories();
+  ApiResponse.success(res, { data: { categories } });
+});
+
+export const createCourseCategory = asyncHandler(async (req, res) => {
+  const category = await courseService.createCourseCategory(req.body);
+  ApiResponse.success(res, { statusCode: 201, message: "Category created", data: { category } });
+});
+
+export const updateCourseCategory = asyncHandler(async (req, res) => {
+  const category = await courseService.updateCourseCategory(req.params.id, req.body);
+  ApiResponse.success(res, { message: "Category updated", data: { category } });
+});
+
+export const deleteCourseCategory = asyncHandler(async (req, res) => {
+  await courseService.deleteCourseCategory(req.params.id);
+  ApiResponse.success(res, { message: "Category deleted" });
 });
 
 export const deleteCourse = asyncHandler(async (req, res) => {
@@ -88,7 +108,7 @@ const handleUpload = (kind) =>
       const result = await uploadToS3({ file: req.file, kind });
       ApiResponse.success(res, {
         message: "File uploaded successfully",
-        data: { key: result.key, kind },
+        data: { key: result.key, kind, url: result.url || result.key },
       });
     } finally {
       cleanupTempFile(req.file);

@@ -220,7 +220,12 @@ const applyProgress = async (enrollmentId, lessonId, completed) => {
 
 // Creates an enrollment for a course whose payment was already verified.
 // Safe to call twice — returns the existing enrollment if present.
-export const createPaidEnrollment = async (userId, courseId, paymentId) => {
+export const createPaidEnrollment = async (
+  userId,
+  courseId,
+  paymentId,
+  { pricingSnapshot = null, batchId = "", accommodationType = "" } = {}
+) => {
   const existing = await Enrollment.findOne({ user: userId, course: courseId });
   if (existing) return { enrollment: existing, alreadyEnrolled: true };
 
@@ -228,6 +233,9 @@ export const createPaidEnrollment = async (userId, courseId, paymentId) => {
     user: userId,
     course: courseId,
     payment: paymentId,
+    ...(pricingSnapshot ? { pricingSnapshot } : {}),
+    ...(batchId ? { batchId } : {}),
+    ...(accommodationType ? { accommodationType } : {}),
   });
   await Course.updateOne({ _id: courseId }, { $inc: { studentsEnrolled: 1 } });
   notifyEnrollment(userId, courseId, { isPaid: true, paymentId });

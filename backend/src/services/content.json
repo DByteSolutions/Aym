@@ -1,0 +1,987 @@
+{
+  "exploreCourses": {
+    "text1": "Our Courses",
+    "text2": "Explore our courses",
+    "text3": "Traditional teachings, modern guidance — choose a path that fits your practice.",
+    "text4": "No courses in this category yet.",
+    "href5": "/all-courses",
+    "text6": "Browse all courses ",
+    "text7": "Free",
+    "href8": "/all-courses",
+    "text9": "View all courses "
+  },
+  "freeLessons": {
+    "src1": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=1200&auto=format&fit=crop",
+    "alt2": "A student in a quiet meditation posture",
+    "text3": "Free forever",
+    "text4": "Free Lessons",
+    "text5": "A little more room to breathe.",
+    "text6": "Start your practice today with our free lesson library — gentle asana, breathwork and meditation sessions you can follow at your own pace, wherever you are.",
+    "text7": "Beginner-friendly guided sessions",
+    "text8": "Pranayama and relaxation practices",
+    "text9": "No signup required to begin",
+    "href10": "/free-courses",
+    "text11": "Explore free lessons "
+  },
+  "rishikesh": {
+    "text1": "Our Home",
+    "text2": "Rooted in tradition.",
+    "text3": "Open to the world.",
+    "text4": "On the banks of the Ganga in Rishikesh, AYM Yoga School has been sharing authentic yogic teachings for over two decades. Learn from resident teachers in the place where yoga has been practised for centuries.",
+    "href5": "/all-courses",
+    "text6": "Explore our courses ",
+    "src7": "https://images.unsplash.com/photo-1545389336-cf46d1d13691?q=80&w=1200&auto=format&fit=crop",
+    "alt8": "Rishikesh — the yoga capital of the world"
+  },
+  "featuredVideo": {
+    "text1": "INSIDE A LIVE CLASS",
+    "text2": "See how our classes",
+    "text3": "actually feel",
+    "text4": "A short look inside a real live session — small batches, real-time correction, and a pace that meets you wherever you are in your practice.",
+    "text5": "Live correction from certified instructors",
+    "text6": "Recordings available for every session",
+    "text7": "Beginner-friendly pacing, no prior experience needed",
+    "text8": "Average rating",
+    "text9": "Students taught",
+    "text10": "Certified instructors",
+    "src11": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm",
+    "poster12": "https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?q=80&w=1000&auto=format&fit=crop",
+    "text13": "LIVE SESSION",
+    "text14": "Morning Flow Batch",
+    "text15": "Recorded this week",
+    "text16": "Student rating"
+  },
+  "instructors": {
+    "instructors": [
+      {
+        "id": "i1",
+        "name": "Anjali Rawat",
+        "role": "Hatha & Alignment",
+        "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=500&auto=format&fit=crop",
+        "experience": "9 yrs experience",
+        "schedule": "Mon–Fri, 6:30 AM",
+        "bio": "Anjali specializes in slow, precise alignment work — helping students build a safe foundation before moving into deeper postures. Her classes focus on breath-led movement and injury prevention."
+      },
+      {
+        "id": "i2",
+        "name": "Rohan Bisht",
+        "role": "Vinyasa & Power Flow",
+        "image": "https://images.unsplash.com/photo-1595152772835-219674b2a8a6?q=80&w=500&auto=format&fit=crop",
+        "experience": "7 yrs experience",
+        "schedule": "Mon–Sat, 7:00 PM",
+        "bio": "Rohan brings high-energy, music-driven vinyasa flows that build strength and stamina. Expect fast transitions, creative sequencing, and a strong mind-body connection."
+      },
+      {
+        "id": "i3",
+        "name": "Meera Nair",
+        "role": "Ashtanga",
+        "image": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=500&auto=format&fit=crop",
+        "experience": "11 yrs experience",
+        "schedule": "Tue/Thu/Sat, 6:00 AM",
+        "bio": "A traditionally trained Ashtanga teacher, Meera follows the classical primary series with an emphasis on discipline, consistency, and steady long-term progress."
+      },
+      {
+        "id": "i4",
+        "name": "Kabir Singh",
+        "role": "Meditation & Breathwork",
+        "image": "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=500&auto=format&fit=crop",
+        "experience": "6 yrs experience",
+        "schedule": "Daily, 8:00 PM",
+        "bio": "Kabir guides evening meditation and pranayama sessions designed to help students unwind, regulate the nervous system, and close the day with calm focus."
+      },
+      {
+        "id": "i5",
+        "name": "Simran Kaur",
+        "role": "Yin & Restorative",
+        "image": "https://images.unsplash.com/photo-1607962837359-5e7e89f86776?q=80&w=500&auto=format&fit=crop",
+        "experience": "8 yrs experience",
+        "schedule": "Wed/Fri/Sun, 9:00 AM",
+        "bio": "Simran's classes are slow-paced and prop-supported, holding postures for longer to release deep tension in the connective tissue. Ideal for recovery days."
+      },
+      {
+        "id": "i6",
+        "name": "Arjun Thapa",
+        "role": "Prenatal Yoga",
+        "image": "https://images.unsplash.com/photo-1548690312-e3b507d8c110?q=80&w=500&auto=format&fit=crop",
+        "experience": "5 yrs experience",
+        "schedule": "Mon/Wed/Fri, 11:00 AM",
+        "bio": "Arjun is a certified prenatal yoga instructor helping expecting mothers stay active safely, with modifications for every trimester and a strong focus on breathing."
+      },
+      {
+        "id": "i7",
+        "name": "Devika Joshi",
+        "role": "Pranayama & Kriya",
+        "image": "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=500&auto=format&fit=crop",
+        "experience": "10 yrs experience",
+        "schedule": "Daily, 6:00 AM",
+        "bio": "Devika teaches classical pranayama and kriya techniques passed down through her own decade-long practice, focused on energy regulation and mental clarity."
+      }
+    ],
+    "text1": "Top Instructor",
+    "text2": "Experience",
+    "text3": "Schedule",
+    "text4": "Rating",
+    "text5": "Book a class",
+    "text6": "MEET YOUR TEACHERS",
+    "text7": "Learn from instructors who",
+    "text8": "teach live",
+    "text9": ", every week",
+    "text10": "Experienced, certified, and passionate about guiding your practice",
+    "text11": "View Profile"
+  },
+  "certifications": {
+    "certifications": [
+      {
+        "id": "cert1",
+        "name": "Yoga Alliance RYT-200",
+        "tags": "Hatha, Vinyasa, Ashtanga",
+        "description": "Internationally recognized 200-hour teacher training certification",
+        "badges": [
+          {
+            "icon": "🧘",
+            "bg": "linear-gradient(135deg, #f0923f, #d9631a)"
+          },
+          {
+            "icon": "🕉",
+            "bg": "#ffffff"
+          },
+          {
+            "icon": "🧘‍♀️",
+            "bg": "linear-gradient(135deg, #f6b26b, #e67e22)"
+          },
+          {
+            "icon": "☀️",
+            "bg": "#ffffff"
+          },
+          {
+            "icon": "🪷",
+            "bg": "linear-gradient(135deg, #d9631a, #b34e15)"
+          },
+          {
+            "icon": "🧘",
+            "bg": "#ffffff"
+          }
+        ]
+      },
+      {
+        "id": "cert2",
+        "name": "AYM Ayurveda Certificate",
+        "tags": "Nutrition, Doshas, Ritucharya",
+        "description": "Comprehensive Ayurveda certification covering classical texts",
+        "badges": [
+          {
+            "icon": "🌿",
+            "bg": "linear-gradient(135deg, #17a37a, #0f8163)"
+          },
+          {
+            "icon": "🥗",
+            "bg": "#ffffff"
+          },
+          {
+            "icon": "🌾",
+            "bg": "linear-gradient(135deg, #2f9e6e, #1c7a53)"
+          },
+          {
+            "icon": "💧",
+            "bg": "#ffffff"
+          },
+          {
+            "icon": "🌱",
+            "bg": "linear-gradient(135deg, #17a37a, #0f8163)"
+          },
+          {
+            "icon": "🍵",
+            "bg": "#ffffff"
+          }
+        ]
+      },
+      {
+        "id": "cert3",
+        "name": "Meditation & Breathwork",
+        "tags": "Pranayama, Mindfulness",
+        "description": "Master ancient meditation and breathing techniques",
+        "badges": [
+          {
+            "icon": "🌬",
+            "bg": "linear-gradient(135deg, #6c63d1, #4b3fa0)"
+          },
+          {
+            "icon": "🧠",
+            "bg": "#ffffff"
+          },
+          {
+            "icon": "✨",
+            "bg": "linear-gradient(135deg, #8a7fe0, #6c63d1)"
+          },
+          {
+            "icon": "🕯",
+            "bg": "#ffffff"
+          },
+          {
+            "icon": "🔮",
+            "bg": "linear-gradient(135deg, #4b3fa0, #362d78)"
+          },
+          {
+            "icon": "🌙",
+            "bg": "#ffffff"
+          }
+        ]
+      }
+    ],
+    "text1": "CERTIFICATIONS",
+    "text2": "Get certified and get",
+    "text3": "ahead",
+    "text4": " in your practice",
+    "text5": "Every AYM course path ends with a recognized certificate — with practice assessments and instructor sign-off along the way.",
+    "text6": "Explore certifications",
+    "text7": "✓ Certified",
+    "text8": "Learn More"
+  },
+  "testimonials": {
+    "testimonials": [
+      {
+        "id": "r1",
+        "name": "Priya Sharma",
+        "location": "Dehradun",
+        "image": "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=600&auto=format&fit=crop",
+        "quote": "The live classes made all the difference — I finally got my alignment corrected in real time instead of guessing from a video.",
+        "rating": 5,
+        "course": "Hatha Foundations"
+      },
+      {
+        "id": "r2",
+        "name": "Vikram Mehta",
+        "location": "Delhi",
+        "image": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=600&auto=format&fit=crop",
+        "quote": "Completed the 200-hour training here. The instructors actually know your name and your practice by week two.",
+        "rating": 5,
+        "course": "200 HR Teacher Training"
+      },
+      {
+        "id": "r3",
+        "name": "Ananya Bhatt",
+        "location": "Haridwar",
+        "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=600&auto=format&fit=crop",
+        "quote": "The Ayurveda module tied everything together in a way no other yoga course I'd tried had done before.",
+        "rating": 4,
+        "course": "Ayurveda Foundations"
+      }
+    ],
+    "text1": "STUDENT STORIES",
+    "text2": "&ldquo;"
+  },
+  "page:about-us": {
+    "teachers": [
+      {
+        "id": 1,
+        "name": "Swami AYM",
+        "role": "Founder & Lead Instructor",
+        "experience": "25+ years",
+        "specialization": "Hatha Yoga, Meditation",
+        "bio": "Dedicated to preserving authentic yoga traditions.",
+        "image": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+      },
+      {
+        "id": 2,
+        "name": "Priya Sharma",
+        "role": "Senior Yoga Teacher",
+        "experience": "15+ years",
+        "specialization": "Vinyasa, Pranayama",
+        "bio": "Passionate about making yoga accessible globally.",
+        "image": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+      },
+      {
+        "id": 3,
+        "name": "Rajesh Kumar",
+        "role": "Meditation & Philosophy",
+        "experience": "20+ years",
+        "specialization": "Meditation, Yoga Philosophy",
+        "bio": "Teaching the deeper aspects of yoga practice.",
+        "image": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+      }
+    ],
+    "statsData": [
+      {
+        "label": "Years of Experience",
+        "value": 15,
+        "suffix": "+"
+      },
+      {
+        "label": "Students Trained",
+        "value": 5000,
+        "suffix": "+"
+      },
+      {
+        "label": "Courses Available",
+        "value": 45,
+        "suffix": "+"
+      },
+      {
+        "label": "Countries Reached",
+        "value": 60,
+        "suffix": "+"
+      }
+    ],
+    "testimonials": [
+      {
+        "id": 1,
+        "name": "Sarah Johnson",
+        "location": "USA",
+        "course": "200-Hour Teacher Training",
+        "text": "AYM transformed my understanding of yoga. The teachers are authentic and the platform is amazing!",
+        "image": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+      },
+      {
+        "id": 2,
+        "name": "Michael Chen",
+        "location": "Singapore",
+        "course": "Advanced Asana Practice",
+        "text": "Being able to learn from such experienced teachers online is a blessing. Highly recommended.",
+        "image": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+      },
+      {
+        "id": 3,
+        "name": "Emma Williams",
+        "location": "UK",
+        "course": "Meditation & Mindfulness",
+        "text": "The live classes feel personal and the recorded content is perfect for my schedule.",
+        "image": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What is AYM Yoga School?",
+        "a": "AYM Yoga School is a premium online Learning Management System (LMS) offering authentic yoga education through live classes, recorded sessions, structured courses, and teacher training programs."
+      },
+      {
+        "q": "Is AYM Yoga School an online LMS?",
+        "a": "Yes, AYM is a full-featured online LMS designed for yoga education. Students can enroll, learn, track progress, and earn certifications."
+      },
+      {
+        "q": "Are live yoga classes available?",
+        "a": "Yes, we offer interactive live classes with experienced teachers. Students can ask questions and receive real-time guidance."
+      },
+      {
+        "q": "Are recorded classes available?",
+        "a": "Absolutely. All live classes are recorded and available on-demand, so you can learn at your own pace."
+      },
+      {
+        "q": "Can beginners join?",
+        "a": "Definitely! We have programs for all levels, from complete beginners to advanced practitioners."
+      },
+      {
+        "q": "Can I learn yoga from anywhere?",
+        "a": "Yes, AYM is fully online. You can learn from anywhere in the world with an internet connection."
+      }
+    ],
+    "text1": "AYM Yoga School",
+    "text2": "Discover the",
+    "text3": "AYM Yoga School",
+    "text4": "Experience",
+    "text5": "Transform your yoga practice with our comprehensive online platform. Access live classes, recorded sessions, structured courses, teacher training, meditation, and pranayama — all guided by experienced teachers from the heart of Himalayan tradition.",
+    "text6": "Explore Our Courses",
+    "text7": "Start Learning",
+    "text8": "🌍 60+ Countries",
+    "text9": "🧘 5000+ Students",
+    "text10": "📚 45+ Courses",
+    "src11": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt12": "Yoga practice",
+    "src13": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt14": "Yoga school",
+    "text15": "About AYM",
+    "text16": "About AYM Yoga School",
+    "text17": "AYM Yoga School is a premier online yoga education platform dedicated to preserving and sharing authentic yoga traditions. Our mission is to make traditional yoga education accessible to students worldwide through modern online learning technology.",
+    "text18": "Combining ancient wisdom with contemporary teaching methods, AYM offers a comprehensive learning experience that includes live classes, recorded sessions, structured courses, and teacher training programs.",
+    "text19": "Our Platform",
+    "text20": "Learn Yoga. Anytime. Anywhere.",
+    "text21": "AYM is a complete Learning Management System designed for yoga education.",
+    "text22": "Our Offerings",
+    "text23": "What We Provide",
+    "text24": "Deepen your practice with our comprehensive programs.",
+    "text25": "Flexible Learning",
+    "text26": "Learn Your Way",
+    "src27": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt28": "Live class",
+    "text29": "Live",
+    "text30": "Live Learning",
+    "text31": "Real-time instructor interaction",
+    "text32": "Guided practice sessions",
+    "text33": "Questions & answers",
+    "text34": "Interactive sessions",
+    "text35": "Community learning",
+    "text36": "Direct instructor guidance",
+    "src37": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt38": "Recorded class",
+    "text39": "On-Demand",
+    "text40": "Recorded Learning",
+    "text41": "Learn anytime",
+    "text42": "Replay classes",
+    "text43": "Flexible schedule",
+    "text44": "Practice at your own pace",
+    "text45": "Revisit difficult concepts",
+    "text46": "On-demand access",
+    "text47": "Visual Experience",
+    "text48": "Experience AYM Yoga School",
+    "src49": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt50": "Video thumbnail",
+    "text51": "Why AYM",
+    "text52": "Why Learn With AYM Yoga School?",
+    "text53": "Your Path",
+    "text54": "Your Yoga Learning Journey",
+    "text55": "Progress through your yoga education journey.",
+    "text56": "Philosophy",
+    "text57": "Our Approach to Yoga Education",
+    "text58": "Our teaching philosophy integrates theory, practice, understanding, discipline, meditation, breathing, philosophy, and practical application. We believe in holistic education that transforms both body and mind.",
+    "src59": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt60": "Teaching approach",
+    "text61": "Explore",
+    "text62": "Courses & Learning Categories",
+    "src63": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "text64": "Explore our ",
+    "text65": " programs.",
+    "text66": "Explore →",
+    "text67": "Instructors",
+    "text68": "Learn From Experienced Yoga Teachers",
+    "text69": "Experience: ",
+    "text70": "Experience",
+    "text71": "A Learning Experience Designed Around You",
+    "src72": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "text73": "Testimonials",
+    "text74": "What Our Students Say",
+    "text75": "Community",
+    "text76": "A Global Community of Yoga Learners",
+    "src77": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt78": "Global community",
+    "text79": "Join thousands of students from 60+ countries learning authentic yoga online. Connect with a global community of practitioners and teachers.",
+    "text80": "🌍 60+ Countries",
+    "text81": "🧘 5000+ Students",
+    "text82": "🌿 45+ Courses",
+    "text83": "Gallery",
+    "text84": "AYM Yoga Gallery",
+    "src85": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "text86": "Questions",
+    "text87": "Frequently Asked Questions",
+    "text88": "Start Your Yoga Journey With AYM Yoga School",
+    "text89": "Discover authentic yoga education, learn from experienced teachers, join live classes, explore recorded sessions and build your yoga practice from anywhere in the world.",
+    "text90": "Explore Courses",
+    "text91": "Join AYM Yoga School"
+  },
+  "page:privacy-policy": {
+    "href1": "/",
+    "text2": "AYM Yoga School",
+    "text3": "Updated ",
+    "text4": "Contents",
+    "text5": "Legal",
+    "text6": "Privacy Policy",
+    "text7": "This policy explains what information AYM Yoga School collects when you use our learning platform, how we use it, and the choices you have.",
+    "text8": "On this page",
+    "text9": "AYM Yoga School (\"we\", \"us\", \"our\") respects your privacy and is committed to protecting the personal information you share with us through our learning platform (the \"Platform\"). This Privacy Policy explains what data we collect, how we use and protect it, and the rights you have over it.",
+    "text10": "By using the Platform, you consent to the practices described in this policy.",
+    "text11": "We collect the following categories of information:",
+    "text12": "Account information",
+    "text13": " — name, email address, phone number, and password when you register.",
+    "text14": "Profile & enrollment data",
+    "text15": " — course selections, batch details, progress, assignment submissions, and certificates earned.",
+    "text16": "Payment information",
+    "text17": " — billing name, address, and transaction details processed via our third-party payment gateway (see Section 7).",
+    "text18": "Usage data",
+    "text19": " — pages visited, videos watched, time spent on lessons, device type, browser, and IP address.",
+    "text20": "Communications",
+    "text21": " — messages you send us for support, feedback, or during live classes (chat messages, Q&A submissions).",
+    "text22": "Live class data",
+    "text23": " — audio, video, and chat activity during live sessions, as described in Section 4.",
+    "text24": "To create and manage your account and course enrollments.",
+    "text25": "To deliver recorded classes, live sessions, and assignments, and to track your progress.",
+    "text26": "To process payments and send enrollment or payment confirmations.",
+    "text27": "To communicate with you about schedule changes, course updates, or support requests.",
+    "text28": "To improve the Platform, including analyzing which lessons are most useful or where students face difficulty.",
+    "text29": "To detect, prevent, and address technical issues, fraud, or violations of our Terms of Service.",
+    "text30": "To send you optional marketing communications, which you can opt out of at any time.",
+    "text31": "Live classes may be recorded for quality assurance and to make sessions available to students who could not attend live. Recordings may capture your video, audio, and any messages posted in session chat if these features are enabled on your end.",
+    "text32": "Recordings are accessible only to enrolled students of the relevant course and authorized staff, and are retained only for as long as reasonably necessary for educational and record-keeping purposes as described in Section 9. If you prefer not to appear on camera, you may keep your video off during live sessions.",
+    "text33": "We use cookies and similar technologies to keep you logged in, remember your preferences, and understand how you use the Platform. This includes:",
+    "text34": "Essential cookies",
+    "text35": " — required for login sessions and core functionality.",
+    "text36": "Analytics cookies",
+    "text37": " — help us understand usage patterns to improve course content and site performance.",
+    "text38": "Preference cookies",
+    "text39": " — remember settings like video playback quality.",
+    "text40": "You can control or disable cookies through your browser settings; however, disabling essential cookies may affect your ability to use the Platform.",
+    "text41": "We do not sell your personal information. We may share information with:",
+    "text42": "Service providers",
+    "text43": " — payment gateways, video hosting and conferencing providers, email/SMS providers, and cloud hosting services, solely to operate the Platform.",
+    "text44": "Instructors",
+    "text45": " — course instructors can view your enrollment, progress, and assignment submissions relevant to their course.",
+    "text46": "Legal & compliance",
+    "text47": " — where required to comply with applicable law, regulation, legal process, or governmental request.",
+    "text48": "Business transfers",
+    "text49": " — in connection with a merger, acquisition, or sale of assets, subject to continued protection under this policy.",
+    "text50": "All payments are processed through PCI-DSS compliant third-party payment gateways. We do not store your full card number, CVV, or banking credentials on our servers. We retain only transaction records (amount, date, and status) necessary for invoicing, refunds, and accounting.",
+    "text51": "We use industry-standard technical and organizational measures — including encryption in transit, access controls, and secure hosting — to protect your data against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission or storage is 100% secure, and we cannot guarantee absolute security.",
+    "text52": "We retain your personal information for as long as your account is active or as needed to provide you services, comply with legal obligations, resolve disputes, and enforce our agreements. Live class recordings are generally retained for the duration of the relevant course plus a reasonable review period, after which they may be archived or deleted.",
+    "text53": "Depending on your location, you may have the right to:",
+    "text54": "Access the personal information we hold about you.",
+    "text55": "Request correction of inaccurate or incomplete data.",
+    "text56": "Request deletion of your personal information, subject to legal and contractual retention requirements.",
+    "text57": "Withdraw consent for optional data uses, such as marketing communications.",
+    "text58": "Request a copy of your data in a portable format.",
+    "text59": "To exercise any of these rights, contact us using the details in Section 15. We will respond within a reasonable timeframe as required by applicable law.",
+    "text60": "The Platform is not intended for children under 16. We do not knowingly collect personal information from children under 16 without verified parental or guardian consent. If you believe a child has provided us personal data without appropriate consent, please contact us so we can remove it.",
+    "text61": "Your information may be stored or processed on servers located outside your country of residence, including in countries where our service providers operate. Where this occurs, we take reasonable steps to ensure your data continues to receive an adequate level of protection consistent with this policy.",
+    "text62": "We may update this Privacy Policy from time to time to reflect changes in our practices or for legal, operational, or regulatory reasons. Material changes will be communicated via email or an in-Platform notice. The \"Updated\" date at the top of this page reflects the most recent revision.",
+    "text63": "In accordance with applicable Indian data protection and information technology regulations, we have designated a Grievance Officer to address any concerns or complaints regarding this Privacy Policy or the handling of your personal data.",
+    "text64": "Name: Grievance Officer, AYM Yoga School",
+    "text65": "Email:",
+    "text66": "Location: Dehradun, Uttarakhand, India",
+    "text67": "We aim to acknowledge grievances within 24 hours and resolve them within 30 days.",
+    "text68": "If you have any questions about this Privacy Policy or how we handle your data, please contact us at",
+    "text69": "This policy should be read alongside our",
+    "href70": "/terms-of-service",
+    "text71": "Terms of Service"
+  },
+  "page:terms-of-service": {
+    "href1": "/",
+    "text2": "AYM Yoga School",
+    "text3": "Updated ",
+    "text4": "Contents",
+    "text5": "Legal",
+    "text6": "Terms of Service",
+    "text7": "These terms govern your use of the AYM Yoga School learning platform, including recorded classes, live sessions, and assignments. Please read them carefully before enrolling.",
+    "text8": "On this page",
+    "text9": "By creating an account, enrolling in a course, or otherwise accessing the AYM Yoga School learning platform (the \"Platform\"), you agree to be bound by these Terms of Service (\"Terms\"). If you do not agree to these Terms, please do not use the Platform.",
+    "text10": "These Terms form a legally binding agreement between you and AYM Yoga School. We may update these Terms from time to time as described in Section 16, and your continued use of the Platform constitutes acceptance of the updated Terms.",
+    "text11": "You must be at least 16 years old to create an account. If you are between 16 and 18 years of age, you may only use the Platform under the supervision of a parent or legal guardian who agrees to these Terms on your behalf.",
+    "text12": "By registering, you confirm that all information you provide is accurate, current, and complete, and that you have the legal capacity to enter into this agreement.",
+    "text13": "You are responsible for maintaining the confidentiality of your login credentials.",
+    "text14": "You are responsible for all activity that occurs under your account.",
+    "text15": "Notify us immediately at the contact details in Section 17 if you suspect unauthorized use of your account.",
+    "text16": "One account may not be shared across multiple individuals; course access is personal and non-transferable.",
+    "text17": "We reserve the right to suspend accounts that show signs of credential sharing or fraudulent activity.",
+    "text18": "The Platform provides access to yoga teacher training and wellness education, including:",
+    "text19": "Recorded Classes",
+    "text20": " — pre-recorded video lessons available on-demand within your enrollment period.",
+    "text21": "Live Classes",
+    "text22": " — scheduled, instructor-led sessions conducted via video conferencing.",
+    "text23": "Assignments",
+    "text24": " — practice tasks, reflections, or assessments submitted through the Platform for instructor review.",
+    "text25": "Certificates",
+    "text26": " — issued upon successful completion of applicable course requirements.",
+    "text27": "We may add, modify, or discontinue features of the Platform at any time. We will make reasonable efforts to notify enrolled students of material changes affecting active courses.",
+    "text28": "Course fees are displayed at the time of enrollment and must be paid in full (or per an agreed installment plan) to access course content.",
+    "text29": "Prices are subject to change, but changes will not affect fees already paid for an active enrollment.",
+    "text30": "Payments are processed through third-party payment gateways; we do not store your full card or banking details.",
+    "text31": "Refunds:",
+    "text32": " Refund eligibility, timelines, and applicable deductions are set out in our separate Refund Policy, which forms part of these Terms. Where no such policy is published, refund requests are evaluated on a case-by-case basis and must be raised within 7 days of enrollment and before accessing more than 20% of course content.",
+    "text33": "Seat availability for batch-based courses is limited and confirmed strictly on a first-come, first-served basis upon successful payment.",
+    "text34": "Live class schedules are published in advance and are subject to change due to instructor availability or unforeseen circumstances; we will notify you of any rescheduling.",
+    "text35": "Live sessions may be recorded for quality assurance and for the benefit of enrolled students who could not attend live. By joining a live class, you consent to being recorded, including your audio and video if enabled.",
+    "text36": "You are responsible for having a stable internet connection and compatible device to join live sessions; we are not liable for missed content due to connectivity issues on your end.",
+    "text37": "Disruptive, abusive, or unsafe behavior during live sessions may result in removal from the session and suspension of your account.",
+    "text38": "Assignments submitted through the Platform are reviewed by course instructors and must reflect your own original work. Certificates of completion are issued only when all course requirements, including minimum attendance and assignment submission criteria, have been met.",
+    "text39": "Certificates are provided for educational purposes and do not, by themselves, guarantee employment, certification with any external federation or body, or any specific professional outcome.",
+    "text40": "You agree not to:",
+    "text41": "Share, resell, record, download, or redistribute course content without written permission.",
+    "text42": "Attempt to bypass access controls, security features, or enrollment restrictions on the Platform.",
+    "text43": "Upload harmful code, spam, or content that infringes on the rights of others.",
+    "text44": "Harass, threaten, or discriminate against instructors or fellow students.",
+    "text45": "Use the Platform for any unlawful purpose or in violation of applicable regulations.",
+    "text46": "Violation of this section may result in immediate suspension or termination of your account without refund.",
+    "text47": "All course materials, including recorded videos, live session content, presentations, written materials, logos, and branding, are the property of AYM Yoga School or its licensors and are protected by applicable intellectual property laws.",
+    "text48": "Enrollment grants you a limited, non-exclusive, non-transferable license to access course content for personal, non-commercial learning purposes during your enrollment period. No other rights are granted.",
+    "text49": "Yoga and physical practice carry inherent risks. By enrolling, you confirm that you are physically fit to participate, or that you have consulted a qualified medical professional before beginning any new physical practice, especially if you are pregnant, recovering from injury, or have a pre-existing medical condition.",
+    "text50": "Content on the Platform is for educational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always practice within your own limits and stop immediately if you experience pain or discomfort. AYM Yoga School is not liable for any injury sustained while following instruction provided through the Platform.",
+    "text51": "The Platform may rely on third-party services for payments, video hosting, and communication (for example, payment gateways and video conferencing providers). Your use of such services is also subject to their respective terms and privacy policies. We are not responsible for the availability or performance of third-party services.",
+    "text52": "The Platform is provided on an \"as is\" and \"as available\" basis without warranties of any kind, whether express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement. We do not guarantee that the Platform will be uninterrupted, secure, or error-free.",
+    "text53": "To the maximum extent permitted by law, AYM Yoga School and its instructors, employees, and affiliates shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the Platform. Our total liability for any claim arising out of these Terms shall not exceed the amount you paid for the relevant course in the twelve months preceding the claim.",
+    "text54": "We may suspend or terminate your access to the Platform, with or without notice, if you violate these Terms, engage in fraudulent activity, or misuse the Platform in a manner that harms other users or AYM Yoga School. You may stop using the Platform at any time; however, this does not entitle you to a refund except as described in Section 5.",
+    "text55": "These Terms shall be governed by and construed in accordance with the laws of India, without regard to conflict of law principles. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts of Dehradun, Uttarakhand.",
+    "text56": "We may revise these Terms from time to time. Material changes will be notified to enrolled students via email or an in-Platform notice. The \"Updated\" date at the top of this page reflects the most recent revision. Continued use of the Platform after changes take effect constitutes acceptance of the revised Terms.",
+    "text57": "If you have questions about these Terms, please reach out to us through the contact details listed on our website, or write to us at",
+    "text58": "See also our",
+    "href59": "/privacy-policy",
+    "text60": "Privacy Policy",
+    "text61": "to understand how we collect and use your data."
+  },
+  "page:contact-us": {
+    "text1": "We'd love to hear from you",
+    "text2": "Get in Touch",
+    "text3": "Questions about a course, a batch date, or just want to say namaste? Reach out — a real person from our team replies within one business day.",
+    "text4": "Visit the studio",
+    "text5": "Call us",
+    "text6": "Mon–Sat, 6am–8pm IST",
+    "text7": "Email us",
+    "text8": "We reply within 1 business day",
+    "text9": "Send us a message",
+    "text10": "Tell us what you're looking for and we'll point you to the right course or batch.",
+    "text11": "Thanks — your message is in. We'll get back to you soon.",
+    "text12": "Name",
+    "text13": "Email",
+    "text14": "Subject ",
+    "text15": "(optional)",
+    "text16": "Message",
+    "text17": "Find us",
+    "text18": "Nestled by the Ganga in Tapovan — a two-minute walk from Laxman Jhula.",
+    "text19": "Get directions"
+  },
+  "page:all-courses": {
+    "text1": "🔥 Trending",
+    "text2": "⭐ Popular",
+    "text3": "✨ Featured",
+    "text4": "🔴 Live",
+    "text5": "📹 Recorded",
+    "text6": "Preview",
+    "text7": "View Course",
+    "text8": "Filters",
+    "text9": "Category",
+    "text10": "Course Type",
+    "text11": "Level",
+    "text12": "Duration",
+    "text13": "Price",
+    "text14": "Rating",
+    "text15": "Filter & Sort",
+    "text16": "Sort By",
+    "text17": "Category",
+    "text18": "Course Type",
+    "text19": "Level",
+    "text20": "Duration",
+    "text21": "Price",
+    "text22": "Rating",
+    "text23": "Apply Filters",
+    "text24": " Instructor: ",
+    "text25": " Duration: ",
+    "text26": " days",
+    "text27": " lessons",
+    "text28": "students",
+    "text29": "Enroll Now",
+    "text30": "View Full Course",
+    "text31": "Explore Our ",
+    "text32": "Yoga Courses",
+    "text33": "Learn from experienced yoga teachers through structured online courses, live classes and recorded learning programs designed for every level.",
+    "text34": "Explore Courses",
+    "text35": "Start Learning",
+    "src36": "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg",
+    "alt37": "Yoga hero",
+    "text38": "🧘 200+ Courses",
+    "text39": "⭐ 4.9 Rating",
+    "text40": "🌍 Global Community",
+    "text41": "Find the Right Yoga Course for You",
+    "text42": "All Courses",
+    "text43": " Courses Available",
+    "text44": " Filter",
+    "text45": "Loading courses…",
+    "text46": "Everything You Need to",
+    "text47": "Learn Yoga",
+    "text48": "What Will ",
+    "text49": "You Learn",
+    "text50": "Why Learn With",
+    "text51": "AYM Yoga School",
+    "text52": "Experienced Instructors",
+    "text53": "Learn from certified yoga teachers with years of experience.",
+    "text54": "Authentic Education",
+    "text55": "Rooted in traditional yoga practices and philosophies.",
+    "text56": "Global Community",
+    "text57": "Connect with students from 60+ countries worldwide.",
+    "text58": "Certification",
+    "text59": "Earn recognized certificates upon course completion.",
+    "text60": "Start Your",
+    "text61": "Yoga Learning Journey",
+    "text62": "Choose a course that fits your goals, experience and schedule.",
+    "text63": "Explore Courses",
+    "text64": "Join AYM Yoga School"
+  },
+  "page:faq": {
+    "text1": " Got questions?",
+    "text2": "Frequently Asked ",
+    "text3": "Questions",
+    "text4": "Everything you need to know about enrolling, certification, live classes, and payments. Can't find your answer?",
+    "text5": "Contact us",
+    "text6": "directly.",
+    "text7": "+ questions answered",
+    "text8": "Under 24hr support",
+    "text9": "10,000+ students helped",
+    "text10": "98% satisfaction",
+    "text11": "Browse by topic",
+    "text12": " Clear filter",
+    "text13": " question",
+    "text14": " answer",
+    "text15": "Still have a question?",
+    "text16": "Our team typically replies within a day. Reach out and we'll sort it out.",
+    "text17": " Contact us",
+    "text18": "Browse courses "
+  },
+  "page:blog": {
+    "text1": "🧘 AYM Yoga School",
+    "text2": "Yoga & ",
+    "text3": "Wellness Blog",
+    "text4": "Notes on teacher training, practice, and everything in between — written by our instructors and faculty.",
+    "text5": "All Categories",
+    "text6": "article",
+    "text7": "Loading…",
+    "text8": "No articles match your filters",
+    "text9": "Try a different category or search term.",
+    "text10": "Reset filters",
+    "text11": " min read",
+    "text12": "Read ",
+    "text13": "Load more articles"
+  },
+  "page:free-courses": {
+    "text1": "Free",
+    "text2": " modules",
+    "text3": " lessons",
+    "text4": " free lessons",
+    "text5": " students",
+    "text6": "Explore ",
+    "text7": "Clear all",
+    "text8": "Filter & sort",
+    "text9": "Sort by",
+    "text10": "Reset",
+    "text11": "Show ",
+    "text12": " courses",
+    "text13": "AYM Yoga School",
+    "text14": "Begin your ",
+    "text15": "yoga journey",
+    "text16": " — free",
+    "text17": "Explore authentic yoga practices, meditation techniques and mindful living through our free introductory courses, taught by experienced teachers.",
+    "text18": "Explore free courses",
+    "text19": "Start your practice",
+    "text20": " free courses",
+    "text21": "Expert teachers",
+    "text22": "Start anytime",
+    "text23": "Explore free yoga courses",
+    "text24": " courses",
+    "text25": "Sort",
+    "text26": " Filter & sort",
+    "text27": "No courses match those filters",
+    "text28": "Try a different combination, or clear filters to see everything.",
+    "text29": "Clear all filters",
+    "text30": "Load more courses"
+  },
+  "faqs": {
+    "items": [
+      {
+        "id": "f1",
+        "category": "Courses & Enrollment",
+        "question": "How do I enroll in a course?",
+        "answer": "Open any course page and click 'Enroll Now'. You'll be taken through a short checkout, and access to live sessions or recordings begins immediately after payment is confirmed.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f2",
+        "category": "Courses & Enrollment",
+        "question": "Can I switch batches after enrolling?",
+        "answer": "Yes. Email or message your program coordinator at least 3 days before your current batch starts and we'll move you to the next available batch at no extra cost.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f3",
+        "category": "Courses & Enrollment",
+        "question": "Do I need prior yoga experience to join a teacher training?",
+        "answer": "100-hour and 200-hour trainings are open to dedicated practitioners of any level. 300-hour and 500-hour programs assume you already hold a 200-hour certification or equivalent teaching experience.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f4",
+        "category": "Certification",
+        "question": "Are AYM certifications Yoga Alliance recognised?",
+        "answer": "Yes, our 100, 200 and 300-hour teacher trainings are Yoga Alliance recognised. Your certificate is issued within 2 weeks of completing all required hours and assessments.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f5",
+        "category": "Certification",
+        "question": "What happens if I miss a live session?",
+        "answer": "Every live session is recorded and added to your course dashboard within 24 hours. Missing a live class doesn't affect your certification as long as you complete the recorded session and any linked assignment.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f6",
+        "category": "Payments & Refunds",
+        "question": "What payment methods do you accept?",
+        "answer": "We accept all major credit and debit cards, UPI, net banking, and PayPal for international students. Payment plans are available for courses over ₹15,000 — contact us to set one up.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f7",
+        "category": "Payments & Refunds",
+        "question": "What is your refund policy?",
+        "answer": "Full refunds are available up to 7 days before a course's start date. After that, we offer a batch transfer instead of a cash refund. Once a course has started, fees are non-refundable but transferable to a future batch.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f8",
+        "category": "Live Classes",
+        "question": "What time zone are live classes held in?",
+        "answer": "All live class times are listed in IST (India Standard Time) on the course page. We recommend checking the converted time for your location before your first session.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f9",
+        "category": "Live Classes",
+        "question": "What do I need for a live class?",
+        "answer": "A yoga mat, a quiet space with a stable internet connection, and a device with a camera. Most students find a laptop or tablet propped at hip height works best for teachers to see full-body alignment.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f10",
+        "category": "Technical",
+        "question": "I can't access my course dashboard. What should I do?",
+        "answer": "First, confirm you're logged in with the same email used at checkout. If the issue persists, clear your browser cache or try a different browser, then reach out via the Contact Us page and we'll resolve it within one business day.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f11",
+        "category": "Technical",
+        "question": "Can I watch recorded classes on my phone?",
+        "answer": "Yes, the full course dashboard is mobile-friendly and works in any modern mobile browser. A dedicated app is on our roadmap.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      },
+      {
+        "id": "f12",
+        "category": "Technical",
+        "question": "How long do I have access to recorded content?",
+        "answer": "Lifetime access, for as long as AYM Yoga School operates. Recordings don't expire after your course ends.",
+        "visible": true,
+        "page": "faq",
+        "courseId": ""
+      }
+    ]
+  },
+  "navigation": {
+    "items": [
+      {
+        "label": "All Courses",
+        "href": "/all-courses",
+        "visible": true
+      },
+      {
+        "label": "Free Lessons",
+        "href": "/free-courses",
+        "visible": true
+      },
+      {
+        "label": "Contact Us",
+        "href": "/contact-us",
+        "visible": true
+      }
+    ],
+    "announcement": {
+      "text": "",
+      "link": "",
+      "visible": false
+    },
+    "logo": "/aym-yoga-school-logo.png",
+    "favicon": "",
+    "cta": {
+      "label": "",
+      "href": "",
+      "visible": false
+    }
+  },
+  "footer": {
+    "logo": "/aym-yoga-school-logo.png",
+    "tagline": "Rooted in tradition, taught for today. Learn yoga teacher training, asana, pranayama and meditation from certified instructors, anywhere in the world.",
+    "newsletterTitle": "Stay Connected with AYM",
+    "newsletterText": "Subscribe to our newsletter for updates on new courses, workshops, and yoga tips.",
+    "newsletterButton": "Subscribe",
+    "quickLinks": [
+      {
+        "label": "About Us",
+        "href": "/about-us"
+      },
+      {
+        "label": "Our Courses",
+        "href": "/all-courses"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact-us"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog"
+      },
+      {
+        "label": "FAQ",
+        "href": "/faq"
+      }
+    ],
+    "trendingCourses": [
+      {
+        "label": "200 Hour Yoga Teacher Training",
+        "href": "/course/200-hour-yoga-teacher-training-rishikesh"
+      },
+      {
+        "label": "300 Hour Yoga Teacher Training",
+        "href": "/course/300-hour-yoga-teacher-training-rishikesh"
+      },
+      {
+        "label": "500 Hour Yoga Teacher Training",
+        "href": "/course/500-hour-yoga-teacher-training-india"
+      },
+      {
+        "label": "100 Hour Yoga Teacher Training",
+        "href": "/course/100-hour-yoga-teacher-training-rishikesh"
+      }
+    ],
+    "popularCourses": [
+      {
+        "label": "Kundalini Yoga Teacher Training",
+        "href": "/course/kundalini-yoga-teacher-training-rishikesh"
+      },
+      {
+        "label": "Prenatal Yoga Teacher Training",
+        "href": "/course/prenatal-yoga-teacher-training-course"
+      },
+      {
+        "label": "200 Hour Live Online Training",
+        "href": "/course/200-hour-live-online-yoga-teacher-training"
+      },
+      {
+        "label": "Yoga Retreats in Rishikesh",
+        "href": "/course/3-day-yoga-retreat-rishikesh"
+      }
+    ],
+    "copyrightText": "AYM Yoga School. All rights reserved.",
+    "visible": true
+  },
+  "contact": {
+    "organizationName": "AYM Yoga School",
+    "address": "Upper Tapovan, Rishikesh, Uttarakhand 249192, India",
+    "phone": "+91 75002 77709",
+    "whatsapp": "+91 95280 23390",
+    "email": "aymindia@gmail.com",
+    "supportEmail": "aymindia@gmail.com",
+    "workingHours": "Mon-Sat: 9:00 AM - 6:00 PM",
+    "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.456!2d78.2809!3d30.1077!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39093d3b5c7b8b0f%3A0x4b5c8b8b5c8b8b5c!2sTapovan%2C%20Rishikesh%2C%20Uttarakhand!5e0!3m2!1sen!2sin!4v1700000000000",
+    "mapLink": "https://maps.google.com/?q=Indian+Yoga+Association+Rishikesh",
+    "social": {
+      "facebook": "https://www.facebook.com/aymindia",
+      "instagram": "https://www.instagram.com/indianyogaassociation/",
+      "twitter": "https://x.com/aymindia",
+      "youtube": "https://www.youtube.com/@aymindia1",
+      "linkedin": "https://linkedin.com"
+    }
+  }
+}

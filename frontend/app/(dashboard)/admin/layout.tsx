@@ -14,7 +14,9 @@ import {
   CalendarDays,
   LogOut,
   X,
+  Globe,
 } from "lucide-react";
+import {modules} from "./cms/modules";
 import RoleGuard from "@/app/components/auth/RoleGuard";
 import { logoutAndRedirect } from "@/app/lib/roleAuth";
 import AdminTopbar from "@/app/components/admin/AdminTopbar";
@@ -97,6 +99,29 @@ export default function AdminLayout({
               );
             })}
 
+            <details open={pathname.startsWith("/admin/cms")}>
+              <summary className={styles.navItem} style={{ cursor: "pointer" }}>
+                <Globe size={18} />
+                <span>Website Content</span>
+              </summary>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 4 }}>
+                {Object.entries(modules).map(([key, label]) => {
+                  const href = `/admin/cms/${key}`;
+                  const active = pathname === href;
+                  return (
+                    <Link
+                      key={key}
+                      href={href}
+                      className={`${styles.navItem} ${active ? styles.navActive : ""}`}
+                      style={{ fontSize: 13, paddingLeft: 24, paddingTop: 7, paddingBottom: 7 }}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <span>{label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </details>
             {/* Logout */}
             <button
               type="button"

@@ -70,7 +70,13 @@ export default function CourseBuilderForm({ initialData, courseType, onSubmit, s
           {activeStep === "intro" && <IntroVideoSection value={course.intro} onChange={(intro) => patch({ intro })} />}
           {activeStep === "aims" && <AimsOverviewSection value={course.aims} onChange={(aims) => patch({ aims })} />}
           {activeStep === "dates" && (
-            <DatesFeesSection value={course.dates} onChange={(dates) => patch({ dates })} courseType={course.courseType} />
+            <DatesFeesSection
+              value={course.dates}
+              onChange={(dates) => patch({ dates })}
+              courseType={course.courseType}
+              course={course}
+              onPatchCourse={patch}
+            />
           )}
           {activeStep === "syllabus" && (
             <SyllabusSection courseId={course.id} modules={course.modules} onChange={(modules) => patch({ modules })} />
@@ -93,6 +99,9 @@ export default function CourseBuilderForm({ initialData, courseType, onSubmit, s
       <div className={styles.footer}>
         <Button variant="secondary" onClick={() => router.back()}>
           Cancel
+        </Button>
+        <Button variant="outline" onClick={() => handleSave("archived")} disabled={saving}>
+          Archive
         </Button>
         <Button variant="outline" onClick={() => handleSave("draft")} disabled={saving}>
           {saving ? "Saving…" : "Save Draft"}

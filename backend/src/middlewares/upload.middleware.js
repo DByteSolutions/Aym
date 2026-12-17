@@ -33,6 +33,23 @@ export const uploadImage = multer({
   },
 }).single("image");
 
+export const uploadDocument = multer({
+  storage,
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (
+      file.mimetype === "application/pdf" ||
+      /^image\//.test(file.mimetype) ||
+      file.mimetype === "text/plain" ||
+      file.mimetype ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      return cb(null, true);
+    }
+    cb(new Error("Unsupported document type"));
+  },
+}).single("file");
+
 export const cleanupTempFile = (file) => {
   if (file?.path) {
     import("fs").then((fs) => fs.promises.unlink(file.path).catch(() => {}));

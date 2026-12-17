@@ -135,6 +135,61 @@ export default function BasicInfoSection({ course, onChange }: Props) {
         </label>
       </div>
 
+      <div className={styles.formRow3}>
+        <label className={styles.formLabel}>
+          Delivery Mode
+          <select
+            className={styles.formInput}
+            value={course.deliveryMode || "residential"}
+            onChange={(e) => onChange({ deliveryMode: e.target.value as any })}
+          >
+            <option value="residential">Residential</option>
+            <option value="live-online">Live Online</option>
+            <option value="recorded">Recorded</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+        </label>
+        <label className={styles.formLabel}>
+          Location
+          <input
+            className={styles.formInput}
+            value={course.location || ""}
+            onChange={(e) => onChange({ location: e.target.value })}
+            placeholder="Rishikesh, India"
+          />
+        </label>
+        <label className={styles.formLabel}>
+          Total Hours
+          <input
+            type="number"
+            className={styles.formInput}
+            value={course.totalHours ?? 0}
+            onChange={(e) => onChange({ totalHours: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+
+      <div className={styles.formRow2}>
+        <label className={styles.formLabel}>
+          Eligibility Requirements
+          <input
+            className={styles.formInput}
+            value={course.eligibility || ""}
+            onChange={(e) => onChange({ eligibility: e.target.value })}
+            placeholder="Open to all levels / 200h prerequisite"
+          />
+        </label>
+        <label className={styles.formLabel}>
+          Official Source URL
+          <input
+            className={styles.formInput}
+            value={course.sourceUrl || ""}
+            onChange={(e) => onChange({ sourceUrl: e.target.value })}
+            placeholder="https://www.indianyogaassociation.com/..."
+          />
+        </label>
+      </div>
+
       {isFree ? (
         <p className={styles.disabledNote}>Course Type is Free — price is locked at 0 and payment fields are hidden.</p>
       ) : (

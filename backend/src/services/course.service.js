@@ -1,12 +1,17 @@
 import mongoose from "mongoose";
 import Course from "../models/Course.model.js";
+import CourseCategory from "../models/CourseCategory.model.js";
+import CmsAuditLog from "../models/CmsAuditLog.model.js";
 import ApiError from "../utils/ApiError.js";
 
 const SECTION_KEYS = ["hero", "intro", "aims", "dates", "ashtangaHatha", "programs", "seo"];
 const CORE_KEYS = [
   "title", "slug", "courseType", "status", "category", "level", "duration",
-  "certification", "yogaStyle", "language", "thumbnail", "heroImage",
-  "heroImageAlt", "shortDescription", "fullDescription", "price", "priceUSD",
+  "totalHours", "deliveryMode", "location", "certification", "eligibility",
+  "yogaStyle", "language", "thumbnail", "heroImage", "heroImageAlt",
+  "galleryImages", "shortDescription", "fullDescription", "price", "priceUSD",
+  "pricing", "batches", "enrollmentCapacity", "bookingAvailable",
+  "paymentPolicy", "sourceUrl", "lastVerifiedAt",
   "modules", "faq", ...SECTION_KEYS,
 ];
 
@@ -41,6 +46,7 @@ const mapModule = (m, courseId) => ({
 export const toCourseJSON = (doc) => {
   const o = toPlain(doc);
   const instructor = o.instructor && typeof o.instructor === "object" ? o.instructor : null;
+  const policyObj = o.paymentPolicy && typeof o.paymentPolicy === "object" && o.paymentPolicy._id ? o.paymentPolicy : null;
   return {
     id: String(o._id),
     slug: o.slug || "",
@@ -50,18 +56,36 @@ export const toCourseJSON = (doc) => {
     category: o.category || "",
     level: o.level || "",
     duration: o.duration || "",
+    totalHours: o.totalHours || 0,
+    deliveryMode: o.deliveryMode || "residential",
+    location: o.location || "Rishikesh, India",
     certification: o.certification || "",
+    eligibility: o.eligibility || "",
     yogaStyle: o.yogaStyle || "",
     language: o.language || "",
     thumbnail: o.thumbnail || "",
     heroImage: o.heroImage || "",
     heroImageAlt: o.heroImageAlt || "",
+    galleryImages: o.galleryImages || [],
     shortDescription: o.shortDescription || "",
     fullDescription: o.fullDescription || "",
     instructorId: instructor ? String(instructor._id) : o.instructor ? String(o.instructor) : "",
     instructorName: instructor?.name || "",
     price: o.price || { oldPrice: 0, newPrice: 0, currency: "₹", startingFromLabel: "" },
     priceUSD: o.priceUSD || 0,
+    pricing: o.pricing || {
+      pricingStatus: "verified",
+      inr: { min: null, max: null, display: "" },
+      usd: { min: null, max: null, display: "" },
+      accommodations: [],
+      conflictingNotes: "",
+    },
+    batches: o.batches || [],
+    enrollmentCapacity: o.enrollmentCapacity ?? 25,
+    bookingAvailable: o.bookingAvailable !== false,
+    paymentPolicy: policyObj ? { id: String(policyObj._id), ...policyObj } : o.paymentPolicy ? String(o.paymentPolicy) : null,
+    sourceUrl: o.sourceUrl || "",
+    lastVerifiedAt: o.lastVerifiedAt || null,
     hero: o.hero || {},
     intro: o.intro || {},
     aims: o.aims || {},
@@ -112,6 +136,12 @@ const normalizePayload = (body) => {
       ? body.instructorId
       : undefined;
   }
+  if (body.paymentPolicy !== undefined) {
+    data.paymentPolicy = mongoose.isValidObjectId(body.paymentPolicy)
+      ? body.paymentPolicy
+      : null;
+  }
+  if (body.lastVerifiedAt === "") data.lastVerifiedAt = null;
   if (Array.isArray(data.modules)) data.modules = sanitizeModules(data.modules);
   if (body.faq !== undefined && !Array.isArray(data.faq)) data.faq = [];
   return data;
@@ -136,6 +166,7 @@ export const listPublicCourses = async ({ search, category, level, courseType, p
       .skip((page - 1) * limit)
       .limit(limit)
       .populate("instructor", "name")
+      .populate("paymentPolicy")
       .lean(),
   ]);
 
@@ -155,6 +186,7 @@ export const getPublicCourse = async (idOrSlug) => {
 
   const course = await Course.findOne(filter)
     .populate("instructor", "name")
+    .populate("paymentPolicy")
     .lean();
 
   if (!course || course.status !== "active") {
@@ -177,13 +209,17 @@ export const adminListCourses = async ({ search, type } = {}) => {
   const courses = await Course.find(query)
     .sort({ createdAt: -1 })
     .populate("instructor", "name")
+    .populate("paymentPolicy")
     .lean();
   return courses.map(toCourseJSON);
 };
 
 export const adminGetCourse = async (id) => {
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid course ID");
-  const course = await Course.findById(id).populate("instructor", "name").lean();
+  const course = await Course.findById(id)
+    .populate("instructor", "name")
+    .populate("paymentPolicy")
+    .lean();
   if (!course) throw new ApiError(404, "Course not found");
   return toCourseJSON(course);
 };
@@ -192,13 +228,22 @@ export const adminCreateCourse = async (body) => {
   const data = normalizePayload(body);
   if (!data.title) throw new ApiError(400, "Course title is required", { title: "Title is required" });
   const course = await Course.create(data);
-  return toCourseJSON(await Course.findById(course._id).populate("instructor", "name").lean());
+  return toCourseJSON(
+    await Course.findById(course._id).populate("instructor", "name").populate("paymentPolicy").lean(),
+  );
 };
 
-export const adminUpdateCourse = async (id, body) => {
+export const adminUpdateCourse = async (id, body, actorId = null) => {
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid course ID");
   const course = await Course.findById(id);
   if (!course) throw new ApiError(404, "Course not found");
+
+  const prevPricing = {
+    price: course.price ? JSON.parse(JSON.stringify(course.price)) : null,
+    priceUSD: course.priceUSD ?? 0,
+    pricing: course.pricing ? JSON.parse(JSON.stringify(course.pricing)) : null,
+    paymentPolicy: course.paymentPolicy ? String(course.paymentPolicy) : null,
+  };
 
   const data = normalizePayload(body);
   if (data.slug && data.slug !== course.slug) {
@@ -214,7 +259,26 @@ export const adminUpdateCourse = async (id, body) => {
   if (data.modules) course.modules = data.modules;
   await course.save();
 
-  return toCourseJSON(await Course.findById(course._id).populate("instructor", "name").lean());
+  const nextPricing = {
+    price: course.price ? JSON.parse(JSON.stringify(course.price)) : null,
+    priceUSD: course.priceUSD ?? 0,
+    pricing: course.pricing ? JSON.parse(JSON.stringify(course.pricing)) : null,
+    paymentPolicy: course.paymentPolicy ? String(course.paymentPolicy) : null,
+  };
+  if (actorId && JSON.stringify(prevPricing) !== JSON.stringify(nextPricing)) {
+    await CmsAuditLog.create({
+      actor: actorId,
+      action: "edit",
+      entityType: "course_pricing",
+      entityId: String(course._id),
+      summary: `${course.title} pricing/policy updated`,
+      snapshot: { previous: prevPricing, updated: nextPricing },
+    });
+  }
+
+  return toCourseJSON(
+    await Course.findById(course._id).populate("instructor", "name").populate("paymentPolicy").lean(),
+  );
 };
 
 export const adminDeleteCourse = async (id) => {
@@ -222,4 +286,41 @@ export const adminDeleteCourse = async (id) => {
   const course = await Course.findById(id);
   if (!course) throw new ApiError(404, "Course not found");
   await course.deleteOne();
+};
+
+export const listCourseCategories = async () =>
+  CourseCategory.find().sort({ order: 1, name: 1 }).lean();
+
+export const createCourseCategory = async (body) => {
+  if (!body?.name?.trim()) throw new ApiError(400, "Category name is required");
+  return CourseCategory.create({
+    name: body.name.trim(),
+    slug: body.slug?.trim() || undefined,
+    description: body.description || "",
+    order: Number(body.order) || 0,
+    visible: body.visible !== false,
+  });
+};
+
+export const updateCourseCategory = async (id, body) => {
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid category ID");
+  const cat = await CourseCategory.findByIdAndUpdate(
+    id,
+    {
+      ...(body.name !== undefined ? { name: String(body.name).trim() } : {}),
+      ...(body.slug !== undefined ? { slug: String(body.slug).trim() } : {}),
+      ...(body.description !== undefined ? { description: String(body.description) } : {}),
+      ...(body.order !== undefined ? { order: Number(body.order) || 0 } : {}),
+      ...(body.visible !== undefined ? { visible: Boolean(body.visible) } : {}),
+    },
+    { new: true, runValidators: true },
+  ).lean();
+  if (!cat) throw new ApiError(404, "Category not found");
+  return cat;
+};
+
+export const deleteCourseCategory = async (id) => {
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid category ID");
+  const cat = await CourseCategory.findByIdAndDelete(id);
+  if (!cat) throw new ApiError(404, "Category not found");
 };

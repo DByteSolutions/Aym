@@ -15,7 +15,11 @@ interface Props {
 export default function CourseDetailHeader({ course, basePath }: Props) {
   return (
     <div className={styles.header}>
-      <img src={course.thumbnail} alt="" className={styles.thumb} />
+      {course.thumbnail ? (
+        <img src={course.thumbnail} alt="" className={styles.thumb} />
+      ) : (
+        <div className={styles.thumb} style={{ background: "#fff4e8" }} />
+      )}
       <div className={styles.info}>
         <div className={styles.topRow}>
           <h1 className={styles.name}>{course.courseName}</h1>

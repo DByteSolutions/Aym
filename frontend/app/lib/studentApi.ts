@@ -323,11 +323,20 @@ export interface RazorpayOrder {
   keyId: string;
 }
 
-export const createRazorpayOrder = (courseId: string) =>
-  request<{ data?: RazorpayOrder }>("/payment/razorpay/order", {
+export interface PaymentOrderPayload {
+  courseId: string;
+  paymentMode?: "full" | "deposit";
+  accommodationType?: "dormitory" | "shared" | "private" | "luxury" | "course-only";
+  batchId?: string;
+}
+
+export const createRazorpayOrder = (input: string | PaymentOrderPayload) => {
+  const payload = typeof input === "string" ? { courseId: input } : input;
+  return request<{ data?: RazorpayOrder }>("/payment/razorpay/order", {
     method: "POST",
-    body: JSON.stringify({ courseId }),
+    body: JSON.stringify(payload),
   }).then((r) => (r.data ?? r) as any);
+};
 
 export const verifyRazorpayPayment = (payload: {
   courseId?: string;
@@ -340,8 +349,10 @@ export const verifyRazorpayPayment = (payload: {
     body: JSON.stringify(payload),
   }).then((r) => (r.data ?? r) as any);
 
-export const createStripeIntent = (courseId: string) =>
-  request<{ data?: { clientSecret?: string; paymentIntentId?: string; publishableKey?: string | null; amount?: number; currency?: string } }>(
+export const createStripeIntent = (input: string | PaymentOrderPayload) => {
+  const payload = typeof input === "string" ? { courseId: input } : input;
+  return request<{ data?: { clientSecret?: string; paymentIntentId?: string; publishableKey?: string | null; amount?: number; currency?: string; pricingSnapshot?: any } }>(
     "/payment/stripe/intent",
-    { method: "POST", body: JSON.stringify({ courseId }) }
+    { method: "POST", body: JSON.stringify(payload) }
   ).then((r) => (r.data ?? r) as any);
+};

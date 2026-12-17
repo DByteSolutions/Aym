@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -33,6 +35,8 @@ function formatDate(iso: string) {
 }
 
 export default function BlogPage() {
+  const copy = useCopy("page:blog");
+
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | BlogCategory>("All");
@@ -132,14 +136,10 @@ export default function BlogPage() {
         </div>
 
         <div className={styles.heroContent}>
-          <span className={styles.heroBadge}>🧘 AYM Yoga School</span>
-          <h1 className={styles.heroTitle}>
-            Yoga &amp; <span className={styles.highlight}>Wellness Blog</span>
+          <span className={styles.heroBadge}>{copy.text1 ?? "🧘 AYM Yoga School"}</span>
+          <h1 className={styles.heroTitle}>{copy.text2 ?? "Yoga & "}<span className={styles.highlight}>{copy.text3 ?? "Wellness Blog"}</span>
           </h1>
-          <p className={styles.heroSubtitle}>
-            Notes on teacher training, practice, and everything in between —
-            written by our instructors and faculty.
-          </p>
+          <p className={styles.heroSubtitle}>{copy.text4 ?? "Notes on teacher training, practice, and everything in between — written by our instructors and faculty."}</p>
         </div>
       </section>
 
@@ -189,9 +189,7 @@ export default function BlogPage() {
                       setCategory("All");
                       setIsCategoryOpen(false);
                     }}
-                  >
-                    All Categories
-                  </div>
+                  >{copy.text5 ?? "All Categories"}</div>
                   {BLOG_CATEGORIES.map((cat) => (
                     <div
                       key={cat}
@@ -252,30 +250,25 @@ export default function BlogPage() {
 
         {/* Results Count */}
         <p className={styles.resultsCount}>
-          <span className={styles.countNumber}>{filtered.length}</span>
-          article{filtered.length === 1 ? "" : "s"}
+          <span className={styles.countNumber}>{filtered.length}</span>{copy.text6 ?? "article"}{filtered.length === 1 ? "" : "s"}
           {category !== "All" ? ` in ${category}` : ""}
         </p>
 
         {/* Grid */}
         {loading ? (
-          <p className={styles.countNumber}>Loading…</p>
+          <p className={styles.countNumber}>{copy.text7 ?? "Loading…"}</p>
         ) : visible.length === 0 ? (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>📖</div>
-            <p className={styles.emptyTitle}>No articles match your filters</p>
-            <p className={styles.emptyText}>
-              Try a different category or search term.
-            </p>
+            <p className={styles.emptyTitle}>{copy.text8 ?? "No articles match your filters"}</p>
+            <p className={styles.emptyText}>{copy.text9 ?? "Try a different category or search term."}</p>
             <button
               className={styles.resetBtn}
               onClick={() => {
                 setCategory("All");
                 setQuery("");
               }}
-            >
-              Reset filters
-            </button>
+            >{copy.text10 ?? "Reset filters"}</button>
           </div>
         ) : (
           <div className={styles.grid}>
@@ -302,8 +295,7 @@ export default function BlogPage() {
                     </span>
                     <span className={styles.dotSep}>·</span>
                     <span className={styles.metaItem}>
-                      <Clock size={12} /> {post.readTime} min read
-                    </span>
+                      <Clock size={12} /> {post.readTime}{copy.text11 ?? " min read"}</span>
                   </div>
 
                   <h3 className={styles.cardTitle}>{post.title}</h3>
@@ -318,8 +310,7 @@ export default function BlogPage() {
                       />
                       <span>{post.author}</span>
                     </div>
-                    <span className={styles.readMore}>
-                      Read <ArrowRight size={16} />
+                    <span className={styles.readMore}>{copy.text12 ?? "Read "}<ArrowRight size={16} />
                     </span>
                   </div>
                 </div>
@@ -333,9 +324,7 @@ export default function BlogPage() {
             <button
               className={styles.loadMoreBtn}
               onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-            >
-              Load more articles
-            </button>
+            >{copy.text13 ?? "Load more articles"}</button>
           </div>
         )}
       </div>

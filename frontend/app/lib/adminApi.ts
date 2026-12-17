@@ -659,3 +659,75 @@ export const updateAdminSettings = (patch: Partial<AdminSettings>) =>
     method: "PUT",
     body: JSON.stringify(patch),
   }).then((r) => (r.data ?? r) as AdminSettings);
+
+/* ---------------- Payment Policies ---------------- */
+
+export interface AdminPaymentPolicy {
+  _id?: string;
+  id?: string;
+  name: string;
+  code: string;
+  description?: string;
+  applicableCategories?: string[];
+  allowFullPayment: boolean;
+  allowAdvanceDeposit: boolean;
+  depositAmountUSD: number;
+  depositAmountINR: number;
+  paypalFeeUSD: number;
+  balanceDuePolicy: string;
+  gstPercent: number;
+  applyGstAutomatically: boolean;
+  cardFeePercent: number;
+  applyCardFeeAutomatically: boolean;
+  additionalStayPerDayUSD: number;
+  ayurvedaStayPerWeekUSD: number;
+  refundPolicy: string;
+  cancellationPolicy: string;
+  verificationStatus: "verified" | "needs-confirmation";
+  isActive: boolean;
+}
+
+export const getAdminPaymentPolicies = () =>
+  request<{ data: { policies: AdminPaymentPolicy[] } }>("/admin/payment-policies").then(
+    (r) => (r.data?.policies ?? []) as AdminPaymentPolicy[]
+  );
+
+export const createAdminPaymentPolicy = (payload: Partial<AdminPaymentPolicy>) =>
+  request<{ data: { policy: AdminPaymentPolicy } }>("/admin/payment-policies", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }).then((r) => r.data.policy);
+
+export const updateAdminPaymentPolicy = (id: string, payload: Partial<AdminPaymentPolicy>) =>
+  request<{ data: { policy: AdminPaymentPolicy } }>(`/admin/payment-policies/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  }).then((r) => r.data.policy);
+
+export const deleteAdminPaymentPolicy = (id: string) =>
+  request<{ message: string }>(`/admin/payment-policies/${id}`, { method: "DELETE" });
+
+/* ---------------- Course Categories ---------------- */
+
+export interface AdminCourseCategory {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  order?: number;
+  visible?: boolean;
+}
+
+export const getAdminCourseCategories = () =>
+  request<{ data: { categories: AdminCourseCategory[] } }>("/admin/course-categories").then(
+    (r) => r.data?.categories ?? []
+  );
+
+export const createAdminCourseCategory = (payload: Partial<AdminCourseCategory>) =>
+  request<{ data: { category: AdminCourseCategory } }>("/admin/course-categories", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }).then((r) => r.data.category);
+
+export const deleteAdminCourseCategory = (id: string) =>
+  request<{ message: string }>(`/admin/course-categories/${id}`, { method: "DELETE" });

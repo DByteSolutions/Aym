@@ -27,22 +27,126 @@ const findPurchasableCourse = async (courseIdOrSlug) => {
     mongoose.isValidObjectId(courseIdOrSlug)
       ? { $or: [{ _id: courseIdOrSlug }, { slug: courseIdOrSlug }] }
       : { slug: courseIdOrSlug }
-  );
+  ).populate("paymentPolicy");
   if (!course || course.status !== "active") throw new ApiError(404, "Course not found");
   if (course.courseType !== "paid") {
     throw new ApiError(400, "This is a free course — enroll directly, no payment needed");
   }
+  if (course.pricing?.pricingStatus === "enquire") {
+    throw new ApiError(400, "Pricing requires administrator confirmation — please enquire before booking");
+  }
+  if (course.bookingAvailable === false) {
+    throw new ApiError(400, "Booking is currently closed for this programme");
+  }
   return course;
+};
+
+const computeServerCharge = (course, { currency, paymentMode = "full", accommodationType = "", batchId = "" }) => {
+  const policy = course.paymentPolicy && typeof course.paymentPolicy === "object" ? course.paymentPolicy : null;
+  const isUsd = currency === "USD";
+
+  // 1. Resolve total course fee for the selected accommodation/batch/base
+  let baseTotal = 0;
+  let accommodationLabel = "";
+  if (accommodationType && Array.isArray(course.pricing?.accommodations)) {
+    const acc = course.pricing.accommodations.find(
+      (a) => a.type === accommodationType && a.available !== false
+    );
+    if (!acc) throw new ApiError(400, `Accommodation option "${accommodationType}" is not available`);
+    const accPrice = isUsd ? (acc.priceUSD ?? acc.usd) : (acc.priceINR ?? acc.inr);
+    if (!accPrice || accPrice <= 0) {
+      throw new ApiError(400, `No ${currency} fee published for ${accommodationType} accommodation`);
+    }
+    baseTotal = accPrice;
+    accommodationLabel = acc.label || accommodationType;
+  }
+
+  let batchLabel = "";
+  if (batchId && Array.isArray(course.batches)) {
+    const batch = course.batches.find((b) => String(b.id) === String(batchId));
+    if (!batch) throw new ApiError(400, "Selected batch not found");
+    if (batch.status === "full" || batch.status === "closed") {
+      throw new ApiError(400, "Selected batch is no longer open for booking");
+    }
+    batchLabel = batch.label || `${batch.startDate || ""} - ${batch.endDate || ""}`.trim();
+    const batchPrice = isUsd ? batch.priceUsd : batch.priceInr;
+    if (!baseTotal && batchPrice && batchPrice > 0) baseTotal = batchPrice;
+  }
+
+  if (!baseTotal) {
+    baseTotal = isUsd
+      ? course.pricing?.usd?.amount || course.pricing?.usd?.minAmount || course.pricing?.usd?.min || course.priceUSD || 0
+      : course.pricing?.inr?.amount || course.pricing?.inr?.minAmount || course.pricing?.inr?.min || course.price?.newPrice || course.price?.oldPrice || 0;
+  }
+  if (!baseTotal || baseTotal <= 0) {
+    throw new ApiError(400, `Course has no verified ${currency} price set`);
+  }
+
+  // 2. Apply full vs advance deposit policy
+  let subtotal = baseTotal;
+  let remainingBalance = 0;
+  const resolvedMode = paymentMode === "deposit" ? "deposit" : "full";
+  if (resolvedMode === "deposit") {
+    if (!policy || !policy.allowAdvanceDeposit) {
+      throw new ApiError(400, "Advance deposit is not enabled for this programme");
+    }
+    const depositAmt = isUsd ? policy.depositAmountUSD : policy.depositAmountINR;
+    if (!depositAmt || depositAmt <= 0) {
+      throw new ApiError(400, `No ${currency} deposit amount configured in payment policy`);
+    }
+    subtotal = Math.min(depositAmt, baseTotal);
+    remainingBalance = Math.max(0, baseTotal - subtotal);
+  } else if (policy && policy.allowFullPayment === false) {
+    throw new ApiError(400, "Full online payment is disabled for this programme; please pay the advance deposit");
+  }
+
+  // 3. Optional GST / card fee (only if explicitly enabled in policy)
+  const gstAmount =
+    policy?.applyGstAutomatically && policy.gstPercent > 0
+      ? Math.round((subtotal * policy.gstPercent) / 100)
+      : 0;
+  const cardFeeAmount =
+    policy?.applyCardFeeAutomatically && policy.cardFeePercent > 0
+      ? Math.round((subtotal * policy.cardFeePercent) / 100)
+      : 0;
+  const totalCharge = subtotal + gstAmount + cardFeeAmount;
+
+  return {
+    amount: totalCharge,
+    paymentMode: resolvedMode,
+    accommodationType: accommodationType || "",
+    batchId: batchId || "",
+    pricingSnapshot: {
+      currency,
+      totalCourseFee: baseTotal,
+      amountCharged: totalCharge,
+      remainingBalance,
+      gstAmount,
+      gatewayFeeAmount: cardFeeAmount,
+      accommodationLabel,
+      batchLabel,
+      policyName: policy?.name || "",
+      balanceDuePolicy: policy?.balanceDuePolicy || "",
+      refundPolicy: policy?.refundPolicy || "",
+      capturedAt: new Date(),
+    },
+  };
 };
 
 /* ---------------- Razorpay (India — INR) ---------------- */
 
-export const createRazorpayOrder = async (userId, courseIdOrSlug) => {
+export const createRazorpayOrder = async (userId, input) => {
   requireRazorpay();
-  const course = await findPurchasableCourse(courseIdOrSlug);
+  const opts = typeof input === "string" ? { courseId: input } : input || {};
+  const course = await findPurchasableCourse(opts.courseId);
+  const charge = computeServerCharge(course, {
+    currency: "INR",
+    paymentMode: opts.paymentMode,
+    accommodationType: opts.accommodationType,
+    batchId: opts.batchId,
+  });
 
-  const amountInr = course.price?.newPrice || course.price?.oldPrice || 0;
-  if (amountInr <= 0) throw new ApiError(400, "Course has no price set");
+  const amountInr = charge.amount;
   const amountPaise = Math.round(amountInr * 100);
 
   const res = await fetch(`${RAZORPAY_API}/orders`, {
@@ -57,7 +161,13 @@ export const createRazorpayOrder = async (userId, courseIdOrSlug) => {
       amount: amountPaise,
       currency: "INR",
       receipt: `course_${course._id}_${Date.now()}`,
-      notes: { courseId: String(course._id), userId: String(userId) },
+      notes: {
+        courseId: String(course._id),
+        userId: String(userId),
+        paymentMode: charge.paymentMode,
+        accommodationType: charge.accommodationType,
+        batchId: charge.batchId,
+      },
     }),
   });
 
@@ -75,6 +185,10 @@ export const createRazorpayOrder = async (userId, courseIdOrSlug) => {
     currency: "INR",
     status: "created",
     orderId: order.id,
+    paymentMode: charge.paymentMode,
+    accommodationType: charge.accommodationType,
+    batchId: charge.batchId,
+    pricingSnapshot: charge.pricingSnapshot,
     raw: order,
   });
 
@@ -83,6 +197,7 @@ export const createRazorpayOrder = async (userId, courseIdOrSlug) => {
     amount: amountPaise,
     currency: "INR",
     keyId: env.payments.razorpayKeyId,
+    pricingSnapshot: charge.pricingSnapshot,
     course: { id: String(course._id), title: course.title },
   };
 };
@@ -117,7 +232,12 @@ export const verifyRazorpayPayment = async (
   const { enrollment, alreadyEnrolled } = await createPaidEnrollment(
     userId,
     payment.course,
-    payment._id
+    payment._id,
+    {
+      pricingSnapshot: payment.pricingSnapshot,
+      batchId: payment.batchId,
+      accommodationType: payment.accommodationType,
+    }
   );
 
   return {
@@ -130,18 +250,30 @@ export const verifyRazorpayPayment = async (
 
 /* ---------------- Stripe (International — USD) ---------------- */
 
-export const createStripeIntent = async (userId, courseIdOrSlug) => {
+export const createStripeIntent = async (userId, input) => {
   const stripe = getStripe();
-  const course = await findPurchasableCourse(courseIdOrSlug);
+  const opts = typeof input === "string" ? { courseId: input } : input || {};
+  const course = await findPurchasableCourse(opts.courseId);
+  const charge = computeServerCharge(course, {
+    currency: "USD",
+    paymentMode: opts.paymentMode,
+    accommodationType: opts.accommodationType,
+    batchId: opts.batchId,
+  });
 
-  const amountUsd = course.priceUSD || 0;
-  if (amountUsd <= 0) throw new ApiError(400, "Course has no USD price set");
+  const amountUsd = charge.amount;
   const amountCents = Math.round(amountUsd * 100);
 
   const intent = await stripe.paymentIntents.create({
     amount: amountCents,
     currency: "usd",
-    metadata: { userId: String(userId), courseId: String(course._id) },
+    metadata: {
+      userId: String(userId),
+      courseId: String(course._id),
+      paymentMode: charge.paymentMode,
+      accommodationType: charge.accommodationType,
+      batchId: charge.batchId,
+    },
     description: course.title,
   });
 
@@ -153,6 +285,10 @@ export const createStripeIntent = async (userId, courseIdOrSlug) => {
     currency: "USD",
     status: "created",
     orderId: intent.id,
+    paymentMode: charge.paymentMode,
+    accommodationType: charge.accommodationType,
+    batchId: charge.batchId,
+    pricingSnapshot: charge.pricingSnapshot,
     raw: { clientSecret: intent.client_secret },
   });
 
@@ -160,6 +296,7 @@ export const createStripeIntent = async (userId, courseIdOrSlug) => {
     clientSecret: intent.client_secret,
     paymentIntentId: intent.id,
     publishableKey: env.payments.stripePublicKey || null,
+    pricingSnapshot: charge.pricingSnapshot,
     course: { id: String(course._id), title: course.title },
   };
 };
@@ -178,7 +315,11 @@ export const handleStripeEvent = async (event) => {
   payment.paidAt = new Date();
   await payment.save();
 
-  await createPaidEnrollment(payment.user, payment.course, payment._id);
+  await createPaidEnrollment(payment.user, payment.course, payment._id, {
+    pricingSnapshot: payment.pricingSnapshot,
+    batchId: payment.batchId,
+    accommodationType: payment.accommodationType,
+  });
   return { handled: true };
 };
 
@@ -199,6 +340,10 @@ const toPaymentJSON = (doc) => {
     status: o.status,
     orderId: o.orderId || "",
     paymentId: o.paymentId || "",
+    paymentMode: o.paymentMode || "full",
+    accommodationType: o.accommodationType || "",
+    batchId: o.batchId || "",
+    pricingSnapshot: o.pricingSnapshot || null,
     paidAt: o.paidAt || null,
     createdAt: o.createdAt,
   };

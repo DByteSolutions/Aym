@@ -1,9 +1,13 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./FeaturedVideo.module.css";
 
 export default function FeaturedVideo() {
+  const copy = useCopy("featuredVideo");
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isHovering, setIsHovering] = useState(false);
@@ -33,52 +37,41 @@ export default function FeaturedVideo() {
       <div className={styles.textCol}>
         <div className={styles.badge}>
           <span className={styles.badgeDot} />
-          <span className={styles.eyebrow}>INSIDE A LIVE CLASS</span>
+          <span className={styles.eyebrow}>{copy.text1 ?? "INSIDE A LIVE CLASS"}</span>
         </div>
 
-        <h2 className={styles.heading}>
-          See how our classes{" "}
-          <span className={styles.headingAccent}>actually feel</span>
+        <h2 className={styles.heading}>{copy.text2 ?? "See how our classes"}{" "}
+          <span className={styles.headingAccent}>{copy.text3 ?? "actually feel"}</span>
         </h2>
-        <p className={styles.text}>
-          A short look inside a real live session — small batches, real-time
-          correction, and a pace that meets you wherever you are in your
-          practice.
-        </p>
+        <p className={styles.text}>{copy.text4 ?? "A short look inside a real live session — small batches, real-time correction, and a pace that meets you wherever you are in your practice."}</p>
 
         <ul className={styles.points}>
           <li>
-            <span className={styles.checkIcon}>✓</span>
-            Live correction from certified instructors
-          </li>
+            <span className={styles.checkIcon}>✓</span>{copy.text5 ?? "Live correction from certified instructors"}</li>
           <li>
-            <span className={styles.checkIcon}>✓</span>
-            Recordings available for every session
-          </li>
+            <span className={styles.checkIcon}>✓</span>{copy.text6 ?? "Recordings available for every session"}</li>
           <li>
-            <span className={styles.checkIcon}>✓</span>
-            Beginner-friendly pacing, no prior experience needed
-          </li>
+            <span className={styles.checkIcon}>✓</span>{copy.text7 ?? "Beginner-friendly pacing, no prior experience needed"}</li>
         </ul>
 
         <div className={styles.statsRow}>
           <div className={styles.statItem}>
             <span className={styles.statNum}>4.9/5</span>
-            <span className={styles.statLabel}>Average rating</span>
+            <span className={styles.statLabel}>{copy.text8 ?? "Average rating"}</span>
             <div className={styles.statBar}>
               <div className={styles.statBarFill} style={{ width: "98%" }} />
             </div>
           </div>
           <div className={styles.statItem}>
             <span className={styles.statNum}>12k+</span>
-            <span className={styles.statLabel}>Students taught</span>
+            <span className={styles.statLabel}>{copy.text9 ?? "Students taught"}</span>
             <div className={styles.statBar}>
               <div className={styles.statBarFill} style={{ width: "85%" }} />
             </div>
           </div>
           <div className={styles.statItem}>
             <span className={styles.statNum}>6</span>
-            <span className={styles.statLabel}>Certified instructors</span>
+            <span className={styles.statLabel}>{copy.text10 ?? "Certified instructors"}</span>
             <div className={styles.statBar}>
               <div className={styles.statBarFill} style={{ width: "70%" }} />
             </div>
@@ -96,8 +89,8 @@ export default function FeaturedVideo() {
             <video
               ref={videoRef}
               className={styles.video}
-              src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
-              poster="https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?q=80&w=1000&auto=format&fit=crop"
+              src={copy.src11 ?? "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"}
+              poster={copy.poster12 ?? "https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?q=80&w=1000&auto=format&fit=crop"}
               autoPlay
               loop
               muted
@@ -132,13 +125,11 @@ export default function FeaturedVideo() {
             </button>
 
             <span className={styles.liveTag}>
-              <span className={styles.liveDot} />
-              LIVE SESSION
-            </span>
+              <span className={styles.liveDot} />{copy.text13 ?? "LIVE SESSION"}</span>
 
             <div className={styles.captionBar}>
-              <div className={styles.captionTitle}>Morning Flow Batch</div>
-              <div className={styles.captionSub}>Recorded this week</div>
+              <div className={styles.captionTitle}>{copy.text14 ?? "Morning Flow Batch"}</div>
+              <div className={styles.captionSub}>{copy.text15 ?? "Recorded this week"}</div>
             </div>
           </div>
 
@@ -146,7 +137,7 @@ export default function FeaturedVideo() {
             <span className={styles.floatIcon}>★</span>
             <div className={styles.floatText}>
               <div className={styles.floatNum}>4.9/5</div>
-              <div className={styles.floatLabel}>Student rating</div>
+              <div className={styles.floatLabel}>{copy.text16 ?? "Student rating"}</div>
             </div>
           </div>
 

@@ -6,6 +6,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { s3, awsConfigured } from "../config/aws.js";
 import env from "../config/env.js";
 import ApiError from "../utils/ApiError.js";
+import { uploadToLocal, resolveLocalUrl, deleteFromLocal } from "./localStorage.service.js";
 
 const BUCKETS = {
   video: () => env.aws.videosBucket,
@@ -13,16 +14,14 @@ const BUCKETS = {
   image: () => env.aws.videosBucket,
 };
 
-const requireAws = () => {
-  if (!awsConfigured()) {
-    throw new ApiError(503, "File storage is not configured on the server");
-  }
-};
-
 // Uploads a temp file to S3 and returns the object key.
 // Store the returned key (e.g. "videos/abc.mp4") in lesson.videoUrl / book.fileUrl.
 export const uploadToS3 = async ({ file, kind = "video", folder = "" }) => {
-  requireAws();
+  // Use local storage if AWS is not configured
+  if (!awsConfigured()) {
+    return uploadToLocal({ file, kind, folder });
+  }
+
   const bucket = BUCKETS[kind]?.() || env.aws.videosBucket;
   if (!bucket) throw new ApiError(503, "S3 bucket is not configured");
 
@@ -47,7 +46,11 @@ export const resolveMediaUrl = async (storedValue, { kind = "video", expiresIn }
   if (!storedValue) return null;
   if (/^https?:\/\//i.test(storedValue)) return { url: storedValue, signed: false };
 
-  requireAws();
+  // Use local storage if AWS is not configured
+  if (!awsConfigured()) {
+    return resolveLocalUrl(storedValue);
+  }
+
   const bucket = BUCKETS[kind]?.() || env.aws.videosBucket;
   if (!bucket) throw new ApiError(503, "S3 bucket is not configured");
 
@@ -61,7 +64,12 @@ export const resolveMediaUrl = async (storedValue, { kind = "video", expiresIn }
 
 export const deleteFromS3 = async (key, kind = "video") => {
   if (!key || /^https?:\/\//i.test(key)) return;
-  requireAws();
+
+  // Use local storage if AWS is not configured
+  if (!awsConfigured()) {
+    return deleteFromLocal(key);
+  }
+
   const bucket = BUCKETS[kind]?.() || env.aws.videosBucket;
   if (!bucket) return;
   await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));

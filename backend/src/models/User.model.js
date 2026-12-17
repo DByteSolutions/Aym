@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema(
       minlength: 8,
       select: false,
     },
+    cmsPermissions: {type:[String],default:undefined},
     role: {
       type: String,
       enum: ["user", "instructor", "admin"],

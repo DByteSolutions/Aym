@@ -1,5 +1,5 @@
 export type CourseType = "paid" | "free";
-export type CourseStatus = "draft" | "active" | "inactive";
+export type CourseStatus = "draft" | "active" | "inactive" | "archived";
 export type LessonStatus = "draft" | "published";
 
 export interface CourseStatistic {
@@ -175,6 +175,35 @@ export interface CoursePricing {
   startingFromLabel: string;
 }
 
+export interface AccommodationPricingItem {
+  type: "dormitory" | "shared" | "private" | "luxury" | "course-only";
+  label?: string;
+  inr?: number | null;
+  usd?: number | null;
+  available?: boolean;
+  notes?: string;
+}
+
+export interface CourseBatchItem {
+  id: string;
+  startDate: string;
+  endDate: string;
+  label?: string;
+  seatsTotal?: number;
+  seatsBooked?: number;
+  priceInr?: number | null;
+  priceUsd?: number | null;
+  status?: "open" | "filling-fast" | "full" | "closed";
+}
+
+export interface CourseStructuredPricing {
+  pricingStatus?: "verified" | "enquire" | "needs-confirmation";
+  inr?: { min?: number | null; max?: number | null; display?: string };
+  usd?: { min?: number | null; max?: number | null; display?: string };
+  accommodations?: AccommodationPricingItem[];
+  conflictingNotes?: string;
+}
+
 export interface Course {
   id: string;
   slug: string;
@@ -184,7 +213,11 @@ export interface Course {
   category: string;
   level: string;
   duration: string;
+  totalHours?: number;
+  deliveryMode?: "residential" | "live-online" | "recorded" | "hybrid";
+  location?: string;
   certification: string;
+  eligibility?: string;
   yogaStyle: string;
   language: string;
   thumbnail: string;
@@ -195,6 +228,14 @@ export interface Course {
   instructorId: string;
   instructorName: string;
   price: CoursePricing;
+  priceUSD?: number;
+  pricing?: CourseStructuredPricing;
+  batches?: CourseBatchItem[];
+  enrollmentCapacity?: number;
+  bookingAvailable?: boolean;
+  paymentPolicy?: any;
+  sourceUrl?: string;
+  lastVerifiedAt?: string | null;
   hero: HeroCardSection;
   intro: IntroVideoSection;
   aims: AimsOverviewSection;

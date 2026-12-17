@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useState } from "react";
 import styles from "./Certifications.module.css";
@@ -11,7 +13,7 @@ type Certification = {
   description?: string;
 };
 
-const certifications: Certification[] = [
+const originalcertifications: Certification[] = [
   {
     id: "cert1",
     name: "Yoga Alliance RYT-200",
@@ -59,6 +61,9 @@ const certifications: Certification[] = [
 ];
 
 export default function Certifications() {
+  const copy = useCopy<Record<string,string> & {certifications:typeof originalcertifications}>("certifications");
+  const certifications = copy.certifications ?? originalcertifications;
+
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
@@ -71,20 +76,13 @@ export default function Certifications() {
       <div className={styles.textCol}>
         <div className={styles.badge}>
           <span className={styles.badgeDot} />
-          <span className={styles.eyebrow}>CERTIFICATIONS</span>
+          <span className={styles.eyebrow}>{copy.text1 ?? "CERTIFICATIONS"}</span>
         </div>
 
-        <h2 className={styles.heading}>
-          Get certified and get{" "}
-          <span className={styles.headingAccent}>ahead</span> in your practice
-        </h2>
-        <p className={styles.text}>
-          Every AYM course path ends with a recognized certificate — with
-          practice assessments and instructor sign-off along the way.
-        </p>
-        <a href="#" className={styles.link}>
-          Explore certifications
-          <svg viewBox="0 0 20 20" className={styles.linkArrow}>
+        <h2 className={styles.heading}>{copy.text2 ?? "Get certified and get"}{" "}
+          <span className={styles.headingAccent}>{copy.text3 ?? "ahead"}</span>{copy.text4 ?? " in your practice"}</h2>
+        <p className={styles.text}>{copy.text5 ?? "Every AYM course path ends with a recognized certificate — with practice assessments and instructor sign-off along the way."}</p>
+        <a href="#" className={styles.link}>{copy.text6 ?? "Explore certifications"}<svg viewBox="0 0 20 20" className={styles.linkArrow}>
             <line
               x1="4"
               y1="10"
@@ -138,10 +136,8 @@ export default function Certifications() {
                 <p className={styles.description}>{cert.description}</p>
               )}
               <div className={styles.cardFooter}>
-                <span className={styles.certBadge}>✓ Certified</span>
-                <span className={styles.learnMoreBtn}>
-                  Learn More
-                  <svg viewBox="0 0 20 20" className={styles.cardArrow}>
+                <span className={styles.certBadge}>{copy.text7 ?? "✓ Certified"}</span>
+                <span className={styles.learnMoreBtn}>{copy.text8 ?? "Learn More"}<svg viewBox="0 0 20 20" className={styles.cardArrow}>
                     <line
                       x1="4"
                       y1="10"

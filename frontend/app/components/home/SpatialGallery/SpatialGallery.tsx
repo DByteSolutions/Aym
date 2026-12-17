@@ -1,17 +1,15 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import styles from "./SpatialGallery.module.css";
 
 export interface GalleryItem {
+  alt?: string;
+  scene?: number;
+  focalX?: number;
+  focalY?: number;
   id: string;
   title: string;
   cta: string;
@@ -33,22 +31,32 @@ const DRAG_THRESHOLD = 48;
 function slotsFor(active: number, count: number): Slot[] {
   const slots: Slot[] = new Array(count).fill("hidden");
   slots[active] = "center";
+  if (count === 1) return slots;
   slots[(active - 1 + count) % count] = "left";
   slots[(active + 1) % count] = "right";
   return slots;
 }
 
 interface Props {
+  settings?: import("@/app/lib/websiteContent").AnimationSettings;
   items: GalleryItem[];
   onActiveChange?: (index: number) => void;
+  autoplayEnabled?: boolean;
 }
 
-export default function SpatialGallery({ items, onActiveChange }: Props) {
+export default function SpatialGallery({
+  items,
+  onActiveChange,
+  settings,
+  autoplayEnabled = true,
+}: Props) {
   const count = items.length;
-  const [active, setActiveState] = useState(0);
-  const activeRef = useRef(0);
+  const [active, setActiveState] = useState(settings?.initial ?? 0);
+  const activeRef = useRef(active);
   const onActiveChangeRef = useRef(onActiveChange);
-  onActiveChangeRef.current = onActiveChange;
+  useEffect(() => {
+    onActiveChangeRef.current = onActiveChange;
+  }, [onActiveChange]);
 
   const setActive = useCallback((index: number) => {
     activeRef.current = index;
@@ -69,7 +77,9 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
     moved: number;
     timer: ReturnType<typeof setTimeout> | null;
   } | null>(null);
-  const dragRef = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
+  const dragRef = useRef<{ x: number; y: number; dragging: boolean } | null>(
+    null,
+  );
   const reducedMotion = useRef(false);
 
   const slots = useMemo(() => slotsFor(active, count), [active, count]);
@@ -79,44 +89,46 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
       if (index === activeRef.current || index < 0 || index >= count) return;
       lastSelectRef.current = Date.now();
       setActive(index);
-      schedule();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [count]
+    [count],
   );
 
   const next = useCallback(
     () => select((activeRef.current + 1) % count),
-    [select, count]
+    [select, count],
   );
   const prev = useCallback(
     () => select((activeRef.current - 1 + count) % count),
-    [select, count]
+    [select, count],
   );
 
-  function schedule() {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (paused || reducedMotion.current) return;
-    timerRef.current = setTimeout(() => {
-      const n = (activeRef.current + 1) % count;
-      lastSelectRef.current = Date.now();
-      setActive(n);
-      schedule();
-    }, AUTOPLAY_MS);
-  }
-
-  // Autoplay lifecycle
   useEffect(() => {
-    reducedMotion.current = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    schedule();
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      reducedMotion.current = preference.matches;
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (
+        count < 2 ||
+        settings?.autoplay === false ||
+        !autoplayEnabled ||
+        paused ||
+        preference.matches
+      )
+        return;
+      timerRef.current = setTimeout(() => {
+        lastSelectRef.current = Date.now();
+        setActive((activeRef.current + 1) % count);
+      }, settings?.interval ?? AUTOPLAY_MS);
+    };
+    sync();
+    preference.addEventListener("change", sync);
     return () => {
+      preference.removeEventListener("change", sync);
       if (timerRef.current) clearTimeout(timerRef.current);
       if (hoverRef.current?.timer) clearTimeout(hoverRef.current.timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, count]);
+  }, [paused, count, active, settings, setActive, autoplayEnabled]);
 
   // Preload gallery images
   useEffect(() => {
@@ -130,7 +142,13 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
   useEffect(() => {
     const stage = stageRef.current;
     const tilt = tiltRef.current;
-    if (!stage || !tilt) return;
+    if (
+      settings?.parallax === false ||
+      reducedMotion.current ||
+      !stage ||
+      !tilt
+    )
+      return;
 
     let raf = 0;
     let tx = 0;
@@ -139,6 +157,7 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
     let cy = 0;
 
     const onMove = (e: PointerEvent) => {
+      if (reducedMotion.current) return;
       const rect = stage.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
@@ -166,7 +185,7 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [settings?.parallax]);
 
   /* ---------- Hover-intent supporting-card selection ---------- */
   const clearHover = () => {
@@ -174,23 +193,34 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
     hoverRef.current = null;
   };
 
-  const onCardEnter = (index: number, slot: Slot) => (e: React.PointerEvent) => {
-    if (slot === "center" || slot === "hidden") return;
-    if (Date.now() - lastSelectRef.current < SELECT_LOCK_MS) return;
-    clearHover();
-    hoverRef.current = {
-      itemIndex: index,
-      x: e.clientX,
-      y: e.clientY,
-      moved: 0,
-      timer: setTimeout(() => {
-        if (hoverRef.current && hoverRef.current.moved >= HOVER_INTENT_PX) {
-          select(hoverRef.current.itemIndex);
-        }
-        clearHover();
-      }, HOVER_INTENT_MS),
+  const onCardEnter =
+    (index: number, slot: Slot) => (e: React.PointerEvent) => {
+      if (
+        settings?.mouse === false ||
+        e.pointerType === "touch" ||
+        slot === "center" ||
+        slot === "hidden"
+      )
+        return;
+      if (
+        Date.now() - lastSelectRef.current <
+        (settings?.duration ?? SELECT_LOCK_MS - 50) + 50
+      )
+        return;
+      clearHover();
+      hoverRef.current = {
+        itemIndex: index,
+        x: e.clientX,
+        y: e.clientY,
+        moved: 0,
+        timer: setTimeout(() => {
+          if (hoverRef.current && hoverRef.current.moved >= HOVER_INTENT_PX) {
+            select(hoverRef.current.itemIndex);
+          }
+          clearHover();
+        }, HOVER_INTENT_MS),
+      };
     };
-  };
 
   const onCardMove = (index: number, slot: Slot) => (e: React.PointerEvent) => {
     const h = hoverRef.current;
@@ -202,6 +232,7 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
 
   /* ---------- Drag / swipe ---------- */
   const onPointerDown = (e: React.PointerEvent) => {
+    if (settings?.swipe === false) return;
     dragRef.current = { x: e.clientX, y: e.clientY, dragging: false };
   };
 
@@ -226,6 +257,7 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
 
   /* ---------- Keyboard ---------- */
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (settings?.keyboard === false) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       next();
@@ -240,20 +272,20 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
     if (item?.href) router.push(item.href);
   };
 
-  const togglePause = () => {
-    setPaused((p) => {
-      const nextPaused = !p;
-      if (!nextPaused) schedule();
-      else if (timerRef.current) clearTimeout(timerRef.current);
-      return nextPaused;
-    });
-  };
+  const togglePause = () => setPaused((p) => !p);
 
-  const scene = active % 4;
+  const scene = items[active]?.scene ?? active % 4;
 
   return (
     <div
       ref={stageRef}
+      style={
+        {
+          "--duration": (settings?.duration ?? 1800) + "ms",
+          "--curve":
+            settings?.easing === "spatial" ? undefined : settings?.easing,
+        } as React.CSSProperties
+      }
       className={styles.stage}
       tabIndex={0}
       role="region"
@@ -265,7 +297,10 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
       onPointerUp={onPointerUp}
       onPointerCancel={() => (dragRef.current = null)}
     >
-      <div ref={tiltRef} className={`${styles.tilt} ${styles[`scene${scene}`]}`}>
+      <div
+        ref={tiltRef}
+        className={`${styles.tilt} ${styles[`scene${scene}`]}`}
+      >
         <div className={styles.arch} aria-hidden="true" />
         <div className={styles.floor} aria-hidden="true" />
 
@@ -285,16 +320,19 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
               }}
               role={isCenter ? "button" : undefined}
               aria-label={
-                isCenter
-                  ? `Open course: ${item.title}`
-                  : `Show ${item.title}`
+                isCenter ? `Open course: ${item.title}` : `Show ${item.title}`
               }
               style={{ zIndex: isCenter ? 30 : slot === "hidden" ? 0 : 20 }}
             >
               <div className={styles.cardInner}>
                 <Image
                   src={item.image}
-                  alt={item.title}
+                  unoptimized
+                  alt={item.alt || item.title}
+                  style={{
+                    objectPosition:
+                      (item.focalX ?? 50) + "% " + (item.focalY ?? 50) + "%",
+                  }}
                   fill
                   sizes="(max-width: 720px) 195px, (max-width: 1100px) 260px, 326px"
                   className={styles.cardImage}
@@ -315,14 +353,18 @@ export default function SpatialGallery({ items, onActiveChange }: Props) {
         })}
       </div>
 
-      <button
-        type="button"
-        className={styles.pauseBtn}
-        onClick={togglePause}
-        aria-label={paused ? "Resume gallery animation" : "Pause gallery animation"}
-      >
-        {paused ? "Play" : "Pause"}
-      </button>
+      {count > 1 && settings?.autoplay !== false && (
+        <button
+          type="button"
+          className={styles.pauseBtn}
+          onClick={togglePause}
+          aria-label={
+            paused ? "Resume gallery animation" : "Pause gallery animation"
+          }
+        >
+          {paused ? "Play" : "Pause"}
+        </button>
+      )}
     </div>
   );
 }

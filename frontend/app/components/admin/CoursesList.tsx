@@ -25,6 +25,12 @@ interface CourseRow {
   courseType: CourseType;
   duration: string;
   price: { currency: string; newPrice: number };
+  priceUSD?: number;
+  pricing?: {
+    pricingStatus?: string;
+    inr?: { amount?: number };
+    usd?: { amount?: number };
+  };
   studentsEnrolled: number;
   completionRate: number;
   instructorName: string;
@@ -44,6 +50,8 @@ function toRow(c: AdminCourse): CourseRow {
     courseType: c.courseType,
     duration: c.duration || "—",
     price: { currency: "₹", newPrice: c.price ?? 0 },
+    priceUSD: (c as any).priceUSD ?? 0,
+    pricing: (c as any).pricing,
     studentsEnrolled: 0,
     completionRate: 0,
     instructorName,
@@ -191,14 +199,31 @@ export default function CoursesList({ courseType }: Props) {
               <tr key={c.id}>
                 <td>
                   <div className={styles.courseCell}>
-                    <img src={c.thumbnail} alt="" className={styles.thumb} />
+                    {c.thumbnail ? (
+                      <img src={c.thumbnail} alt="" className={styles.thumb} />
+                    ) : (
+                      <div className={styles.thumb} style={{ background: "#fff4e8" }} />
+                    )}
                     <span>{c.courseName}</span>
                   </div>
                 </td>
                 <td className={styles.mutedCell}>{c.courseType === "free" ? "Free" : "Paid"}</td>
                 <td className={styles.mutedCell}>{c.duration}</td>
                 <td className={styles.mutedCell}>
-                  {c.courseType === "free" ? "Free" : `${c.price.currency} ${c.price.newPrice}`}
+                  {c.courseType === "free"
+                    ? "Free"
+                    : c.pricing?.pricingStatus === "enquire"
+                      ? "Enquire"
+                      : [
+                          (c.pricing?.usd?.amount ?? c.priceUSD ?? 0) > 0
+                            ? `$${(c.pricing?.usd?.amount ?? c.priceUSD ?? 0).toLocaleString()}`
+                            : "",
+                          (c.pricing?.inr?.amount ?? c.price?.newPrice)
+                            ? `₹${(c.pricing?.inr?.amount ?? c.price?.newPrice).toLocaleString("en-IN")}`
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" / ") || "Enquire"}
                 </td>
                 <td className={styles.mutedCell}>{c.studentsEnrolled}</td>
                 <td>
@@ -213,29 +238,31 @@ export default function CoursesList({ courseType }: Props) {
                 </td>
                 <td className={styles.mutedCell}>{c.createdAt}</td>
                 <td className={styles.actionsCell}>
-                  <Link href={`${basePath}/${c.id}`} className={styles.iconBtn} aria-label={`View ${c.courseName}`}>
-                    <Eye size={15} />
-                  </Link>
-                  <Link href={`${basePath}/${c.id}/edit`} className={styles.iconBtn} aria-label={`Edit ${c.courseName}`}>
-                    <Pencil size={15} />
-                  </Link>
-                  <button type="button" className={styles.iconBtn} onClick={() => handleDuplicate(c.id)} aria-label={`Duplicate ${c.courseName}`}>
-                    <Copy size={15} />
-                  </button>
-                  <Link href={`${basePath}/${c.id}`} className={styles.iconBtn} aria-label={`Manage ${c.courseName}`}>
-                    <Settings size={15} />
-                  </Link>
-                  <Link href={`${basePath}/${c.id}?tab=assignments`} className={styles.iconBtn} aria-label={`Manage assignments for ${c.courseName}`}>
-                    <ClipboardList size={15} />
-                  </Link>
-                  <button
-                    type="button"
-                    className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                    onClick={() => setDeleteTargetId(c.id)}
-                    aria-label={`Delete ${c.courseName}`}
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  <div className={styles.actionsInner}>
+                    <Link href={`${basePath}/${c.id}`} className={styles.iconBtn} aria-label={`View ${c.courseName}`}>
+                      <Eye size={15} />
+                    </Link>
+                    <Link href={`${basePath}/${c.id}/edit`} className={styles.iconBtn} aria-label={`Edit ${c.courseName}`}>
+                      <Pencil size={15} />
+                    </Link>
+                    <button type="button" className={styles.iconBtn} onClick={() => handleDuplicate(c.id)} aria-label={`Duplicate ${c.courseName}`}>
+                      <Copy size={15} />
+                    </button>
+                    <Link href={`${basePath}/${c.id}`} className={styles.iconBtn} aria-label={`Manage ${c.courseName}`}>
+                      <Settings size={15} />
+                    </Link>
+                    <Link href={`${basePath}/${c.id}?tab=assignments`} className={styles.iconBtn} aria-label={`Manage assignments for ${c.courseName}`}>
+                      <ClipboardList size={15} />
+                    </Link>
+                    <button
+                      type="button"
+                      className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                      onClick={() => setDeleteTargetId(c.id)}
+                      aria-label={`Delete ${c.courseName}`}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -254,7 +281,11 @@ export default function CoursesList({ courseType }: Props) {
         {filtered.map((c) => (
           <div key={c.id} className={styles.mobileCard}>
             <div className={styles.mobileCardTop}>
-              <img src={c.thumbnail} alt="" className={styles.mobileThumb} />
+              {c.thumbnail ? (
+                <img src={c.thumbnail} alt="" className={styles.mobileThumb} />
+              ) : (
+                <div className={styles.mobileThumb} style={{ background: "#fff4e8" }} />
+              )}
               <div>
                 <div className={styles.mobileName}>{c.courseName}</div>
                 <StatusBadge label={formatStatusLabel(c.status)} variant={getCourseStatusVariant(c.status)} />
@@ -262,7 +293,23 @@ export default function CoursesList({ courseType }: Props) {
             </div>
             <div className={styles.mobileRow}><span>Duration</span><span>{c.duration}</span></div>
             <div className={styles.mobileRow}>
-              <span>Price</span><span>{c.courseType === "free" ? "Free" : `${c.price.currency} ${c.price.newPrice}`}</span>
+              <span>Price</span>
+              <span>
+                {c.courseType === "free"
+                  ? "Free"
+                  : c.pricing?.pricingStatus === "enquire"
+                    ? "Enquire"
+                    : [
+                        (c.pricing?.usd?.amount ?? c.priceUSD ?? 0) > 0
+                          ? `$${(c.pricing?.usd?.amount ?? c.priceUSD ?? 0).toLocaleString()}`
+                          : "",
+                        (c.pricing?.inr?.amount ?? c.price?.newPrice)
+                          ? `₹${(c.pricing?.inr?.amount ?? c.price?.newPrice).toLocaleString("en-IN")}`
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" / ") || "Enquire"}
+              </span>
             </div>
             <div className={styles.mobileRow}><span>Students</span><span>{c.studentsEnrolled}</span></div>
             <div className={styles.mobileRow}><span>Completion</span><span>{c.completionRate}%</span></div>

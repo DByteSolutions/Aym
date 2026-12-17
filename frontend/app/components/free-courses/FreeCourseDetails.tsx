@@ -216,7 +216,7 @@ const FreeCourseDetails: React.FC = () => {
       {/* ===== HERO ===== */}
       <section className={styles.hero}>
         <div className={styles.heroBg}>
-          <img src={course.thumbnail} alt="" aria-hidden="true" />
+          {course.thumbnail && <img src={course.thumbnail} alt="" aria-hidden="true" />}
           <div className={styles.heroOverlay} />
         </div>
         <div className={styles.heroInner}>

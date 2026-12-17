@@ -20,7 +20,11 @@ export default function PurchasedCoursesList({ enrollments, selectedId, onSelect
             className={`${styles.card} ${selectedId === enrollment.id ? styles.cardActive : ""}`}
             onClick={() => onSelect(enrollment.id)}
           >
-            <img src={enrollment.courseThumbnail ?? ""} alt="" className={styles.thumb} />
+            {enrollment.courseThumbnail ? (
+              <img src={enrollment.courseThumbnail} alt="" className={styles.thumb} />
+            ) : (
+              <div className={styles.thumb} style={{ background: "#fff4e8" }} />
+            )}
             <div className={styles.info}>
               <h4 className={styles.courseName}>{enrollment.courseName}</h4>
               <StatusBadge label={formatStatusLabel(enrollment.status)} variant={getEnrollmentStatusVariant(enrollment.status)} />

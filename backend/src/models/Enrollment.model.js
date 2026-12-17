@@ -36,6 +36,9 @@ const enrollmentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Payment",
     },
+    pricingSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
+    batchId: { type: String, default: "" },
+    accommodationType: { type: String, default: "" },
     status: {
       type: String,
       enum: ["active", "completed", "refunded", "cancelled"],

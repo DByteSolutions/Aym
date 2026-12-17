@@ -62,8 +62,13 @@ export default function CheckoutPage() {
 
   const savings = Math.max(0, totalOriginalPrice - totalPrice);
 
-  const payWithRazorpay = async (courseId: string) => {
-    const order = await createRazorpayOrder(courseId);
+  const payWithRazorpay = async (item: (typeof items)[number]) => {
+    const order = await createRazorpayOrder({
+      courseId: item.id,
+      paymentMode: item.paymentMode,
+      accommodationType: item.accommodationType,
+      batchId: item.batchId,
+    });
     if (!order?.orderId || !order.keyId) {
       throw new Error("Payment gateway is not configured yet");
     }
@@ -80,7 +85,7 @@ export default function CheckoutPage() {
         handler: async (response: any) => {
           try {
             await verifyRazorpayPayment({
-              courseId,
+              courseId: item.id,
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
@@ -108,7 +113,7 @@ export default function CheckoutPage() {
     setPaidCount(0);
     try {
       for (const item of items) {
-        await payWithRazorpay(item.id);
+        await payWithRazorpay(item);
         setPaidCount((c) => c + 1);
       }
       clearCart();
@@ -186,7 +191,16 @@ export default function CheckoutPage() {
               <div key={item.id} className={styles.itemRow}>
                 <div className={styles.itemInfo}>
                   <p className={styles.itemTitle}>{item.title}</p>
-                  <p className={styles.itemMeta}>{item.instructor}</p>
+                  <p className={styles.itemMeta}>
+                    {[
+                      item.instructor,
+                      item.accommodationLabel,
+                      item.batchLabel,
+                      item.paymentMode === "deposit" ? "Advance Deposit" : "Full Fee",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                 </div>
                 <div className={styles.itemPrice}>
                   {item.originalPrice && item.originalPrice > item.price && (

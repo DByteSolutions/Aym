@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,7 +16,7 @@ type Instructor = {
   bio: string;
 };
 
-const instructors: Instructor[] = [
+const originalinstructors: Instructor[] = [
   {
     id: "i1",
     name: "Anjali Rawat",
@@ -97,6 +99,9 @@ function getItemsPerView(width: number) {
 const AUTOPLAY_MS = 2500;
 
 export default function Instructors() {
+  const copy = useCopy<Record<string,string> & {instructors:typeof originalinstructors}>("instructors");
+  const instructors = copy.instructors ?? originalinstructors;
+
   const [itemsPerView, setItemsPerView] = useState(4);
   const [index, setIndex] = useState(0);
   const [withTransition, setWithTransition] = useState(true);
@@ -216,7 +221,7 @@ export default function Instructors() {
             />
             <div className={styles.modalImageBadge}>
               <span className={styles.modalBadgeIcon}>⭐</span>
-              <span>Top Instructor</span>
+              <span>{copy.text1 ?? "Top Instructor"}</span>
             </div>
           </div>
 
@@ -226,30 +231,28 @@ export default function Instructors() {
 
             <div className={styles.modalMetaRow}>
               <div className={styles.modalMetaItem}>
-                <span className={styles.modalMetaLabel}>Experience</span>
+                <span className={styles.modalMetaLabel}>{copy.text2 ?? "Experience"}</span>
                 <span className={styles.modalMetaValue}>
                   {selected.experience}
                 </span>
               </div>
               <div className={styles.modalMetaDivider} />
               <div className={styles.modalMetaItem}>
-                <span className={styles.modalMetaLabel}>Schedule</span>
+                <span className={styles.modalMetaLabel}>{copy.text3 ?? "Schedule"}</span>
                 <span className={styles.modalMetaValue}>
                   {selected.schedule}
                 </span>
               </div>
               <div className={styles.modalMetaDivider} />
               <div className={styles.modalMetaItem}>
-                <span className={styles.modalMetaLabel}>Rating</span>
+                <span className={styles.modalMetaLabel}>{copy.text4 ?? "Rating"}</span>
                 <span className={styles.modalMetaValue}>4.9 ★</span>
               </div>
             </div>
 
             <p className={styles.modalBio}>{selected.bio}</p>
 
-            <button className={styles.modalCta} type="button">
-              Book a class
-              <svg viewBox="0 0 20 20" className={styles.modalCtaArrow}>
+            <button className={styles.modalCta} type="button">{copy.text5 ?? "Book a class"}<svg viewBox="0 0 20 20" className={styles.modalCtaArrow}>
                 <line
                   x1="4"
                   y1="10"
@@ -290,16 +293,10 @@ export default function Instructors() {
       <div className={styles.header}>
         <div className={styles.eyebrow}>
           <span className={styles.eyebrowDot} />
-          <span className={styles.eyebrowLine} />
-          MEET YOUR TEACHERS
-        </div>
-        <h2 className={styles.heading}>
-          Learn from instructors who{" "}
-          <span className={styles.headingAccent}>teach live</span>, every week
-        </h2>
-        <p className={styles.subheading}>
-          Experienced, certified, and passionate about guiding your practice
-        </p>
+          <span className={styles.eyebrowLine} />{copy.text6 ?? "MEET YOUR TEACHERS"}</div>
+        <h2 className={styles.heading}>{copy.text7 ?? "Learn from instructors who"}{" "}
+          <span className={styles.headingAccent}>{copy.text8 ?? "teach live"}</span>{copy.text9 ?? ", every week"}</h2>
+        <p className={styles.subheading}>{copy.text10 ?? "Experienced, certified, and passionate about guiding your practice"}</p>
       </div>
 
       <div className={styles.viewport}>
@@ -359,9 +356,7 @@ export default function Instructors() {
                         <span className={styles.overlayIcon}>🕐</span>
                         <span>{instructor.schedule}</span>
                       </div>
-                      <span className={styles.viewLink}>
-                        View Profile
-                        <svg viewBox="0 0 20 20" className={styles.viewArrow}>
+                      <span className={styles.viewLink}>{copy.text11 ?? "View Profile"}<svg viewBox="0 0 20 20" className={styles.viewArrow}>
                           <line
                             x1="4"
                             y1="10"

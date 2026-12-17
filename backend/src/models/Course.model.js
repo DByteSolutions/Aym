@@ -50,18 +50,27 @@ const courseSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["draft", "active", "inactive"],
+      enum: ["draft", "active", "inactive", "archived"],
       default: "draft",
     },
     category: { type: String, trim: true, default: "" },
     level: { type: String, default: "" },
     duration: { type: String, default: "" },
+    totalHours: { type: String, default: "" },
+    deliveryMode: {
+      type: String,
+      enum: ["residential", "live-online", "recorded", "hybrid"],
+      default: "residential",
+    },
+    location: { type: String, default: "Rishikesh, India" },
     certification: { type: String, default: "" },
+    eligibility: { type: String, default: "" },
     yogaStyle: { type: String, default: "" },
     language: { type: String, default: "" },
     thumbnail: { type: String, default: "" },
     heroImage: { type: String, default: "" },
     heroImageAlt: { type: String, default: "" },
+    galleryImages: { type: [String], default: [] },
     shortDescription: { type: String, default: "" },
     fullDescription: { type: String, default: "" },
 
@@ -70,7 +79,7 @@ const courseSchema = new mongoose.Schema(
       ref: "User",
     },
 
-    // Pricing — INR primary, USD for international students
+    // Pricing — INR primary, USD for international students (stored independently)
     price: {
       oldPrice: { type: Number, default: 0, min: 0 },
       newPrice: { type: Number, default: 0, min: 0 },
@@ -78,6 +87,87 @@ const courseSchema = new mongoose.Schema(
       startingFromLabel: { type: String, default: "" },
     },
     priceUSD: { type: Number, default: 0, min: 0 },
+    pricing: {
+      pricingStatus: {
+        type: String,
+        enum: ["verified", "needs-confirmation", "enquire"],
+        default: "verified",
+      },
+      inr: {
+        amount: { type: Number, default: 0, min: 0 },
+        originalAmount: { type: Number, default: 0, min: 0 },
+        minAmount: { type: Number, default: 0, min: 0 },
+        maxAmount: { type: Number, default: 0, min: 0 },
+        isRange: { type: Boolean, default: false },
+        unit: { type: String, default: "total" },
+        label: { type: String, default: "" },
+      },
+      usd: {
+        amount: { type: Number, default: 0, min: 0 },
+        originalAmount: { type: Number, default: 0, min: 0 },
+        minAmount: { type: Number, default: 0, min: 0 },
+        maxAmount: { type: Number, default: 0, min: 0 },
+        isRange: { type: Boolean, default: false },
+        unit: { type: String, default: "total" },
+        label: { type: String, default: "" },
+      },
+      accommodations: {
+        type: [
+          new mongoose.Schema(
+            {
+              id: { type: String, required: true },
+              type: {
+                type: String,
+                enum: ["dormitory", "shared", "private", "luxury", "course-only"],
+                default: "shared",
+              },
+              label: { type: String, required: true },
+              priceINR: { type: Number, default: null },
+              priceUSD: { type: Number, default: null },
+              description: { type: String, default: "" },
+              available: { type: Boolean, default: true },
+            },
+            { _id: false }
+          ),
+        ],
+        default: [],
+      },
+      conflictingNotes: { type: String, default: "" },
+    },
+    batches: {
+      type: [
+        new mongoose.Schema(
+          {
+            id: { type: String, required: true },
+            label: { type: String, required: true },
+            startDate: { type: String, default: "" },
+            endDate: { type: String, default: "" },
+            language: { type: String, default: "English" },
+            totalSeats: { type: Number, default: 20, min: 0 },
+            seatsLeft: { type: Number, default: 20, min: 0 },
+            status: {
+              type: String,
+              enum: ["available", "limited", "full"],
+              default: "available",
+            },
+            priceINR: { type: Number, default: null },
+            priceUSD: { type: Number, default: null },
+            note: { type: String, default: "" },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+    enrollmentCapacity: { type: Number, default: 20, min: 0 },
+    bookingAvailable: { type: Boolean, default: true },
+    paymentPolicy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "PaymentPolicy",
+      default: null,
+    },
+    sourceUrl: { type: String, default: "" },
+    lastVerifiedAt: { type: Date, default: null },
 
     // Content sections (match frontend CourseBuilder types)
     hero: { type: mongoose.Schema.Types.Mixed, default: {} },

@@ -1,4 +1,6 @@
 "use client";
+import { useCopy } from "@/app/lib/site";
+
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -22,7 +24,7 @@ import {
   Star,
   Sparkles,
 } from "lucide-react";
-import { faqItems } from "@/app/data/Faqs";
+import { faqItems as original } from "@/app/data/Faqs";
 import styles from "./Faqpage.module.css";
 import FAQ from "@/app/components/faq/Faq";
 
@@ -78,6 +80,10 @@ const staggerContainer = {
 };
 
 export default function FaqPage() {
+  const copy = useCopy("page:faq");
+
+  const items=useCopy<{items:(typeof original[number]&{page:string})[]}>("faqs").items;
+  const faqItems=useMemo(()=>items?.filter(i=>i.page==="faq")??original,[items]);
   const router = useRouter();
   const [activeTopic, setActiveTopic] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -93,7 +99,7 @@ export default function FaqPage() {
       count,
       ...(TOPIC_META[category] ?? DEFAULT_TOPIC_META),
     }));
-  }, []);
+  }, [faqItems]);
 
   const filteredFaqItems = useMemo(() => {
     if (!searchQuery.trim()) return faqItems;
@@ -104,7 +110,7 @@ export default function FaqPage() {
         item.answer.toLowerCase().includes(q) ||
         item.category?.toLowerCase().includes(q),
     );
-  }, [searchQuery]);
+  }, [searchQuery,faqItems]);
 
   const filteredTopics = useMemo(() => {
     if (!searchQuery.trim()) return topics;
@@ -145,16 +151,14 @@ export default function FaqPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Sparkles size={14} /> Got questions?
-          </motion.span>
+            <Sparkles size={14} />{copy.text1 ?? " Got questions?"}</motion.span>
 
           <motion.h1
             className={styles.heroTitle}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            Frequently Asked <span className={styles.highlight}>Questions</span>
+          >{copy.text2 ?? "Frequently Asked "}<span className={styles.highlight}>{copy.text3 ?? "Questions"}</span>
           </motion.h1>
 
           <motion.p
@@ -162,17 +166,11 @@ export default function FaqPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            Everything you need to know about enrolling, certification, live
-            classes, and payments. Can't find your answer?{" "}
+          >{copy.text4 ?? "Everything you need to know about enrolling, certification, live classes, and payments. Can't find your answer?"}{" "}
             <button
               className={styles.contactLink}
               onClick={() => router.push("/contact-us")}
-            >
-              Contact us
-            </button>{" "}
-            directly.
-          </motion.p>
+            >{copy.text5 ?? "Contact us"}</button>{" "}{copy.text6 ?? "directly."}</motion.p>
 
           <motion.div
             className={styles.statsRow}
@@ -182,19 +180,19 @@ export default function FaqPage() {
           >
             <div className={styles.statItem}>
               <HelpCircle size={16} />
-              <span>{faqItems.length}+ questions answered</span>
+              <span>{faqItems.length}{copy.text7 ?? "+ questions answered"}</span>
             </div>
             <div className={styles.statItem}>
               <Clock size={16} />
-              <span>Under 24hr support</span>
+              <span>{copy.text8 ?? "Under 24hr support"}</span>
             </div>
             <div className={styles.statItem}>
               <Users size={16} />
-              <span>10,000+ students helped</span>
+              <span>{copy.text9 ?? "10,000+ students helped"}</span>
             </div>
             <div className={styles.statItem}>
               <ThumbsUp size={16} />
-              <span>98% satisfaction</span>
+              <span>{copy.text10 ?? "98% satisfaction"}</span>
             </div>
           </motion.div>
         </div>
@@ -238,14 +236,13 @@ export default function FaqPage() {
           animate="visible"
         >
           <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Browse by topic</h2>
+            <h2 className={styles.sectionTitle}>{copy.text11 ?? "Browse by topic"}</h2>
             {activeTopic !== "All" && (
               <button
                 className={styles.clearTopic}
                 onClick={() => setActiveTopic("All")}
               >
-                <X size={14} /> Clear filter
-              </button>
+                <X size={14} />{copy.text12 ?? " Clear filter"}</button>
             )}
           </div>
 
@@ -280,7 +277,7 @@ export default function FaqPage() {
                   <span className={styles.topicName}>{category}</span>
                   <span className={styles.topicBlurb}>{blurb}</span>
                   <span className={styles.topicCount}>
-                    {count} question{count === 1 ? "" : "s"}
+                    {count}{copy.text13 ?? " question"}{count === 1 ? "" : "s"}
                   </span>
                 </motion.button>
               ),
@@ -299,8 +296,7 @@ export default function FaqPage() {
               {activeTopic === "All" ? "All questions" : activeTopic}
             </h2>
             <span className={styles.faqCount}>
-              {filteredFaqItems.length} answer
-              {filteredFaqItems.length !== 1 ? "s" : ""}
+              {filteredFaqItems.length}{copy.text14 ?? " answer"}{filteredFaqItems.length !== 1 ? "s" : ""}
             </span>
           </div>
 
@@ -329,11 +325,8 @@ export default function FaqPage() {
           transition={{ duration: 0.6, delay: 0.7 }}
         >
           <div className={styles.ctaText}>
-            <h2 className={styles.ctaTitle}>Still have a question?</h2>
-            <p className={styles.ctaSubtitle}>
-              Our team typically replies within a day. Reach out and we'll sort
-              it out.
-            </p>
+            <h2 className={styles.ctaTitle}>{copy.text15 ?? "Still have a question?"}</h2>
+            <p className={styles.ctaSubtitle}>{copy.text16 ?? "Our team typically replies within a day. Reach out and we'll sort it out."}</p>
           </div>
           <div className={styles.ctaActions}>
             <motion.button
@@ -342,15 +335,13 @@ export default function FaqPage() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              <MessageCircle size={15} /> Contact us
-            </motion.button>
+              <MessageCircle size={15} />{copy.text17 ?? " Contact us"}</motion.button>
             <motion.button
               className={styles.ctaSecondary}
               onClick={() => router.push("/AllCourses")}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-            >
-              Browse courses <ArrowRight size={15} />
+            >{copy.text18 ?? "Browse courses "}<ArrowRight size={15} />
             </motion.button>
           </div>
         </motion.div>

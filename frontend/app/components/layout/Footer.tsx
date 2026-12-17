@@ -1,31 +1,10 @@
 "use client";
+import {useCopy} from "@/app/lib/site";import {FOOTER_DEFAULTS,CONTACT_DEFAULTS} from "@/app/lib/cmsSchemas";
 
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import styles from "./Footer.module.css";
-
-const quickLinks = [
-  { label: "About Us", href: "/about-us" },
-  { label: "Our Courses", href: "/all-courses" },
-  { label: "Contact", href: "/contact-us" },
-  { label: "Blog", href: "/blog" },
-  { label: "FAQ", href: "/faq" },
-];
-
-const trendingCourses = [
-  { label: "200 Hour Yoga Teacher Training", href: "/course/1" },
-  { label: "300 Hour Advanced Yoga Training", href: "/course/2" },
-  { label: "Prenatal Yoga Teacher Training", href: "/course/3" },
-  { label: "Ashtanga Primary Series: Foundations to Flow", href: "/course/trend-c3" },
-];
-
-const popularCourses = [
-  { label: "Meditation & Pranayama: A 21-Day Reset", href: "/course/trend-c5" },
-  { label: "Yin Yoga: Deep Stretch & Restorative Flow", href: "/course/trend-c6" },
-  { label: "Ayurveda Foundations: Diet, Doshas & Daily Practice", href: "/course/trend-c2" },
-  { label: "Kids Yoga Instructor Certification", href: "/course/trend-c8" },
-];
 
 // Social Icons
 function FacebookIcon() {
@@ -86,16 +65,19 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+const settings=useCopy<Record<string,boolean>>("settings");
+const f={...FOOTER_DEFAULTS,...useCopy<typeof FOOTER_DEFAULTS & {visible:boolean}>("footer")}
+const c={...CONTACT_DEFAULTS,...useCopy<typeof CONTACT_DEFAULTS>("contact")}
+if(f.visible===false)return null
   return (
     <footer className={styles.footer}>
       {/* Newsletter Section */}
-      <div className={styles.newsletter}>
+      <div hidden={settings.showNewsletter===false} className={styles.newsletter}>
         <div className={styles.newsletterContent}>
           <div className={styles.newsletterText}>
-            <h3>Stay Connected with AYM</h3>
+            <h3>{f.newsletterTitle}</h3>
             <p>
-              Subscribe to our newsletter for updates on new courses, workshops,
-              and yoga tips.
+              {f.newsletterText}
             </p>
           </div>
           <div className={styles.newsletterForm}>
@@ -104,7 +86,7 @@ export default function Footer() {
               placeholder="Enter your email"
               className={styles.newsletterInput}
             />
-            <button className={styles.newsletterBtn}>Subscribe</button>
+            <button className={styles.newsletterBtn}>{f.newsletterButton}</button>
           </div>
         </div>
       </div>
@@ -114,7 +96,7 @@ export default function Footer() {
         <div className={styles.brandCol}>
           <Link href="/" className={styles.logo}>
             <Image
-              src="/aym-yoga-school-logo.png"
+              unoptimized src={f.logo}
               alt="AYM Yoga School"
               width={160}
               height={50}
@@ -122,15 +104,13 @@ export default function Footer() {
             />
           </Link>
           <p className={styles.tagline}>
-            Rooted in tradition, taught for today. Learn yoga teacher training,
-            asana, pranayama and meditation from certified instructors, anywhere
-            in the world.
+            {f.tagline}
           </p>
-          <div className={styles.socialRow}>
+          <div hidden={settings.showSocialLinks===false} className={styles.socialRow}>
             {socialLinks.map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
-                href={href}
+                href={c.social[label.toLowerCase() as keyof typeof c.social]||href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
@@ -146,7 +126,7 @@ export default function Footer() {
         <div className={styles.col}>
           <h5 className={styles.colTitle}>Quick Links</h5>
           <ul className={styles.linkList}>
-            {quickLinks.map((l) => (
+            {f.quickLinks.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className={styles.link}>
                   {l.label}
@@ -160,7 +140,7 @@ export default function Footer() {
         <div className={styles.col}>
           <h5 className={styles.colTitle}>Trending Courses</h5>
           <ul className={styles.linkList}>
-            {trendingCourses.map((c) => (
+            {f.trendingCourses.map((c) => (
               <li key={c.label}>
                 <Link href={c.href} className={styles.link}>
                   {c.label}
@@ -174,7 +154,7 @@ export default function Footer() {
         <div className={styles.col}>
           <h5 className={styles.colTitle}>Popular Courses</h5>
           <ul className={styles.linkList}>
-            {popularCourses.map((c) => (
+            {f.popularCourses.map((c) => (
               <li key={c.label}>
                 <Link href={c.href} className={styles.link}>
                   {c.label}
@@ -185,13 +165,13 @@ export default function Footer() {
         </div>
 
         {/* Get in Touch - With iframe Map */}
-        <div className={styles.col}>
+        <div hidden={settings.showContact===false} className={styles.col}>
           <h5 className={styles.colTitle}>Get in Touch</h5>
 
           {/* Google Maps iframe */}
           <div className={styles.mapWrapper}>
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.456!2d78.2809!3d30.1077!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39093d3b5c7b8b0f%3A0x4b5c8b8b5c8b8b5c!2sTapovan%2C%20Rishikesh%2C%20Uttarakhand!5e0!3m2!1sen!2sin!4v1700000000000"
+              src={c.mapEmbedUrl}
               width="100%"
               height="120"
               style={{ border: 0 }}
@@ -205,30 +185,30 @@ export default function Footer() {
 
           <div className={styles.contactItem}>
             <MapPin size={16} className={styles.contactIcon} />
-            <span>Tapovan, Rishikesh, Uttarakhand, India</span>
+            <span>{c.address}</span>
           </div>
           <div className={styles.contactItem}>
             <Mail size={16} className={styles.contactIcon} />
-            <a href="mailto:hello@aymyogaschool.com" className={styles.link}>
-              hello@aymyogaschool.com
+            <a href={"mailto:"+c.email} className={styles.link}>
+              {c.email}
             </a>
           </div>
           <div className={styles.contactItem}>
             <Phone size={16} className={styles.contactIcon} />
-            <a href="tel:+911234567890" className={styles.link}>
-              +91 123 456 7890
+            <a href={"tel:"+c.phone} className={styles.link}>
+              {c.phone}
             </a>
           </div>
           <div className={styles.contactItem}>
             <Clock size={16} className={styles.contactIcon} />
-            <span>Mon-Sat: 9:00 AM - 6:00 PM</span>
+            <span>{c.workingHours}</span>
           </div>
         </div>
       </div>
 
       <div className={styles.bottom}>
         <p className={styles.copyright}>
-          © {new Date().getFullYear()} AYM Yoga School. All rights reserved.
+          © {new Date().getFullYear()} {f.copyrightText}
         </p>
         <div className={styles.legalLinks}>
           <Link href="/privacy-policy" className={styles.legalLink}>
