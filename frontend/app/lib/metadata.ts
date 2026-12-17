@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { cache } from "react";
+
+// This runs on the server, so it needs an absolute URL. NEXT_PUBLIC_API_URL is a
+// same-origin path (/api/v1) that only the browser can resolve via the proxy.
+const API_BASE = process.env.API_INTERNAL_URL || "http://localhost:5001/api/v1";
+
 export const load = cache(
   async (): Promise<Record<string, Record<string, unknown>>> => {
     try {
-      const r = await fetch(process.env.NEXT_PUBLIC_API_URL + "/content/site", {
+      const r = await fetch(API_BASE + "/content/site", {
         cache: "no-store",
         signal: AbortSignal.timeout(3000),
       });
