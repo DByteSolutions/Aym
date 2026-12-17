@@ -65,10 +65,11 @@ export const registerUser = async ({ name, email, phone, dob, password }) => {
 };
 
 export const loginUser = async (email, password) => {
-  const user = await User.findOne({ email }).select("+password");
+  const user = await User.findOne({ email }).select("+password +identities");
   if (!user || !(await user.comparePassword(password))) {
     throw new ApiError(401, "Invalid email or password");
   }
+  if (!user.isActive) throw new ApiError(403, "Account unavailable");
   return user;
 };
 
@@ -87,7 +88,7 @@ export const sendPasswordResetOtp = async (email) => {
 };
 
 export const resetPassword = async (email, otp, newPassword) => {
-  const user = await User.findOne({ email }).select("+password");
+  const user = await User.findOne({ email }).select("+password +identities");
   if (!user) throw new ApiError(400, "Invalid or expired code");
 
   const result = await Otp.verifyOtp(email, "password_reset", otp);
@@ -113,7 +114,7 @@ export const updateProfile = async (userId, { name, phone, dob, bio, avatar }) =
 };
 
 export const changePassword = async (userId, currentPassword, newPassword) => {
-  const user = await User.findById(userId).select("+password");
+  const user = await User.findById(userId).select("+password +identities");
   if (!user) throw new ApiError(404, "User not found");
   const ok = await user.comparePassword(currentPassword);
   if (!ok) throw new ApiError(400, "Current password is incorrect");
@@ -129,8 +130,12 @@ export const refreshCookieName = REFRESH_COOKIE;
 
 export const issueRefreshToken = async (user) => {
   const token = signRefreshToken({ id: user._id.toString(), role: user.role });
-  user.refreshTokenHash = hashToken(token);
-  await user.save();
+  const filter = { _id: user._id, isActive: { $ne: false }, role: user.role };
+  if (user.isSelected("refreshTokenHash")) filter.refreshTokenHash = user.refreshTokenHash;
+  const result = await User.updateOne(filter, {
+    $set: { refreshTokenHash: hashToken(token), lastLoginAt: new Date() },
+  });
+  if (!result.matchedCount) throw new ApiError(401, "Session unavailable");
   return token;
 };
 
@@ -143,7 +148,7 @@ export const rotateRefreshToken = async (refreshToken) => {
   }
   if (payload.type !== "refresh") throw new ApiError(401, "Invalid token type");
 
-  const user = await User.findById(payload.id).select("+refreshTokenHash +password");
+  const user = await User.findById(payload.id).select("+refreshTokenHash +password +identities");
   if (!user || !user.isActive) throw new ApiError(401, "Account unavailable");
   if (user.refreshTokenHash !== hashToken(refreshToken)) {
     throw new ApiError(401, "Refresh token revoked");
@@ -151,6 +156,6 @@ export const rotateRefreshToken = async (refreshToken) => {
   return user;
 };
 
-export const revokeRefreshToken = async (userId) => {
-  await User.updateOne({ _id: userId }, { $set: { refreshTokenHash: "" } });
+export const revokeRefreshToken = async (token) => {
+  await User.updateOne({ refreshTokenHash: hashToken(token) }, { $set: { refreshTokenHash: "" } });
 };

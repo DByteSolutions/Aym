@@ -1,7 +1,8 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import ApiError from "../../utils/ApiError.js";
-import { signToken } from "../../utils/generateToken.js";
+import RevokedAccess from "../../models/RevokedAccess.model.js";
+import { signToken, verifyToken, hashToken } from "../../utils/generateToken.js";
 import env from "../../config/env.js";
 import * as authService from "../../services/auth.service.js";
 
@@ -17,7 +18,7 @@ const cookieOpts = (maxAge) => ({
   path: "/",
 });
 
-const setAuthCookie = async (res, user) => {
+export const setAuthCookie = async (res, user) => {
   const token = signToken({ id: user._id.toString(), role: user.role });
   const refreshToken = await authService.issueRefreshToken(user);
   res.cookie(env.cookie.name, token, cookieOpts(COOKIE_MAX_AGE));
@@ -65,7 +66,20 @@ export const me = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-  if (req.user) await authService.revokeRefreshToken(req.user._id);
+  const access = req.cookies?.[env.cookie.name];
+  let expiration;
+  try {
+    expiration = verifyToken(access).exp;
+  } catch {
+    // An expired access cookie must not prevent refresh revocation.
+  }
+  if (expiration) {
+    await RevokedAccess.updateOne({ _id: hashToken(access) },
+      { expiresAt: new Date(expiration * 1000) }, { upsert: true });
+  }
+  const refreshToken = req.cookies?.[REFRESH_COOKIE];
+  if (refreshToken) await authService.revokeRefreshToken(refreshToken);
+  res.clearCookie("aym_social", { path: "/api/v1/auth/social" });
   res.clearCookie(env.cookie.name, { path: "/" });
   res.clearCookie(REFRESH_COOKIE, { path: "/" });
   ApiResponse.success(res, { message: "Logged out successfully" });

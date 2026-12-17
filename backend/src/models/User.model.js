@@ -27,10 +27,21 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required() { return !this.identities?.length; },
       minlength: 8,
       select: false,
     },
+    identities: {
+      type: [{
+        _id: false,
+        provider: { type: String, enum: ["google", "facebook"], required: true },
+        subject: { type: String, required: true },
+        emailVerified: Boolean,
+      }],
+      default: undefined,
+      select: false,
+    },
+    lastLoginAt: Date,
     cmsPermissions: {type:[String],default:undefined},
     role: {
       type: String,
@@ -77,13 +88,18 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+userSchema.index(
+  { "identities.provider": 1, "identities.subject": 1 },
+  { unique: true, partialFilterExpression: { "identities.subject": { $exists: true } } }
+);
+
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
 });
 
 userSchema.methods.comparePassword = async function (candidate) {
-  return bcrypt.compare(candidate, this.password);
+  return !!this.password && bcrypt.compare(candidate, this.password);
 };
 
 userSchema.methods.toPublicJSON = function () {

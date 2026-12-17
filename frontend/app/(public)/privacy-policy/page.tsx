@@ -284,6 +284,7 @@ export default function PrivacyPolicyPage() {
               <li>{copy.text57 ?? "Withdraw consent for optional data uses, such as marketing communications."}</li>
               <li>{copy.text58 ?? "Request a copy of your data in a portable format."}</li>
             </ul>
+            <p id="social-data">Google and Facebook sign-in use your provider ID, available name, email, verification status and profile picture to identify your account and complete registration. To request deletion of linked sign-in data, email <a href="mailto:support@aymyogaschool.com">support@aymyogaschool.com</a> from your registered email with the subject &quot;Social login data deletion&quot;. Specify Google or Facebook and whether you also want your school account deleted. Never send passwords or verification codes.</p>
             <p>{copy.text59 ?? "To exercise any of these rights, contact us using the details in Section 15. We will respond within a reasonable timeframe as required by applicable law."}</p>
           </Section>
 

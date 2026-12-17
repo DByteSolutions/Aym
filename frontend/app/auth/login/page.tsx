@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { loginRequest, DASHBOARD_PATH } from "@/app/lib/roleAuth";
+import SocialButtons from "../SocialButtons";
 import styles from "./login.module.css";
 
 const HERO_IMAGE =
@@ -78,7 +79,7 @@ function LoginForm() {
       {/* Right — form panel */}
       <section className={styles.rightPanel}>
         <div className={styles.formWrap}>
-          <a
+          <Link
             href="/"
             className={styles.brandMark}
             aria-label="AYM Yoga School home"
@@ -87,7 +88,7 @@ function LoginForm() {
               src="https://aymyogaschool.com/_next/static/media/aym-yoga-school-logo.80503ca5.png"
               alt=""
             />
-          </a>
+          </Link>
 
           <div className={styles.formHeader}>
             <h2 className={styles.title}>Welcome back</h2>
@@ -112,6 +113,7 @@ function LoginForm() {
             </p>
           )}
 
+          <SocialButtons />
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
             <div className={styles.field}>
               <label htmlFor="email" className={styles.label}>

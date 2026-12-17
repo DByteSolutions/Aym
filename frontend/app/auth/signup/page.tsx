@@ -16,8 +16,7 @@ import {
   ShieldCheck,
   Loader2,
 } from "lucide-react";
-import { FcGoogle } from "react-icons/fc";
-import { FaFacebook } from "react-icons/fa";
+import SocialButtons from "../SocialButtons";
 import styles from "./signup.module.css";
 
 interface FormState {
@@ -201,11 +200,6 @@ export default function SignupPage() {
     setTimeout(() => router.push("/auth/login?registered=1"), 1500);
   };
 
-  const handleSocialLogin = (provider: "google" | "facebook") => {
-    // TODO: hook up real OAuth flow, e.g. signIn(provider) from next-auth
-    console.log(`Continue with ${provider}`);
-  };
-
   return (
     <div className={styles.page}>
       {/* Left - image / branding panel */}
@@ -244,30 +238,7 @@ export default function SignupPage() {
             </div>
           ) : (
             <>
-              {/* Social login */}
-              <div className={styles.socialRow}>
-                <button
-                  type="button"
-                  className={styles.socialBtn}
-                  onClick={() => handleSocialLogin("google")}
-                >
-                  <FcGoogle size={18} />
-                  Continue with Google
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.socialBtn} ${styles.facebookBtn}`}
-                  onClick={() => handleSocialLogin("facebook")}
-                >
-                  <FaFacebook size={18} />
-                  Continue with Facebook
-                </button>
-              </div>
-
-              <div className={styles.divider}>
-                <span>or sign up with email</span>
-              </div>
-
+              <SocialButtons signup />
               <form className={styles.form} onSubmit={handleSubmit} noValidate>
                 {/* Name */}
                 <div className={styles.field}>
