@@ -17,6 +17,11 @@ export const createStripeIntent = asyncHandler(async (req, res) => {
   ApiResponse.success(res, { message: "Payment intent created", data });
 });
 
+export const confirmStripePayment = asyncHandler(async (req, res) => {
+  const data = await paymentService.confirmStripePayment(req.user._id, req.body.paymentIntentId);
+  ApiResponse.success(res, { message: "Payment confirmed", data });
+});
+
 export const myPayments = asyncHandler(async (req, res) => {
   const payments = await paymentService.myPayments(req.user._id);
   ApiResponse.success(res, { data: { payments }, message: "Payments fetched" });

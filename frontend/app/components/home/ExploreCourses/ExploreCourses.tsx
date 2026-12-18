@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getPublicCourses } from "@/app/lib/studentApi";
+import { useCurrency } from "@/app/context/CurrencyContext";
+import { formatPrice } from "@/app/lib/currency";
 import styles from "./ExploreCourses.module.css";
 
 const CATEGORIES = [
@@ -47,8 +49,8 @@ interface PublicCourse {
   priceUSD?: number;
   pricing?: {
     pricingStatus?: string;
-    inr?: { amount?: number; minAmount?: number; label?: string };
-    usd?: { amount?: number; minAmount?: number; label?: string };
+    inr?: { amount?: number; minAmount?: number; originalAmount?: number; maxAmount?: number; label?: string };
+    usd?: { amount?: number; minAmount?: number; originalAmount?: number; maxAmount?: number; label?: string };
   };
   courseType?: string;
   instructorName?: string;
@@ -65,6 +67,7 @@ function matchesCategory(course: PublicCourse, catId: string): boolean {
 
 export default function ExploreCourses() {
   const copy = useCopy("exploreCourses");
+  const { currency } = useCurrency();
 
   const [courses, setCourses] = useState<PublicCourse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,14 +82,18 @@ export default function ExploreCourses() {
 
   const visible = useMemo(() => {
     const filtered = courses.filter((c) => matchesCategory(c, activeCat));
+    const priceOf = (course: PublicCourse) => {
+      if (currency === "USD") {
+        return course.pricing?.usd?.amount ?? course.pricing?.usd?.minAmount ?? course.priceUSD ?? 0;
+      }
+      return course.pricing?.inr?.amount ?? course.pricing?.inr?.minAmount ?? course.price?.newPrice ?? 0;
+    };
     return [...filtered].sort((a, b) => {
-      const aUsd = a.pricing?.usd?.amount ?? a.pricing?.usd?.minAmount ?? a.priceUSD ?? 0;
-      const bUsd = b.pricing?.usd?.amount ?? b.pricing?.usd?.minAmount ?? b.priceUSD ?? 0;
-      const aIsRes = (a.category || "").includes("Residential") ? 2 : aUsd > 0 ? 1 : 0;
-      const bIsRes = (b.category || "").includes("Residential") ? 2 : bUsd > 0 ? 1 : 0;
+      const aIsRes = (a.category || "").includes("Residential") ? 2 : priceOf(a) > 0 ? 1 : 0;
+      const bIsRes = (b.category || "").includes("Residential") ? 2 : priceOf(b) > 0 ? 1 : 0;
       return bIsRes - aIsRes;
     });
-  }, [courses, activeCat]);
+  }, [courses, activeCat, currency]);
 
   return (
     <section className={styles.section}>
@@ -133,11 +140,14 @@ export default function ExploreCourses() {
                 course.heroImage ||
                 course.thumbnail ||
                 FALLBACK_IMAGES[i % FALLBACK_IMAGES.length];
-              const price = course.pricing?.inr?.amount ?? course.pricing?.inr?.minAmount ?? course.price?.newPrice ?? 0;
+              const inrPrice = course.pricing?.inr?.amount ?? course.pricing?.inr?.minAmount ?? course.price?.newPrice ?? 0;
               const usdPrice = course.pricing?.usd?.amount ?? course.pricing?.usd?.minAmount ?? course.priceUSD ?? 0;
-              const oldPrice = course.price?.oldPrice ?? 0;
+              const inrOldPrice = course.pricing?.inr?.originalAmount ?? course.pricing?.inr?.maxAmount ?? course.price?.oldPrice ?? 0;
+              const usdOldPrice = course.pricing?.usd?.originalAmount ?? course.pricing?.usd?.maxAmount ?? 0;
+              const price = currency === "USD" ? usdPrice : inrPrice;
+              const oldPrice = currency === "USD" ? usdOldPrice : inrOldPrice;
               const isFree = course.courseType === "free";
-              const isEnquire = !isFree && (course.pricing?.pricingStatus === "enquire" || (price === 0 && usdPrice === 0));
+              const isEnquire = !isFree && (course.pricing?.pricingStatus === "enquire" || (inrPrice === 0 && usdPrice === 0) || price <= 0);
               const href = course.slug ? `/course/${course.slug}` : "/all-courses";
               return (
                 <Link key={course.slug ?? course.id ?? i} href={href} className={styles.card}>
@@ -168,17 +178,12 @@ export default function ExploreCourses() {
                           "Free"
                         ) : isEnquire ? (
                           "Enquire for Pricing"
-                        ) : usdPrice > 0 ? (
-                          <>
-                            ${usdPrice.toLocaleString()}
-                            {price > 0 ? ` · ₹${price.toLocaleString("en-IN")}` : ""}
-                          </>
                         ) : (
                           <>
-                            ₹{price.toLocaleString("en-IN")}
+                            {formatPrice(price, currency)}
                             {oldPrice > price && (
                               <s className={styles.oldPrice}>
-                                ₹{oldPrice.toLocaleString("en-IN")}
+                                {formatPrice(oldPrice, currency)}
                               </s>
                             )}
                           </>

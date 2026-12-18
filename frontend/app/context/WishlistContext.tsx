@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { Currency } from "@/app/lib/currency";
 
 export type WishlistItem = {
   id: string;
@@ -16,6 +17,7 @@ export type WishlistItem = {
   image: string;
   price: number;
   originalPrice?: number;
+  currency?: Currency;
   rating: number;
   students: string;
 };

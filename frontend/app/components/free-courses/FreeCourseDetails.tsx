@@ -20,6 +20,8 @@ import {
 import { YogaLesson, type FreeYogaCourse } from "@/app/data/freeCourses";
 import { fetchFreeCourse } from "@/app/lib/freeCourses";
 import { lessonStreamUrl } from "@/app/lib/studentApi";
+import { useCurrency } from "@/app/context/CurrencyContext";
+import { formatPrice } from "@/app/lib/currency";
 import styles from "./FreeCourseDetails.module.css";
 
 // ===== PROGRESS STORAGE HELPERS =====
@@ -79,6 +81,7 @@ const FreeCourseDetails: React.FC = () => {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const courseId = params?.id as string;
+  const { currency } = useCurrency();
 
   const [isLoading, setIsLoading] = useState(true);
   const [openModuleId, setOpenModuleId] = useState<string | null>(null);
@@ -155,6 +158,17 @@ const FreeCourseDetails: React.FC = () => {
 
   const progressPercent =
     totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+
+  const displayPrice = course
+    ? currency === "USD"
+      ? course.priceUSD ?? 0
+      : course.price ?? 0
+    : 0;
+  const displayOriginalPrice = course
+    ? currency === "USD"
+      ? course.originalPriceUSD
+      : course.originalPrice
+    : undefined;
 
   const handleLessonClick = useCallback(
     (lesson: YogaLesson) => {
@@ -608,18 +622,16 @@ const FreeCourseDetails: React.FC = () => {
                   </li>
                 ))}
               </ul>
-              {course.price && (
+              {displayPrice > 0 && (
                 <div className={styles.priceRow}>
-                  <span className={styles.priceNow}>₹{course.price}</span>
-                  {course.originalPrice && (
+                  <span className={styles.priceNow}>{formatPrice(displayPrice, currency)}</span>
+                  {displayOriginalPrice && displayOriginalPrice > displayPrice && (
                     <>
                       <span className={styles.priceOriginal}>
-                        ₹{course.originalPrice}
+                        {formatPrice(displayOriginalPrice, currency)}
                       </span>
                       <span className={styles.priceDiscount}>
-                        {Math.round(
-                          100 - (course.price / course.originalPrice) * 100,
-                        )}
+                        {Math.round(100 - (displayPrice / displayOriginalPrice) * 100)}
                         % off
                       </span>
                     </>

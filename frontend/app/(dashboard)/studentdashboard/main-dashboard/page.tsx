@@ -58,6 +58,11 @@ interface TrendingCard {
   level: string;
   isEnrolled: boolean;
   slug: string;
+  isFree?: boolean;
+  price?: number;
+  originalPrice?: number;
+  priceUSD?: number;
+  originalPriceUSD?: number;
 }
 
 export default function DashboardPage() {
@@ -111,6 +116,11 @@ export default function DashboardPage() {
           isEnrolled: enrolledCards.some(
             (ec) => ec.courseId === c.id || ec.id === c.id || ec.id === c.slug,
           ),
+          isFree: c.courseType === "free",
+          price: c.pricing?.inr?.amount ?? c.pricing?.inr?.minAmount ?? c.price?.newPrice ?? 0,
+          originalPrice: c.pricing?.inr?.originalAmount ?? c.pricing?.inr?.maxAmount ?? c.price?.oldPrice ?? 0,
+          priceUSD: c.pricing?.usd?.amount ?? c.pricing?.usd?.minAmount ?? c.priceUSD ?? 0,
+          originalPriceUSD: c.pricing?.usd?.originalAmount ?? c.pricing?.usd?.maxAmount ?? 0,
         });
 
         setRecommended(((recRes as any).courses || []).map(toCard));
@@ -153,6 +163,8 @@ export default function DashboardPage() {
       isFree: (course.isFree as boolean | undefined) ?? false,
       price: course.price as number | undefined,
       originalPrice: course.originalPrice as number | undefined,
+      priceUSD: course.priceUSD as number | undefined,
+      originalPriceUSD: course.originalPriceUSD as number | undefined,
       demoVideoUrl: course.demoVideoUrl as string | undefined,
       overview: course.overview as string | undefined,
     });

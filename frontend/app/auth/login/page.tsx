@@ -3,7 +3,7 @@
 import { Suspense, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { loginRequest, DASHBOARD_PATH } from "@/app/lib/roleAuth";
 import SocialButtons from "../SocialButtons";
 import styles from "./login.module.css";
@@ -12,7 +12,6 @@ const HERO_IMAGE =
   "https://aymyogaschool.com/uploads/1778491107400-455102719.jpg";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const justRegistered = searchParams.get("registered") === "1";
 
@@ -46,7 +45,9 @@ function LoginForm() {
         setError("Your account role is not supported. Please contact the admin.");
         return;
       }
-      router.replace(target);
+      // Hard navigation so the server layout re-detects the visitor's currency
+      // (logged-in users follow region pricing, not the guest override cookie).
+      window.location.replace(target);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

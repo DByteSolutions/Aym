@@ -29,6 +29,8 @@ export interface FreeYogaCourse {
   students?: number;
   price?: number;
   originalPrice?: number;
+  priceUSD?: number;
+  originalPriceUSD?: number;
   learningOutcomes?: string[];
   benefits?: string[];
   targetAudience?: string;

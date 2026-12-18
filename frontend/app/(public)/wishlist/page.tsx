@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { Heart, ShoppingCart, Star, Trash2, X } from "lucide-react";
 import { useWishlist, type WishlistItem } from "@/app/context/WishlistContext";
 import { useCart } from "@/app/context/CartContext";
+import { formatPrice, type Currency } from "@/app/lib/currency";
 import styles from "./Wishlist.module.css";
 
-function formatPrice(n: number) {
-  return `₹${n.toLocaleString("en-IN")}`;
+function formatItemPrice(n: number, currency: Currency = "INR") {
+  return formatPrice(n, currency);
 }
 
 export default function WishlistPage() {
@@ -25,6 +26,7 @@ export default function WishlistPage() {
       instructor: item.instructor,
       price: item.price,
       originalPrice: item.originalPrice ?? item.price,
+      currency: item.currency ?? "INR",
     });
   };
 
@@ -37,6 +39,7 @@ export default function WishlistPage() {
           instructor: item.instructor,
           price: item.price,
           originalPrice: item.originalPrice ?? item.price,
+          currency: item.currency ?? "INR",
         });
       }
     });
@@ -189,12 +192,12 @@ export default function WishlistPage() {
                       <div className={styles.cardFooter}>
                         <div className={styles.priceLine}>
                           <span className={styles.price}>
-                            {formatPrice(item.price)}
+                            {formatItemPrice(item.price, item.currency ?? "INR")}
                           </span>
                           {item.originalPrice &&
                             item.originalPrice > item.price && (
                               <span className={styles.originalPrice}>
-                                {formatPrice(item.originalPrice)}
+                                {formatItemPrice(item.originalPrice, item.currency ?? "INR")}
                               </span>
                             )}
                         </div>

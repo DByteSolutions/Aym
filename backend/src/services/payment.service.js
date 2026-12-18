@@ -69,7 +69,7 @@ const computeServerCharge = (course, { currency, paymentMode = "full", accommoda
       throw new ApiError(400, "Selected batch is no longer open for booking");
     }
     batchLabel = batch.label || `${batch.startDate || ""} - ${batch.endDate || ""}`.trim();
-    const batchPrice = isUsd ? batch.priceUsd : batch.priceInr;
+    const batchPrice = isUsd ? batch.priceUSD : batch.priceINR;
     if (!baseTotal && batchPrice && batchPrice > 0) baseTotal = batchPrice;
   }
 
@@ -267,6 +267,7 @@ export const createStripeIntent = async (userId, input) => {
   const intent = await stripe.paymentIntents.create({
     amount: amountCents,
     currency: "usd",
+    automatic_payment_methods: { enabled: true },
     metadata: {
       userId: String(userId),
       courseId: String(course._id),
@@ -321,6 +322,50 @@ export const handleStripeEvent = async (event) => {
     accommodationType: payment.accommodationType,
   });
   return { handled: true };
+};
+
+// Lets the checkout confirm a succeeded PaymentIntent even if the webhook is
+// delayed or the user returned from a 3DS redirect. The intent is re-fetched
+// from Stripe, so the client cannot mark an unpaid intent as paid.
+export const confirmStripePayment = async (userId, paymentIntentId) => {
+  const payment = await Payment.findOne({
+    orderId: paymentIntentId,
+    gateway: "stripe",
+    user: userId,
+  });
+  if (!payment) throw new ApiError(404, "Payment record not found");
+  if (payment.status === "paid") {
+    return { alreadyProcessed: true, courseId: String(payment.course) };
+  }
+
+  const stripe = getStripe();
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+  if (intent.status !== "succeeded") {
+    throw new ApiError(400, "Payment has not succeeded yet");
+  }
+
+  payment.status = "paid";
+  payment.paymentId = intent.id;
+  payment.paidAt = new Date();
+  await payment.save();
+
+  const { enrollment, alreadyEnrolled } = await createPaidEnrollment(
+    userId,
+    payment.course,
+    payment._id,
+    {
+      pricingSnapshot: payment.pricingSnapshot,
+      batchId: payment.batchId,
+      accommodationType: payment.accommodationType,
+    }
+  );
+
+  return {
+    alreadyProcessed: false,
+    alreadyEnrolled,
+    enrollmentId: enrollment._id.toString(),
+    courseId: String(payment.course),
+  };
 };
 
 /* ---------------- listing ---------------- */

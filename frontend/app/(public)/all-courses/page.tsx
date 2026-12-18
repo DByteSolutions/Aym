@@ -24,6 +24,8 @@ import {
   FaRegHeart,
 } from "react-icons/fa";
 import { useWishlist } from "@/app/context/WishlistContext";
+import { useCurrency } from "@/app/context/CurrencyContext";
+import { formatPrice, type Currency } from "@/app/lib/currency";
 import { getPublicCourses } from "@/app/lib/studentApi";
 import styles from "./AllCourses.module.css";
 
@@ -53,7 +55,9 @@ interface Course {
   priceUSD?: number;
   pricingStatus?: string;
   originalPrice?: number;
+  originalPriceUSD?: number;
   discount?: number;
+  discountUSD?: number;
   trending?: boolean;
   featured?: boolean;
   popular?: boolean;
@@ -66,12 +70,34 @@ interface Course {
 const FALLBACK_COURSE_IMG =
   "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=900&auto=format&fit=crop";
 
+const PRICE_RANGES: Record<
+  Currency,
+  { label: string; min: number; max: number | null }[]
+> = {
+  INR: [
+    { label: "Under ₹5,000", min: 0, max: 5000 },
+    { label: "₹5,000–₹10,000", min: 5000, max: 10000 },
+    { label: "₹10,000–₹20,000", min: 10000, max: 20000 },
+    { label: "₹20,000+", min: 20000, max: null },
+  ],
+  USD: [
+    { label: "Under $250", min: 0, max: 250 },
+    { label: "$250–$500", min: 250, max: 500 },
+    { label: "$500–$1,000", min: 500, max: 1000 },
+    { label: "$1,000+", min: 1000, max: null },
+  ],
+};
+
+const priceForCourse = (course: Course, currency: Currency) =>
+  currency === "USD" ? course.priceUSD ?? 0 : course.price;
+
 // Map API course payloads to the card shape used by this page.
 const toCourseCard = (api: any): Course => {
   const price = api.price || {};
   const newPrice = api.pricing?.inr?.amount ?? api.pricing?.inr?.minAmount ?? api.pricing?.inr?.min ?? price.newPrice ?? 0;
-  const oldPrice = api.pricing?.inr?.maxAmount ?? api.pricing?.inr?.max ?? price.oldPrice ?? 0;
+  const oldPrice = api.pricing?.inr?.originalAmount ?? api.pricing?.inr?.maxAmount ?? api.pricing?.inr?.max ?? price.oldPrice ?? 0;
   const usdPrice = api.pricing?.usd?.amount ?? api.pricing?.usd?.minAmount ?? api.pricing?.usd?.min ?? api.priceUSD ?? 0;
+  const usdOldPrice = api.pricing?.usd?.originalAmount ?? api.pricing?.usd?.maxAmount ?? api.pricing?.usd?.max ?? 0;
   const modules: any[] = api.modules || [];
   const lessons = modules.reduce(
     (n: number, m: any) => n + (m.lessons?.length || 0),
@@ -112,9 +138,14 @@ const toCourseCard = (api: any): Course => {
     priceUSD: usdPrice,
     pricingStatus: api.pricing?.pricingStatus || "verified",
     originalPrice: oldPrice > newPrice ? oldPrice : undefined,
+    originalPriceUSD: usdOldPrice > usdPrice ? usdOldPrice : undefined,
     discount:
       oldPrice > newPrice && oldPrice > 0
         ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
+        : undefined,
+    discountUSD:
+      usdOldPrice > usdPrice && usdOldPrice > 0
+        ? Math.round(((usdOldPrice - usdPrice) / usdOldPrice) * 100)
         : undefined,
     trending: false,
     featured: false,
@@ -130,6 +161,7 @@ const AllCourses: React.FC = () => {
 
   const router = useRouter();
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const { currency } = useCurrency();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -154,6 +186,11 @@ const AllCourses: React.FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time URL sync on mount
     if (term) setSearchTerm(term);
   }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- price ranges are currency-specific
+    setSelectedPrice("All");
+  }, [currency]);
 
   // Lock body scroll while the preview modal is open (prevents background
   // page from scrolling behind the modal, especially on mobile full-screen mode).
@@ -192,10 +229,7 @@ const AllCourses: React.FC = () => {
   const prices = [
     "All",
     "Free",
-    "Under ₹5,000",
-    "₹5,000–₹10,000",
-    "₹10,000–₹20,000",
-    "₹20,000+",
+    ...PRICE_RANGES[currency].map((range) => range.label),
   ];
   const ratings = ["All", "4+ Stars", "4.5+ Stars", "5 Stars"];
   const sortOptions = [
@@ -222,8 +256,10 @@ const AllCourses: React.FC = () => {
       title: course.title,
       instructor: course.instructor.name,
       image: course.image,
-      price: course.price,
-      originalPrice: course.originalPrice,
+      price: priceForCourse(course, currency),
+      originalPrice:
+        currency === "USD" ? course.originalPriceUSD : course.originalPrice,
+      currency,
       rating: course.rating,
       students: course.students.toLocaleString(),
     });
@@ -287,29 +323,23 @@ const AllCourses: React.FC = () => {
       }
     }
 
-    if (selectedPrice !== "All") {
-      switch (selectedPrice) {
-        case "Free":
-          filtered = filtered.filter((course) => course.price === 0);
-          break;
-        case "Under ₹5,000":
-          filtered = filtered.filter(
-            (course) => course.price > 0 && course.price < 5000,
+    if (selectedPrice === "Free") {
+      filtered = filtered.filter(
+        (course) => priceForCourse(course, currency) === 0,
+      );
+    } else if (selectedPrice !== "All") {
+      const range = PRICE_RANGES[currency].find(
+        (item) => item.label === selectedPrice,
+      );
+      if (range) {
+        filtered = filtered.filter((course) => {
+          const price = priceForCourse(course, currency);
+          return (
+            price > 0 &&
+            price >= range.min &&
+            (range.max === null || price < range.max)
           );
-          break;
-        case "₹5,000–₹10,000":
-          filtered = filtered.filter(
-            (course) => course.price >= 5000 && course.price <= 10000,
-          );
-          break;
-        case "₹10,000–₹20,000":
-          filtered = filtered.filter(
-            (course) => course.price > 10000 && course.price <= 20000,
-          );
-          break;
-        case "₹20,000+":
-          filtered = filtered.filter((course) => course.price > 20000);
-          break;
+        });
       }
     }
 
@@ -323,8 +353,8 @@ const AllCourses: React.FC = () => {
     switch (sortBy) {
       case "Most Popular":
         filtered.sort((a, b) => {
-          const aRank = a.category.includes("Residential") ? 2 : (a.priceUSD || 0) > 0 ? 1 : 0;
-          const bRank = b.category.includes("Residential") ? 2 : (b.priceUSD || 0) > 0 ? 1 : 0;
+          const aRank = a.category.includes("Residential") ? 2 : priceForCourse(a, currency) > 0 ? 1 : 0;
+          const bRank = b.category.includes("Residential") ? 2 : priceForCourse(b, currency) > 0 ? 1 : 0;
           if (bRank !== aRank) return bRank - aRank;
           return b.students - a.students;
         });
@@ -343,10 +373,10 @@ const AllCourses: React.FC = () => {
         filtered.sort((a, b) => b.rating - a.rating);
         break;
       case "Price: Low to High":
-        filtered.sort((a, b) => a.price - b.price);
+        filtered.sort((a, b) => priceForCourse(a, currency) - priceForCourse(b, currency));
         break;
       case "Price: High to Low":
-        filtered.sort((a, b) => b.price - a.price);
+        filtered.sort((a, b) => priceForCourse(b, currency) - priceForCourse(a, currency));
         break;
     }
 
@@ -361,6 +391,7 @@ const AllCourses: React.FC = () => {
     selectedRating,
     sortBy,
     courseData,
+    currency,
   ]);
 
   const visibleFilteredCourses = useMemo(() => {
@@ -390,6 +421,15 @@ const AllCourses: React.FC = () => {
   // Course Card Component
   const CourseCard = ({ course, index }: { course: Course; index: number }) => {
     const saved = isWishlisted(course.id);
+    const displayPrice = priceForCourse(course, currency);
+    const displayOriginal =
+      currency === "USD" ? course.originalPriceUSD : course.originalPrice;
+    const displayDiscount =
+      currency === "USD" ? course.discountUSD : course.discount;
+    const isEnquire =
+      course.pricingStatus === "enquire" ||
+      (!course.priceUSD && !course.price) ||
+      displayPrice <= 0;
 
     return (
       <motion.div
@@ -503,24 +543,19 @@ const AllCourses: React.FC = () => {
           </div>
           <div className={styles.cardFooter}>
             <div className={styles.cardPrice}>
-              {course.pricingStatus === "enquire" || (!course.priceUSD && !course.price) ? (
+              {isEnquire ? (
                 <span className={styles.currentPrice}>Enquire for Pricing</span>
-              ) : course.priceUSD && course.priceUSD > 0 ? (
-                <span className={styles.currentPrice}>
-                  ${course.priceUSD.toLocaleString()}
-                  {course.price > 0 ? ` · ₹${course.price.toLocaleString("en-IN")}` : ""}
-                </span>
               ) : (
                 <>
                   <span className={styles.currentPrice}>
-                    ₹{course.price.toLocaleString("en-IN")}
+                    {formatPrice(displayPrice, currency)}
                   </span>
-                  {course.originalPrice && (
+                  {displayOriginal && displayOriginal > displayPrice && (
                     <>
                       <span className={styles.originalPrice}>
-                        ₹{course.originalPrice.toLocaleString("en-IN")}
+                        {formatPrice(displayOriginal, currency)}
                       </span>
-                      <span className={styles.discount}>-{course.discount}%</span>
+                      <span className={styles.discount}>-{displayDiscount}%</span>
                     </>
                   )}
                 </>
@@ -840,7 +875,25 @@ const AllCourses: React.FC = () => {
   );
 
   // Course Preview Modal
-  const CoursePreviewModal = () => (
+  const CoursePreviewModal = () => {
+    const displayPrice = selectedCourse ? priceForCourse(selectedCourse, currency) : 0;
+    const displayOriginal = selectedCourse
+      ? currency === "USD"
+        ? selectedCourse.originalPriceUSD
+        : selectedCourse.originalPrice
+      : undefined;
+    const displayDiscount = selectedCourse
+      ? currency === "USD"
+        ? selectedCourse.discountUSD
+        : selectedCourse.discount
+      : undefined;
+    const isEnquire = selectedCourse
+      ? selectedCourse.pricingStatus === "enquire" ||
+        (!selectedCourse.priceUSD && !selectedCourse.price) ||
+        displayPrice <= 0
+      : false;
+
+    return (
     <AnimatePresence>
       {selectedCourse && (
         <>
@@ -894,17 +947,21 @@ const AllCourses: React.FC = () => {
                   </div>
                 </div>
                 <div className={styles.modalPrice}>
-                  <span className={styles.currentPrice}>
-                    ₹{selectedCourse.price.toLocaleString()}
-                  </span>
-                  {selectedCourse.originalPrice && (
+                  {isEnquire ? (
+                    <span className={styles.currentPrice}>Enquire for Pricing</span>
+                  ) : (
                     <>
-                      <span className={styles.originalPrice}>
-                        ₹{selectedCourse.originalPrice.toLocaleString()}
+                      <span className={styles.currentPrice}>
+                        {formatPrice(displayPrice, currency)}
                       </span>
-                      <span className={styles.discount}>
-                        -{selectedCourse.discount}%
-                      </span>
+                      {displayOriginal && displayOriginal > displayPrice && (
+                        <>
+                          <span className={styles.originalPrice}>
+                            {formatPrice(displayOriginal, currency)}
+                          </span>
+                          <span className={styles.discount}>-{displayDiscount}%</span>
+                        </>
+                      )}
                     </>
                   )}
                 </div>
@@ -924,7 +981,8 @@ const AllCourses: React.FC = () => {
         </>
       )}
     </AnimatePresence>
-  );
+    );
+  };
 
   return (
     <div className={styles.pageContainer}>

@@ -23,7 +23,10 @@ import {
 } from "lucide-react";
 import type { CourseDetail } from "@/app/types/CourseDetail";
 import { useCart } from "@/app/context/CartContext";
+import { useCurrency } from "@/app/context/CurrencyContext";
+import { formatPrice } from "@/app/lib/currency";
 import { getPublicCourse, getPublicCourses } from "@/app/lib/studentApi";
+import { fetchMe } from "@/app/lib/roleAuth";
 import styles from "./CourseDetailContent.module.css"; 
 import { useWishlist } from "@/app/context/WishlistContext";
 
@@ -55,8 +58,10 @@ const includeIconFor = (label: string) => {
 
 const toCourseDetail = (c: any, related: any[] = []): CourseDetail => {
   const price = c.price || {};
-  const newPrice = price.newPrice ?? 0;
-  const oldPrice = price.oldPrice ?? 0;
+  const newPrice = c.pricing?.inr?.amount ?? c.pricing?.inr?.minAmount ?? c.pricing?.inr?.min ?? price.newPrice ?? 0;
+  const oldPrice = c.pricing?.inr?.originalAmount ?? c.pricing?.inr?.maxAmount ?? c.pricing?.inr?.max ?? price.oldPrice ?? 0;
+  const usdPrice = c.pricing?.usd?.amount ?? c.pricing?.usd?.minAmount ?? c.pricing?.usd?.min ?? c.priceUSD ?? 0;
+  const usdOldPrice = c.pricing?.usd?.originalAmount ?? c.pricing?.usd?.maxAmount ?? c.pricing?.usd?.max ?? 0;
   const highlights: string[] = (c.aims?.courseHighlights || [])
     .map((h: any) => (typeof h === "string" ? h : h?.text))
     .filter(Boolean);
@@ -77,6 +82,8 @@ const toCourseDetail = (c: any, related: any[] = []): CourseDetail => {
     thumbnail: c.thumbnail || "",
     price: newPrice,
     originalPrice: oldPrice,
+    priceUSD: usdPrice,
+    originalPriceUSD: usdOldPrice,
     discountPercent: oldPrice > newPrice && oldPrice > 0 ? Math.round(((oldPrice - newPrice) / oldPrice) * 100) : 0,
     subscriptionPrice: 0,
     whatYoullLearn: highlights,
@@ -107,8 +114,10 @@ const toCourseDetail = (c: any, related: any[] = []): CourseDetail => {
       students: r.studentsEnrolled || 0,
       hours: 0,
       updated: "",
-      price: r.price?.newPrice ?? 0,
-      originalPrice: r.price?.oldPrice ?? 0,
+      price: r.pricing?.inr?.amount ?? r.pricing?.inr?.minAmount ?? r.pricing?.inr?.min ?? r.price?.newPrice ?? 0,
+      originalPrice: r.pricing?.inr?.originalAmount ?? r.pricing?.inr?.maxAmount ?? r.pricing?.inr?.max ?? r.price?.oldPrice ?? 0,
+      priceUSD: r.pricing?.usd?.amount ?? r.pricing?.usd?.minAmount ?? r.pricing?.usd?.min ?? r.priceUSD ?? 0,
+      originalPriceUSD: r.pricing?.usd?.originalAmount ?? r.pricing?.usd?.maxAmount ?? r.pricing?.usd?.max ?? 0,
     })),
     totalHours: c.duration || "",
     level: c.level,
@@ -122,7 +131,8 @@ export default function CourseDetailContent({ id, basePath }: Props) {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  const [currency, setCurrency] = useState<"INR" | "USD">("USD");
+  const { currency, setCurrency } = useCurrency();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [accommodationType, setAccommodationType] = useState<
     "dormitory" | "shared" | "private" | "luxury" | "course-only" | ""
   >("");
@@ -150,10 +160,6 @@ export default function CourseDetailContent({ id, basePath }: Props) {
         const detail = toCourseDetail(c, related);
         setRawCourse(c);
         setCourse(detail);
-        const hasInr = Boolean(c.pricing?.inr?.amount || c.pricing?.inr?.minAmount || c.pricing?.inr?.min || c.price?.newPrice);
-        const hasUsd = Boolean(c.pricing?.usd?.amount || c.pricing?.usd?.minAmount || c.pricing?.usd?.min || c.priceUSD);
-        if (hasUsd) setCurrency("USD");
-        else if (hasInr) setCurrency("INR");
         const firstAcc = c.pricing?.accommodations?.find((a: any) => a.available !== false);
         if (firstAcc?.type) setAccommodationType(firstAcc.type);
         const firstBatch = c.batches?.find((b: any) => b.status === "available" || b.status === "limited" || b.status === "open" || b.status === "filling-fast");
@@ -171,6 +177,18 @@ export default function CourseDetailContent({ id, basePath }: Props) {
       cancelled = true;
     };
   }, [id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMe()
+      .then((u) => {
+        if (!cancelled) setIsLoggedIn(!!u);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -241,6 +259,14 @@ export default function CourseDetailContent({ id, basePath }: Props) {
     currency === "USD"
       ? selectedAccObj?.priceUSD ?? selectedAccObj?.usd ?? rawCourse?.pricing?.usd?.amount ?? rawCourse?.pricing?.usd?.minAmount ?? rawCourse?.pricing?.usd?.min ?? rawCourse?.priceUSD ?? 0
       : selectedAccObj?.priceINR ?? selectedAccObj?.inr ?? rawCourse?.pricing?.inr?.amount ?? rawCourse?.pricing?.inr?.minAmount ?? rawCourse?.pricing?.inr?.min ?? course.price ?? 0;
+  const resolvedOriginalFee =
+    currency === "USD"
+      ? rawCourse?.pricing?.usd?.originalAmount || rawCourse?.pricing?.usd?.maxAmount || rawCourse?.pricing?.usd?.amount || 0
+      : rawCourse?.pricing?.inr?.originalAmount || rawCourse?.pricing?.inr?.maxAmount || course.originalPrice || 0;
+  const displayDiscountPercent =
+    resolvedOriginalFee > resolvedCourseFee && resolvedOriginalFee > 0
+      ? Math.round(((resolvedOriginalFee - resolvedCourseFee) / resolvedOriginalFee) * 100)
+      : 0;
   const depositFee =
     paymentMode === "deposit" && policy?.allowAdvanceDeposit
       ? currency === "USD"
@@ -251,7 +277,6 @@ export default function CourseDetailContent({ id, basePath }: Props) {
     paymentMode === "deposit" && depositFee > 0
       ? Math.min(depositFee, resolvedCourseFee || depositFee)
       : resolvedCourseFee;
-  const currencySymbol = currency === "USD" ? "$" : "₹";
 
   const handleAddToCart = () => {
     if (alreadyInCart || isEnquire || payableAmount <= 0) return;
@@ -260,7 +285,10 @@ export default function CourseDetailContent({ id, basePath }: Props) {
       title: course.title,
       instructor: course.instructor,
       price: payableAmount,
-      originalPrice: resolvedCourseFee || course.originalPrice,
+      originalPrice:
+        currency === "USD"
+          ? resolvedOriginalFee || course.originalPriceUSD
+          : resolvedOriginalFee || course.originalPrice,
       currency,
       accommodationType: (accommodationType || undefined) as any,
       accommodationLabel: selectedAccObj?.label || "",
@@ -534,7 +562,10 @@ export default function CourseDetailContent({ id, basePath }: Props) {
             <div className={styles.panel}>
               <h3 className={styles.panelTitle}>Students also bought</h3>
               <div className={styles.relatedList}>
-                {course.related.map((r) => (
+                {course.related.map((r) => {
+                  const relatedPrice = currency === "USD" ? r.priceUSD ?? 0 : r.price;
+                  const relatedOriginal = currency === "USD" ? r.originalPriceUSD ?? 0 : r.originalPrice;
+                  return (
                   <div
                     key={r.id}
                     className={styles.relatedRow}
@@ -561,14 +592,17 @@ export default function CourseDetailContent({ id, basePath }: Props) {
                     </div>
                     <div className={styles.relatedPrice}>
                       <span className={styles.priceNow}>
-                        ₹{r.price.toLocaleString()}
+                        {formatPrice(relatedPrice, currency)}
                       </span>
-                      <span className={styles.priceOld}>
-                        ₹{r.originalPrice.toLocaleString()}
-                      </span>
+                      {relatedOriginal > relatedPrice && (
+                        <span className={styles.priceOld}>
+                          {formatPrice(relatedOriginal, currency)}
+                        </span>
+                      )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -599,6 +633,7 @@ export default function CourseDetailContent({ id, basePath }: Props) {
               </div>
             ) : (
               <>
+                {!isLoggedIn && (
                 <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
                   {(["INR", "USD"] as const).map((cur) => (
                     <button
@@ -621,6 +656,7 @@ export default function CourseDetailContent({ id, basePath }: Props) {
                     </button>
                   ))}
                 </div>
+                )}
 
                 {accommodations.length > 0 && (
                   <div style={{ marginBottom: 10 }}>
@@ -636,8 +672,8 @@ export default function CourseDetailContent({ id, basePath }: Props) {
                         <option key={a.type} value={a.type}>
                           {a.label || a.type}{" "}
                           {currency === "USD"
-                            ? (a.priceUSD ?? a.usd) ? `($${(a.priceUSD ?? a.usd).toLocaleString()})` : "(USD N/A)"
-                            : (a.priceINR ?? a.inr) ? `(₹${(a.priceINR ?? a.inr).toLocaleString("en-IN")})` : "(INR N/A)"}
+                            ? (a.priceUSD ?? a.usd) ? `(${formatPrice(a.priceUSD ?? a.usd, "USD")})` : "(USD N/A)"
+                            : (a.priceINR ?? a.inr) ? `(${formatPrice(a.priceINR ?? a.inr, "INR")})` : "(INR N/A)"}
                         </option>
                       ))}
                     </select>
@@ -695,7 +731,7 @@ export default function CourseDetailContent({ id, basePath }: Props) {
                         cursor: "pointer",
                       }}
                     >
-                      Reserve ({currency === "USD" ? `$${policy.depositAmountUSD}` : `₹${policy.depositAmountINR}`})
+                      Reserve ({currency === "USD" ? formatPrice(policy.depositAmountUSD, "USD") : formatPrice(policy.depositAmountINR, "INR")})
                     </button>
                   </div>
                 )}
@@ -703,21 +739,21 @@ export default function CourseDetailContent({ id, basePath }: Props) {
                 <div className={styles.priceBlock}>
                   <span className={styles.priceNowBig}>
                     {payableAmount > 0
-                      ? `${currencySymbol}${payableAmount.toLocaleString()}`
+                      ? formatPrice(payableAmount, currency)
                       : "Enquire for Pricing"}
                   </span>
                   {paymentMode === "deposit" && resolvedCourseFee > payableAmount && (
                     <span style={{ fontSize: 12, color: "#4b5563" }}>
-                      of {currencySymbol}{resolvedCourseFee.toLocaleString()} total
+                      of {formatPrice(resolvedCourseFee, currency)} total
                     </span>
                   )}
-                  {paymentMode === "full" && course.originalPrice > resolvedCourseFee && currency === "INR" && (
+                  {paymentMode === "full" && resolvedOriginalFee > resolvedCourseFee && (
                     <>
                       <span className={styles.priceOldBig}>
-                        ₹{course.originalPrice.toLocaleString()}
+                        {formatPrice(resolvedOriginalFee, currency)}
                       </span>
                       <span className={styles.discountTag}>
-                        {course.discountPercent}% off
+                        {displayDiscountPercent}% off
                       </span>
                     </>
                   )}
@@ -759,8 +795,12 @@ export default function CourseDetailContent({ id, basePath }: Props) {
                     title: course.title,
                     instructor: course.instructor,
                     image: course.thumbnail,
-                    price: course.price,
-                    originalPrice: course.originalPrice,
+                    price: resolvedCourseFee || payableAmount,
+                    originalPrice:
+                      currency === "USD"
+                        ? resolvedOriginalFee || course.originalPriceUSD
+                        : resolvedOriginalFee || course.originalPrice,
+                    currency,
                     rating: course.rating,
                     students: String(course.students),
                   })
@@ -796,11 +836,13 @@ export default function CourseDetailContent({ id, basePath }: Props) {
       <div className={styles.mobileActionBar}>
         <div className={styles.mobileActionPrice}>
           <span className={styles.mobileActionNow}>
-            ₹{course.price.toLocaleString()}
+            {payableAmount > 0 ? formatPrice(payableAmount, currency) : "Enquire"}
           </span>
-          <span className={styles.mobileActionOld}>
-            ₹{course.originalPrice.toLocaleString()}
-          </span>
+          {resolvedOriginalFee > resolvedCourseFee && (
+            <span className={styles.mobileActionOld}>
+              {formatPrice(resolvedOriginalFee, currency)}
+            </span>
+          )}
         </div>
         <button
           className={styles.mobileEnrollBtn}

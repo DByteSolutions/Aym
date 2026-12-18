@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { X, ShoppingCart, Trash2, ArrowRight } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
+import { formatPrice } from "@/app/lib/currency";
 import styles from "./CartDrawer.module.css";
 
 export default function CartDrawer() {
@@ -11,11 +12,8 @@ export default function CartDrawer() {
     isOpen,
     closeCart,
     removeFromCart,
-    totalPrice,
-    totalOriginalPrice,
+    totalsByCurrency,
   } = useCart();
-
-  const savings = totalOriginalPrice - totalPrice;
 
   return (
     <>
@@ -67,12 +65,12 @@ export default function CartDrawer() {
                     <p className={styles.itemInstructor}>{item.instructor}</p>
                     <div className={styles.itemPriceRow}>
                       <span className={styles.itemPrice}>
-                        ₹{item.price.toLocaleString()}
+                        {formatPrice(item.price, item.currency ?? "INR")}
                       </span>
                       {item.originalPrice &&
                         item.originalPrice > item.price && (
                           <span className={styles.itemOldPrice}>
-                            ₹{item.originalPrice.toLocaleString()}
+                            {formatPrice(item.originalPrice, item.currency ?? "INR")}
                           </span>
                         )}
                     </div>
@@ -89,20 +87,29 @@ export default function CartDrawer() {
             </div>
 
             <div className={styles.footer}>
-              {savings > 0 && (
-                <div className={styles.savingsRow}>
-                  <span>You save</span>
-                  <span className={styles.savingsValue}>
-                    ₹{savings.toLocaleString()}
-                  </span>
-                </div>
-              )}
-              <div className={styles.totalRow}>
-                <span>Total</span>
-                <span className={styles.totalValue}>
-                  ₹{totalPrice.toLocaleString()}
-                </span>
-              </div>
+              {totalsByCurrency.map((total) => {
+                const savings = total.originalTotal - total.total;
+                return (
+                  <div key={total.currency} className={styles.currencyTotal}>
+                    {savings > 0 && (
+                      <div className={styles.savingsRow}>
+                        <span>You save</span>
+                        <span className={styles.savingsValue}>
+                          {formatPrice(savings, total.currency)}
+                        </span>
+                      </div>
+                    )}
+                    <div className={styles.totalRow}>
+                      <span>
+                        Total{totalsByCurrency.length > 1 ? ` (${total.currency})` : ""}
+                      </span>
+                      <span className={styles.totalValue}>
+                        {formatPrice(total.total, total.currency)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
 
               <Link
                 href="/checkout"

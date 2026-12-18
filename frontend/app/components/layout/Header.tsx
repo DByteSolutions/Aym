@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ShoppingCart, Heart, Menu, X, Search, User } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
+import { useCurrency } from "@/app/context/CurrencyContext";
 import {
   DASHBOARD_PATH,
   fetchMe,
@@ -56,6 +57,7 @@ export default function Header({
   const router = useRouter();
   const pathname = usePathname();
   const { openCart } = useCart();
+  const { currency, setCurrency } = useCurrency();
 
   // Re-check the session on every navigation so login/logout is reflected
   useEffect(() => {
@@ -114,11 +116,11 @@ export default function Header({
   }
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-home={pathname === "/" || undefined}>
       <div className={styles.inner}>
         <Link href="/" className={styles.logo}>
           <Image
-            unoptimized src={nav.logo||"/aym-yoga-school-logo.png"}
+            unoptimized src={nav.logo || (pathname === "/" ? "/twin/logo.png" : "/aym-yoga-school-logo.png")}
             alt="AYM Yoga School"
             width={194}
             height={56}
@@ -160,6 +162,23 @@ export default function Header({
             <div className={styles.mobileDivider} />
 
             <div className={styles.actions}>
+              {!user && (
+                <div className={styles.currencySwitch} role="group" aria-label="Currency">
+                  {(["INR", "USD"] as const).map((cur) => (
+                    <button
+                      key={cur}
+                      type="button"
+                      className={`${styles.currencyOption} ${currency === cur ? styles.currencyOptionActive : ""}`}
+                      onClick={() => setCurrency(cur)}
+                      aria-pressed={currency === cur}
+                      aria-label={cur === "INR" ? "Show prices in Indian Rupees" : "Show prices in US Dollars"}
+                    >
+                      {cur === "INR" ? "₹" : "$"}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <Link
                 href="/wishlist"
                 className={styles.iconBtn}

@@ -32,6 +32,8 @@ export interface RelatedCourse {
   updated: string;
   price: number;
   originalPrice: number;
+  priceUSD?: number;
+  originalPriceUSD?: number;
   badge?: string;
 }
 
@@ -53,6 +55,8 @@ export interface CourseDetail {
   coverImage?: string;
   price: number;
   originalPrice: number;
+  priceUSD?: number;
+  originalPriceUSD?: number;
   discountPercent: number;
   subscriptionPrice: number;
   whatYoullLearn: string[];

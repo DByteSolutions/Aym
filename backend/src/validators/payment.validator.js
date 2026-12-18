@@ -15,3 +15,7 @@ export const razorpayVerifySchema = z.object({
   razorpay_payment_id: z.string().trim().min(1),
   razorpay_signature: z.string().trim().min(1),
 });
+
+export const stripeConfirmSchema = z.object({
+  paymentIntentId: z.string().trim().min(1),
+});

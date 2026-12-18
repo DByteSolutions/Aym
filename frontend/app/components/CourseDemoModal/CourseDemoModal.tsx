@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import styles from "./page.module.css";
+import { useCurrency } from "@/app/context/CurrencyContext";
+import { formatPrice } from "@/app/lib/currency";
 export interface DemoModalCourse {
   id: string;
   title: string;
@@ -25,6 +27,8 @@ export interface DemoModalCourse {
   isFree?: boolean;
   price?: number;
   originalPrice?: number;
+  priceUSD?: number;
+  originalPriceUSD?: number;
   demoVideoUrl?: string;
   overview?: string;
 }
@@ -50,6 +54,7 @@ export default function CourseDemoModal({
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const { currency } = useCurrency();
 
   useEffect(() => {
     setIsPlaying(false);
@@ -69,6 +74,12 @@ export default function CourseDemoModal({
   }, [course, onClose]);
 
   if (!course) return null;
+
+  const isFree = course.isFree ?? false;
+  const displayPrice = currency === "USD" ? course.priceUSD ?? 0 : course.price ?? 0;
+  const displayOriginal =
+    currency === "USD" ? course.originalPriceUSD : course.originalPrice;
+  const showPrice = !isFree && displayPrice > 0;
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -116,8 +127,6 @@ export default function CourseDemoModal({
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
-
-  const isFree = course.isFree ?? false;
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -217,17 +226,19 @@ export default function CourseDemoModal({
           <div className={styles.footer}>
             {isFree ? (
               <span className={styles.freeLabel}>Free course</span>
-            ) : (
+            ) : showPrice ? (
               <div className={styles.priceBlock}>
                 <span className={styles.priceNow}>
-                  ₹{(course.price ?? 0).toLocaleString()}
+                  {formatPrice(displayPrice, currency)}
                 </span>
-                {course.originalPrice && (
+                {displayOriginal && displayOriginal > displayPrice && (
                   <span className={styles.priceOld}>
-                    ₹{course.originalPrice.toLocaleString()}
+                    {formatPrice(displayOriginal, currency)}
                   </span>
                 )}
               </div>
+            ) : (
+              <span className={styles.freeLabel}>Enquire for pricing</span>
             )}
 
             <Link

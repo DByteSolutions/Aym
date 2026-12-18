@@ -40,6 +40,17 @@ export const toFreeYogaCourse = (api: any): FreeYogaCourse => {
       : pickList(aims.learningOutcomes);
   const benefits =
     pickList(intro.benefits).length > 0 ? pickList(intro.benefits) : undefined;
+  const isFree = api.courseType === "free";
+  const inrPrice = isFree
+    ? 0
+    : (api.pricing?.inr?.amount ?? api.pricing?.inr?.minAmount ?? api.price?.newPrice ?? 0);
+  const inrOldPrice =
+    api.pricing?.inr?.originalAmount ?? api.pricing?.inr?.maxAmount ?? api.price?.oldPrice ?? 0;
+  const usdPrice = isFree
+    ? 0
+    : (api.pricing?.usd?.amount ?? api.pricing?.usd?.minAmount ?? api.priceUSD ?? 0);
+  const usdOldPrice =
+    api.pricing?.usd?.originalAmount ?? api.pricing?.usd?.maxAmount ?? 0;
 
   return {
     id: api.slug || api.id,
@@ -54,11 +65,10 @@ export const toFreeYogaCourse = (api: any): FreeYogaCourse => {
     duration: api.duration || "",
     rating: 4.5,
     students: api.studentsEnrolled || 0,
-    price: api.courseType === "free" ? 0 : api.price?.newPrice || 0,
-    originalPrice:
-      (api.price?.oldPrice || 0) > (api.price?.newPrice || 0)
-        ? api.price.oldPrice
-        : undefined,
+    price: inrPrice,
+    originalPrice: inrOldPrice > inrPrice ? inrOldPrice : undefined,
+    priceUSD: usdPrice,
+    originalPriceUSD: usdOldPrice > usdPrice ? usdOldPrice : undefined,
     learningOutcomes: learningOutcomes.length ? learningOutcomes : undefined,
     benefits,
     targetAudience: typeof intro.targetAudience === "string" ? intro.targetAudience : undefined,

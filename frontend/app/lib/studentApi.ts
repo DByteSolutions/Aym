@@ -242,6 +242,8 @@ export interface PaymentRecord {
   amount: number;
   currency: string;
   status: string;
+  orderId?: string;
+  paymentId?: string;
   paidAt: string | null;
   createdAt: string;
 }
@@ -356,3 +358,9 @@ export const createStripeIntent = (input: string | PaymentOrderPayload) => {
     { method: "POST", body: JSON.stringify(payload) }
   ).then((r) => (r.data ?? r) as any);
 };
+
+export const confirmStripePayment = (paymentIntentId: string) =>
+  request<{ data?: { alreadyProcessed?: boolean; courseId?: string } }>(
+    "/payment/stripe/confirm",
+    { method: "POST", body: JSON.stringify({ paymentIntentId }) }
+  ).then((r) => r.data ?? r);
