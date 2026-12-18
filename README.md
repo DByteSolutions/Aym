@@ -6,3 +6,4 @@ Monorepo for the AYM Yoga School learning management system.
 - `backend/` — Node.js/Express API (aym_lms_backend)
 
 See DEPLOYMENT.md for setup and deployment notes.
+ 
