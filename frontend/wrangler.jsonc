@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aym",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": { "API_INTERNAL_URL": "https://aym-yoga-backend.onrender.com/api/v1" },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "minify": true
+}

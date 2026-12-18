@@ -86,7 +86,7 @@ function LoginForm() {
             aria-label="AYM Yoga School home"
           >
             <img
-              src="https://aymyogaschool.com/_next/static/media/aym-yoga-school-logo.80503ca5.png"
+              src="/aym-yoga-school-logo.png"
               alt=""
             />
           </Link>

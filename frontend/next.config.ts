@@ -5,10 +5,13 @@ import type { NextConfig } from "next";
 // which keeps the auth cookie first-party instead of cross-site.
 const API_INTERNAL_URL = process.env.API_INTERNAL_URL;
 
+// OpenNext loads this config in a nested Next build. Keep ordinary builds unchanged.
+const cloudflare = process.env.AYM_CLOUDFLARE === "1";
+
 const nextConfig: NextConfig = {
   output: "standalone",
   async rewrites() {
-    if (!API_INTERNAL_URL) return [];
+    if (cloudflare || !API_INTERNAL_URL) return [];
     return [
       {
         source: "/api/v1/:path*",
@@ -17,6 +20,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Serve originals on Workers Free without a paid image transformation binding.
+    unoptimized: cloudflare,
     remotePatterns: [
       { protocol: "https", hostname: "aymyogaschool.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
