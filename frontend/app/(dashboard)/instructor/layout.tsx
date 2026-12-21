@@ -9,6 +9,7 @@ import {
   ClipboardList,
   LogOut,
   X,
+  Sparkles,
 } from "lucide-react";
 import RoleGuard from "@/app/components/auth/RoleGuard";
 import { logoutAndRedirect } from "@/app/lib/roleAuth";
@@ -28,10 +29,12 @@ export default function InstructorLayout({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [prevPath, setPrevPath] = useState(pathname);
 
-  useEffect(() => {
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -39,6 +42,8 @@ export default function InstructorLayout({
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <RoleGuard allow="instructor">
@@ -55,7 +60,15 @@ export default function InstructorLayout({
           className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ""}`}
         >
           <div className={styles.sidebarHeader}>
-            <span className={styles.logo}>AYM Instructor</span>
+            <Link href="/instructor" className={styles.brand} onClick={closeMobile}>
+              <span className={styles.brandMark}>
+                <Sparkles size={15} />
+              </span>
+              <span className={styles.brandText}>
+                <span className={styles.brandTitle}>AYM Instructor</span>
+                <span className={styles.brandSub}>Yoga School</span>
+              </span>
+            </Link>
             <button
               type="button"
               className={styles.closeBtn}
@@ -67,47 +80,46 @@ export default function InstructorLayout({
           </div>
 
           <nav className={styles.nav}>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                item.href === "/instructor"
-                  ? pathname === "/instructor"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`${styles.navItem} ${isActive ? styles.navActive : ""}`}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <Icon size={18} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+            <div className={styles.navGroup}>
+              <span className={styles.navGroupLabel}>Workspace</span>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === "/instructor"
+                    ? pathname === "/instructor"
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`${styles.navItem} ${active ? styles.navActive : ""}`}
+                    onClick={closeMobile}
+                  >
+                    <span className={`${styles.navIcon} ${active ? styles.navIconActive : ""}`}>
+                      <Icon size={16} />
+                    </span>
+                    <span className={styles.navLabel}>{item.label}</span>
+                    {active && <span className={styles.navIndicator} />}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
 
-            {/* Logout */}
+          <div className={styles.sidebarFooter}>
             <button
               type="button"
-              className={styles.navItem}
+              className={styles.logoutBtn}
               onClick={logoutAndRedirect}
-              style={{
-                background: "none",
-                border: "none",
-                width: "100%",
-                textAlign: "left",
-                cursor: "pointer",
-                font: "inherit",
-              }}
             >
-              <LogOut size={18} />
+              <LogOut size={17} />
               <span>Logout</span>
             </button>
-          </nav>
+          </div>
         </aside>
 
         <div className={styles.mainSection}>
-          <AdminTopbar onMenuClick={() => setMobileOpen(true)} />
+          <AdminTopbar onMenuClick={() => setMobileOpen(true)} rootLabel="Instructor" />
           <main className={styles.content}>{children}</main>
         </div>
       </div>

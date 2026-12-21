@@ -1,4 +1,5 @@
 "use client";
+import { revealDepth } from "../revealDepth";
 import { useCopy } from "@/app/lib/site";
 
 
@@ -40,7 +41,7 @@ export default function FeaturedVideo() {
           <span className={styles.eyebrow}>{copy.text1 ?? "INSIDE A LIVE CLASS"}</span>
         </div>
 
-        <h2 className={styles.heading}>{copy.text2 ?? "See how our classes"}{" "}
+        <h2 ref={revealDepth} className={styles.heading}>{copy.text2 ?? "See how our classes"}{" "}
           <span className={styles.headingAccent}>{copy.text3 ?? "actually feel"}</span>
         </h2>
         <p className={styles.text}>{copy.text4 ?? "A short look inside a real live session — small batches, real-time correction, and a pace that meets you wherever you are in your practice."}</p>
@@ -80,7 +81,7 @@ export default function FeaturedVideo() {
       </div>
 
       <div className={styles.videoCol}>
-        <div className={styles.videoFrame}>
+        <div ref={revealDepth} className={styles.videoFrame}>
           <div
             className={styles.videoWrap}
             onMouseEnter={() => setIsHovering(true)}

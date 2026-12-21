@@ -9,27 +9,52 @@ import {
   PlayCircle,
   FileText,
   ClipboardList,
-  HelpCircle,
-  Users,
   Calendar,
-  Award,
+  User,
+  LogOut,
   X,
+  Sparkles,
 } from "lucide-react";
+import { logoutAndRedirect } from "@/app/lib/roleAuth";
 import styles from "./Sidebar.module.css";
 
-const navItems = [
-  // { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Dashboard", href: "/studentdashboard", icon: BookOpen },
-  { label: "Live Classes", href: "/studentdashboard/live-classes", icon: Video },
-  { label: "Recorded Classes", href: "/studentdashboard/recorded-classes", icon: PlayCircle },
-  { label: "Notes", href: "/studentdashboard/notes", icon: FileText },
-  { label: "Assignments", href: "/studentdashboard/assignments", icon: ClipboardList },
-  { label: "Calendar", href: "/studentdashboard/calendar", icon: Calendar },
-  { label: "More Courses", href: "/", icon: HelpCircle },
-  // { label: "Community", href: "/community", icon: Users },
-  
-  // { label: "My Certificates", href: "/my-certificates", icon: Award },
+type NavItem = {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+};
+
+const navGroups: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Overview",
+    items: [
+      { label: "Dashboard", href: "/studentdashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [
+      { label: "Live Classes", href: "/studentdashboard/live-classes", icon: Video },
+      { label: "Recorded Classes", href: "/studentdashboard/recorded-classes", icon: PlayCircle },
+      { label: "Notes", href: "/studentdashboard/notes", icon: FileText },
+      { label: "Assignments", href: "/studentdashboard/assignments", icon: ClipboardList },
+    ],
+  },
+  {
+    label: "General",
+    items: [
+      { label: "Calendar", href: "/studentdashboard/calendar", icon: Calendar },
+      { label: "Profile", href: "/studentdashboard/profile", icon: User },
+      { label: "More Courses", href: "/all-courses", icon: BookOpen },
+    ],
+  },
 ];
+
+function isActive(pathname: string, href: string) {
+  return href === "/studentdashboard"
+    ? pathname === "/studentdashboard"
+    : pathname.startsWith(href);
+}
 
 export default function Sidebar({
   isOpen,
@@ -47,12 +72,16 @@ export default function Sidebar({
       )}
 
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
-        <div className={styles.logo}>
-          <span className={styles.logoIcon}>🪷</span>
-          <div>
-            <div className={styles.logoTitle}>AYM</div>
-            <div className={styles.logoSubtitle}>YOGA SCHOOL</div>
-          </div>
+        <div className={styles.sidebarHeader}>
+          <Link href="/studentdashboard" className={styles.brand} onClick={onClose}>
+            <span className={styles.brandMark}>
+              <Sparkles size={15} />
+            </span>
+            <span className={styles.brandText}>
+              <span className={styles.brandTitle}>AYM Student</span>
+              <span className={styles.brandSub}>Yoga School</span>
+            </span>
+          </Link>
           <button
             className={styles.closeToggle}
             onClick={onClose}
@@ -63,20 +92,40 @@ export default function Sidebar({
         </div>
 
         <nav className={styles.nav}>
-          {navItems.map(({ label, href, icon: Icon }) => {
-            const active = pathname === href;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`${styles.navItem} ${active ? styles.active : ""}`}
-              >
-                <Icon size={18} />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
+          {navGroups.map((group) => (
+            <div key={group.label} className={styles.navGroup}>
+              <span className={styles.navGroupLabel}>{group.label}</span>
+              {group.items.map(({ label, href, icon: Icon }) => {
+                const active = isActive(pathname, href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`${styles.navItem} ${active ? styles.active : ""}`}
+                    onClick={onClose}
+                  >
+                    <span className={`${styles.navIcon} ${active ? styles.navIconActive : ""}`}>
+                      <Icon size={16} />
+                    </span>
+                    <span className={styles.navLabel}>{label}</span>
+                    {active && <span className={styles.navIndicator} />}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
+
+        <div className={styles.sidebarFooter}>
+          <button
+            type="button"
+            className={styles.logoutBtn}
+            onClick={logoutAndRedirect}
+          >
+            <LogOut size={17} />
+            <span>Logout</span>
+          </button>
+        </div>
       </aside>
     </>
   );

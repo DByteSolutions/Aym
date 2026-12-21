@@ -1,14 +1,39 @@
 .topbar {
   height: 64px;
-  background: #ffffff;
-  border-bottom: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e8ebf0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 0 24px;
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.crumb {
+  color: #9aa1ad;
+  font-weight: 500;
+}
+
+.crumbSep {
+  color: #d3d8e0;
+}
+
+.crumbCurrent {
+  color: #1a1d23;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .menuToggle {
@@ -30,23 +55,24 @@
 
 .iconBtn {
   position: relative;
-  background: none;
-  border: none;
+  background: #fff;
+  border: 1px solid #e8ebf0;
   color: #555;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   text-decoration: none;
-  transition: background 0.15s, color 0.15s;
+  transition: all 0.2s;
 }
 
 .iconBtn:hover {
-  background: #fff4ea;
-  color: #ff7a00;
+  background: #f4f6f9;
+  border-color: #dde2ea;
+  color: #1a1d23;
 }
 
 .badge {
@@ -70,8 +96,8 @@
 
 .divider {
   width: 1px;
-  height: 24px;
-  background: #eee;
+  height: 26px;
+  background: #e8ebf0;
   margin: 0 4px;
 }
 
@@ -90,17 +116,19 @@
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #ff7a00;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff9a3d, #ff7a00);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(255, 122, 0, 0.25);
+  text-transform: uppercase;
 }
 
 .userName {

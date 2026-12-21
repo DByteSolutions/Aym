@@ -242,3 +242,18 @@
     animation: none !important;
   }
 }
+
+/* Keep homepage text clear of the vertical chat controls while scrolling. */
+@media (max-width: 760px) {
+  :global(body:has(header[data-home][data-scrolled])) .container {
+    flex-direction: row;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    right: 12px;
+    gap: 10px;
+  }
+
+  :global(body:has(header[data-home][data-scrolled])) .iconButton {
+    width: 42px;
+    height: 42px;
+  }
+}

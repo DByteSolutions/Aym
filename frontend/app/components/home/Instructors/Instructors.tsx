@@ -1,4 +1,5 @@
 "use client";
+import { revealDepth } from "../revealDepth";
 import { useCopy } from "@/app/lib/site";
 
 
@@ -103,25 +104,14 @@ export default function Instructors() {
   const instructors = copy.instructors ?? originalinstructors;
 
   const [itemsPerView, setItemsPerView] = useState(4);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(Math.min(4, instructors.length));
   const [withTransition, setWithTransition] = useState(true);
   const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState<Instructor | null>(null);
-  const [mounted, setMounted] = useState(false);
   const total = instructors.length;
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const update = () => setItemsPerView(getItemsPerView(window.innerWidth));
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  const clonesCount = itemsPerView;
+  // Keep the same instructor at the front when the viewport changes.
+  const clonesCount = Math.min(itemsPerView, total);
   const extended = [
     ...instructors.slice(total - clonesCount),
     ...instructors,
@@ -129,11 +119,17 @@ export default function Instructors() {
   ];
 
   useEffect(() => {
-    setWithTransition(false);
-    setIndex(clonesCount);
-    const raf = requestAnimationFrame(() => setWithTransition(true));
-    return () => cancelAnimationFrame(raf);
-  }, [itemsPerView]);
+    const update = () => {
+      const next = getItemsPerView(window.innerWidth);
+      if (next === itemsPerView) return;
+      setWithTransition(false);
+      setIndex(prev => prev - clonesCount + Math.min(next, total));
+      setItemsPerView(next);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [itemsPerView, clonesCount, total]);
 
   const goNext = useCallback(() => {
     setWithTransition(true);
@@ -151,10 +147,10 @@ export default function Instructors() {
   };
 
   useEffect(() => {
-    if (paused || selected) return;
+    if (paused || selected || total <= itemsPerView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(goNext, AUTOPLAY_MS);
     return () => clearInterval(t);
-  }, [paused, selected, goNext]);
+  }, [paused, selected, goNext, total, itemsPerView]);
 
   const handleTransitionEnd = () => {
     if (index >= total + clonesCount) {
@@ -186,7 +182,8 @@ export default function Instructors() {
     };
   }, [selected]);
 
-  const slideWidthPct = 100 / itemsPerView;
+  if (!total) return null;
+  const slideWidthPct = 100 / Math.min(itemsPerView, total);
   const translatePct = -(index * slideWidthPct);
   const realActive = (((index - clonesCount) % total) + total) % total;
 
@@ -294,12 +291,12 @@ export default function Instructors() {
         <div className={styles.eyebrow}>
           <span className={styles.eyebrowDot} />
           <span className={styles.eyebrowLine} />{copy.text6 ?? "MEET YOUR TEACHERS"}</div>
-        <h2 className={styles.heading}>{copy.text7 ?? "Learn from instructors who"}{" "}
+        <h2 ref={revealDepth} className={styles.heading}>{copy.text7 ?? "Learn from instructors who"}{" "}
           <span className={styles.headingAccent}>{copy.text8 ?? "teach live"}</span>{copy.text9 ?? ", every week"}</h2>
         <p className={styles.subheading}>{copy.text10 ?? "Experienced, certified, and passionate about guiding your practice"}</p>
       </div>
 
-      <div className={styles.viewport}>
+      <div ref={revealDepth} className={styles.viewport}>
         <div
           className={styles.track}
           style={{
@@ -444,7 +441,7 @@ export default function Instructors() {
         ))}
       </div>
 
-      {mounted && modalContent
+      {modalContent
         ? createPortal(modalContent, document.body)
         : null}
     </section>

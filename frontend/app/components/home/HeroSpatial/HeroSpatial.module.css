@@ -28,7 +28,8 @@
   position: relative;
   overflow: hidden;
   display: grid;
-  min-height: calc(100svh - clamp(78px, 10svh, 100px));
+  min-height: 100svh;
+  padding-top: var(--home-header-height);
   background: radial-gradient(
     ellipse at 74% 39%,
     #bb7843,
@@ -36,6 +37,16 @@
     #392018 65%,
     #24140f 94%
   );
+}
+/* Keep the sunrise visible through the glass without washing out the links. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--home-header-height) * 2);
+  background: linear-gradient(180deg, #21100bea, #2d150e91 48%, transparent);
+  z-index: -1;
+  pointer-events: none;
 }
 .landscape,
 .sunrise {
@@ -231,7 +242,7 @@
 .close {
   position: absolute;
   right: 4%;
-  top: 4%;
+  top: calc(var(--home-header-height) + 12px);
   border: 1px solid #ffe6b585;
   border-radius: 50px;
   padding: 12px 18px;
@@ -268,9 +279,6 @@
   }
 }
 @media (max-width: 780px) {
-  .hero {
-    min-height: calc(100svh - 68px);
-  }
   .content {
     display: flex;
     flex-direction: column;
@@ -317,12 +325,6 @@
   }
   .halo {
     width: min(81%, 45svh);
-  }
-  .close {
-    top: 24px;
-  }
-  .large .close {
-    top: 15px;
   }
 }
 @media (max-width: 475px) {

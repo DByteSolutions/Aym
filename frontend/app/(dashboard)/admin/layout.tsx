@@ -12,9 +12,11 @@ import {
   Gift,
   ClipboardList,
   CalendarDays,
+  Settings,
   LogOut,
   X,
   Globe,
+  Sparkles,
 } from "lucide-react";
 import {modules} from "./cms/modules";
 import RoleGuard from "@/app/components/auth/RoleGuard";
@@ -22,8 +24,11 @@ import { logoutAndRedirect } from "@/app/lib/roleAuth";
 import AdminTopbar from "@/app/components/admin/AdminTopbar";
 import styles from "./layout.module.css";
 
-const navItems = [
+const overviewItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+];
+
+const manageItems = [
   { label: "Courses", href: "/admin/courses", icon: BookOpen },
   { label: "Free Courses", href: "/admin/free-courses", icon: Gift },
   { label: "Students", href: "/admin/students", icon: Users },
@@ -33,6 +38,45 @@ const navItems = [
   { label: "Payments", href: "/admin/payments", icon: Wallet },
 ];
 
+function isActive(pathname: string, href: string) {
+  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+}
+
+type NavEntry = {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+  external?: boolean;
+};
+
+function NavLink({
+  item,
+  pathname,
+  onNavigate,
+}: {
+  item: NavEntry;
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const Icon = item.icon;
+  const active = !item.external && isActive(pathname, item.href);
+  return (
+    <Link
+      href={item.href}
+      target={item.external ? "_blank" : undefined}
+      rel={item.external ? "noopener noreferrer" : undefined}
+      className={`${styles.navItem} ${active ? styles.navActive : ""}`}
+      onClick={onNavigate}
+    >
+      <span className={`${styles.navIcon} ${active ? styles.navIconActive : ""}`}>
+        <Icon size={16} />
+      </span>
+      <span className={styles.navLabel}>{item.label}</span>
+      {active && <span className={styles.navIndicator} />}
+    </Link>
+  );
+}
+
 export default function AdminLayout({
   children,
 }: {
@@ -40,10 +84,12 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [prevPath, setPrevPath] = useState(pathname);
 
-  useEffect(() => {
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -51,6 +97,8 @@ export default function AdminLayout({
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <RoleGuard allow="admin">
@@ -67,7 +115,15 @@ export default function AdminLayout({
           className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ""}`}
         >
           <div className={styles.sidebarHeader}>
-            <span className={styles.logo}>AYM Admin</span>
+            <Link href="/admin" className={styles.brand} onClick={closeMobile}>
+              <span className={styles.brandMark}>
+                <Sparkles size={15} />
+              </span>
+              <span className={styles.brandText}>
+                <span className={styles.brandTitle}>AYM Admin</span>
+                <span className={styles.brandSub}>Yoga School</span>
+              </span>
+            </Link>
             <button
               type="button"
               className={styles.closeBtn}
@@ -79,67 +135,78 @@ export default function AdminLayout({
           </div>
 
           <nav className={styles.nav}>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                item.href === "/admin"
-                  ? pathname === "/admin"
-                  : pathname.startsWith(item.href);
-
-              return (
-                <Link
+            <div className={styles.navGroup}>
+              <span className={styles.navGroupLabel}>Overview</span>
+              {overviewItems.map((item) => (
+                <NavLink
                   key={item.href}
-                  href={item.href}
-                  className={`${styles.navItem} ${isActive ? styles.navActive : ""}`}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <Icon size={18} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+                  item={item}
+                  pathname={pathname}
+                  onNavigate={closeMobile}
+                />
+              ))}
+            </div>
 
-            <details open={pathname.startsWith("/admin/cms")}>
-              <summary className={styles.navItem} style={{ cursor: "pointer" }}>
-                <Globe size={18} />
-                <span>Website Content</span>
-              </summary>
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 4 }}>
-                {Object.entries(modules).map(([key, label]) => {
-                  const href = `/admin/cms/${key}`;
-                  const active = pathname === href;
-                  return (
-                    <Link
-                      key={key}
-                      href={href}
-                      className={`${styles.navItem} ${active ? styles.navActive : ""}`}
-                      style={{ fontSize: 13, paddingLeft: 24, paddingTop: 7, paddingBottom: 7 }}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      <span>{label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </details>
-            {/* Logout */}
+            <div className={styles.navGroup}>
+              <span className={styles.navGroupLabel}>Manage</span>
+              {manageItems.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  pathname={pathname}
+                  onNavigate={closeMobile}
+                />
+              ))}
+            </div>
+
+            <div className={styles.navGroup}>
+              <span className={styles.navGroupLabel}>Content</span>
+              <details
+                className={styles.navDetails}
+                open={pathname.startsWith("/admin/cms")}
+              >
+                <summary className={styles.navItem}>
+                  <span className={styles.navIcon}>
+                    <Globe size={16} />
+                  </span>
+                  <span className={styles.navLabel}>Website Content</span>
+                </summary>
+                <div className={styles.submenu}>
+                  {Object.entries(modules).map(([key, label]) => {
+                    const href = `/admin/cms/${key}`;
+                    const active = pathname === href;
+                    return (
+                      <Link
+                        key={key}
+                        href={href}
+                        className={`${styles.subItem} ${active ? styles.subItemActive : ""}`}
+                        onClick={closeMobile}
+                      >
+                        {label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </details>
+
+              <NavLink
+                item={{ label: "Settings", href: "/admin/settings", icon: Settings }}
+                pathname={pathname}
+                onNavigate={closeMobile}
+              />
+            </div>
+          </nav>
+
+          <div className={styles.sidebarFooter}>
             <button
               type="button"
-              className={styles.navItem}
+              className={styles.logoutBtn}
               onClick={logoutAndRedirect}
-              style={{
-                background: "none",
-                border: "none",
-                width: "100%",
-                textAlign: "left",
-                cursor: "pointer",
-                font: "inherit",
-              }}
             >
-              <LogOut size={18} />
+              <LogOut size={17} />
               <span>Logout</span>
             </button>
-          </nav>
+          </div>
         </aside>
 
         <div className={styles.mainSection}>

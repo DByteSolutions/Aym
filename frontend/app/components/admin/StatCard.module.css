@@ -1,8 +1,8 @@
 
 .card {
   background: #fff;
-  border: 1px solid #f0ece5;
-  border-radius: 14px;
+  border: 1px solid #e8ebf0;
+  border-radius: 16px;
   padding: 18px;
   display: flex;
   align-items: flex-start;
@@ -11,20 +11,21 @@
   min-width: 0;
   width: 100%;
   overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .card:hover {
   border-color: #ffd9b3;
-  box-shadow: 0 6px 16px rgba(255, 122, 0, 0.08);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.1);
   transform: translateY(-2px);
 }
 
 .iconWrap {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   border-radius: 12px;
-  background: #fff4e8;
+  background: linear-gradient(135deg, #fff4e8, #ffe8d1);
   color: #ff7a00;
   display: flex;
   align-items: center;
@@ -53,9 +54,10 @@
 
 /* Value bhi wrap ho sakta hai agar space bahut kam ho */
 .value {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: #1a1d23;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: normal;
   overflow-wrap: break-word;

@@ -1,4 +1,5 @@
 "use client";
+import { revealDepth } from "../revealDepth";
 import { useCopy } from "@/app/lib/site";
 
 
@@ -79,7 +80,7 @@ export default function Certifications() {
           <span className={styles.eyebrow}>{copy.text1 ?? "CERTIFICATIONS"}</span>
         </div>
 
-        <h2 className={styles.heading}>{copy.text2 ?? "Get certified and get"}{" "}
+        <h2 ref={revealDepth} className={styles.heading}>{copy.text2 ?? "Get certified and get"}{" "}
           <span className={styles.headingAccent}>{copy.text3 ?? "ahead"}</span>{copy.text4 ?? " in your practice"}</h2>
         <p className={styles.text}>{copy.text5 ?? "Every AYM course path ends with a recognized certificate — with practice assessments and instructor sign-off along the way."}</p>
         <a href="#" className={styles.link}>{copy.text6 ?? "Explore certifications"}<svg viewBox="0 0 20 20" className={styles.linkArrow}>
@@ -115,7 +116,7 @@ export default function Certifications() {
               onMouseLeave={() => setHoveredId(null)}
             >
               <div className={styles.cardGlow} />
-              <div className={styles.thumb}>
+              <div ref={revealDepth} className={styles.thumb}>
                 {cert.badges.map((b, i) => (
                   <span
                     key={i}

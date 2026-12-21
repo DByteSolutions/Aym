@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   Bell,
   Menu,
@@ -13,6 +14,7 @@ import {
   UserPlus,
   IndianRupee,
   Star,
+  Globe,
 } from "lucide-react";
 import Link from "next/link";
 import { logoutAndRedirect } from "@/app/lib/roleAuth";
@@ -76,13 +78,35 @@ const notifIconColor: Record<NotificationItem["type"], string> = {
   assignment: "#2196f3",
 };
 
+const pageTitles: [string, string][] = [
+  ["/admin/courses", "Courses"],
+  ["/admin/free-courses", "Free Courses"],
+  ["/admin/students", "Students"],
+  ["/admin/instructors", "Instructors"],
+  ["/admin/assignments", "Assignments"],
+  ["/admin/calendar", "Calendar"],
+  ["/admin/payments", "Payments"],
+  ["/admin/cms", "Website Content"],
+  ["/admin/settings", "Settings"],
+  ["/instructor/calendar", "My Calendar"],
+  ["/instructor/assignments", "Assignments"],
+];
+
 export default function AdminTopbar({
   adminName = "Aym yoga.",
   onMenuClick,
+  rootLabel = "Admin",
 }: {
   adminName?: string;
   onMenuClick?: () => void;
+  rootLabel?: string;
 }) {
+  const pathname = usePathname();
+  const pageTitle =
+    pathname === "/admin" || pathname === "/instructor"
+      ? "Dashboard"
+      : (pageTitles.find(([prefix]) => pathname.startsWith(prefix))?.[1] ??
+        rootLabel);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState(dummyNotifications);
@@ -131,9 +155,26 @@ export default function AdminTopbar({
         <Menu size={22} />
       </button>
 
+      <div className={styles.pageTitle}>
+        <span className={styles.crumb}>{rootLabel}</span>
+        <span className={styles.crumbSep}>/</span>
+        <span className={styles.crumbCurrent}>{pageTitle}</span>
+      </div>
+
       <div className={styles.spacer} />
 
       <div className={styles.right}>
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.iconBtn}
+          aria-label="Open website"
+          title="Open website"
+        >
+          <Globe size={18} />
+        </Link>
+
         <div className={styles.notifWrapper} ref={notifRef}>
           <button
             type="button"

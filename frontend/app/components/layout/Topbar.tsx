@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   Bell,
   Menu,
   ShoppingCart,
   User,
-  Settings,
   LogOut,
   ChevronDown,
   CheckCheck,
@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   CalendarClock,
   Megaphone,
+  Globe,
 } from "lucide-react";
 import Link from "next/link";
 import { useCart } from "@/app/context/CartContext";
@@ -78,6 +79,18 @@ const notificationIconColor: Record<NotificationItem["type"], string> = {
   course: "#9c27b0",
 };
 
+const pageTitles: [string, string][] = [
+  ["/studentdashboard/live-classes", "Live Classes"],
+  ["/studentdashboard/recorded-classes", "Recorded Classes"],
+  ["/studentdashboard/notes", "Notes"],
+  ["/studentdashboard/assignments", "Assignments"],
+  ["/studentdashboard/calendar", "Calendar"],
+  ["/studentdashboard/profile", "Profile"],
+  ["/studentdashboard/course-description", "Course"],
+  ["/studentdashboard/learn", "Course"],
+  ["/studentdashboard/main-dashboard", "Dashboard"],
+];
+
 export default function Topbar({
   userName = "Aym yoga.",
   onMenuClick,
@@ -85,6 +98,12 @@ export default function Topbar({
   userName?: string;
   onMenuClick?: () => void;
 }) {
+  const pathname = usePathname();
+  const pageTitle =
+    pathname === "/studentdashboard"
+      ? "Dashboard"
+      : (pageTitles.find(([prefix]) => pathname.startsWith(prefix))?.[1] ??
+        "Dashboard");
   const { totalItems, toggleCart } = useCart();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -140,7 +159,24 @@ export default function Topbar({
         <Menu size={22} />
       </button>
 
+      <div className={styles.pageTitle}>
+        <span className={styles.crumb}>My Learning</span>
+        <span className={styles.crumbSep}>/</span>
+        <span className={styles.crumbCurrent}>{pageTitle}</span>
+      </div>
+
       <div className={styles.right}>
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.iconBtn}
+          aria-label="Open website"
+          title="Open website"
+        >
+          <Globe size={18} />
+        </Link>
+
         <div className={styles.notifWrapper} ref={notifRef}>
           <button
             className={styles.iconBtn}

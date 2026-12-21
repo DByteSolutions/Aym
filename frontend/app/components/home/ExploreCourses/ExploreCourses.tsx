@@ -1,4 +1,5 @@
 "use client";
+import { revealDepth } from "../revealDepth";
 import { useCopy } from "@/app/lib/site";
 
 
@@ -25,7 +26,7 @@ const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?q=80&w=800&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1552196563-55cd4e45efb3?q=80&w=800&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1545389336-cf46d1d13691?q=80&w=800&auto=format&fit=crop",
+  "/twin/studio.webp",
 ];
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
@@ -102,7 +103,7 @@ export default function ExploreCourses() {
           <div>
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowLine} aria-hidden="true" />{copy.text1 ?? "Our Courses"}</p>
-            <h2 className={styles.title}>{copy.text2 ?? "Explore our courses"}</h2>
+            <h2 ref={revealDepth} className={styles.title}>{copy.text2 ?? "Explore our courses"}</h2>
             <p className={styles.subtitle}>{copy.text3 ?? "Traditional teachings, modern guidance — choose a path that fits your practice."}</p>
           </div>
 
@@ -150,7 +151,7 @@ export default function ExploreCourses() {
               const isEnquire = !isFree && (course.pricing?.pricingStatus === "enquire" || (inrPrice === 0 && usdPrice === 0) || price <= 0);
               const href = course.slug ? `/course/${course.slug}` : "/all-courses";
               return (
-                <Link key={course.slug ?? course.id ?? i} href={href} className={styles.card}>
+                <Link key={course.slug ?? course.id ?? i} href={href} ref={revealDepth} className={styles.card}>
                   <div className={styles.cardMedia}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

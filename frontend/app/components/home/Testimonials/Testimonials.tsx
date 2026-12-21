@@ -1,9 +1,10 @@
 "use client";
+import { revealDepth } from "../revealDepth";
 import { useCopy } from "@/app/lib/site";
 
-
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Pause, Play, Quote, Star } from "lucide-react";
 import styles from "./Testimonials.module.css";
 
 type Testimonial = {
@@ -12,8 +13,9 @@ type Testimonial = {
   location: string;
   image: string;
   quote: string;
-  rating: number;
-  course: string; video?:string;
+  rating: number | string;
+  course: string;
+  video?: string;
 };
 
 const originaltestimonials: Testimonial[] = [
@@ -52,206 +54,210 @@ const originaltestimonials: Testimonial[] = [
   },
 ];
 
-const AUTOPLAY_DELAY = 5000; // ms
-
-const photoVariants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? 40 : -40,
-    scale: 0.96,
-  }),
-  center: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? -40 : 40,
-    scale: 0.96,
-  }),
-};
-
-const quoteVariants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    y: 18,
-    x: direction > 0 ? 24 : -24,
-  }),
-  center: {
-    opacity: 1,
-    y: 0,
-    x: 0,
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    y: -14,
-    x: direction > 0 ? -24 : 24,
-  }),
+type StoriesCopy = {
+  testimonials?: Testimonial[];
+  items?: Testimonial[];
+  eyebrow?: string;
+  text1?: string;
 };
 
 export default function Testimonials() {
-  const copy = useCopy<Record<string,string> & {testimonials:typeof originaltestimonials}>("testimonials");
-  const testimonials = copy.testimonials ?? originaltestimonials;
-  return testimonials.length?<Stories key={JSON.stringify(testimonials)} testimonials={testimonials}/>:null
+  const copy = useCopy<StoriesCopy>("testimonials");
+  const stories = copy.testimonials ?? copy.items ?? originaltestimonials;
+  return stories.length ? (
+    <Stories
+      key={JSON.stringify(stories)}
+      stories={stories}
+      title={copy.text1 || copy.eyebrow || "Student Stories"}
+    />
+  ) : null;
 }
-function Stories({testimonials}:{testimonials:Testimonial[]}){
-  const copy=useCopy("testimonials");
 
-  const [[active, direction], setActiveState] = useState<[number, number]>([
-    0, 1,
-  ]);
-  const [isPaused, setIsPaused] = useState(false);
-  const canHoverRef = useRef(true);
+function Portrait({ story }: { story: Testimonial }) {
+  const [failed, setFailed] = useState(false);
+  if (!story.image || failed) {
+    return <span aria-hidden="true">{story.name?.trim().charAt(0)}</span>;
+  }
+  // CMS portraits can come from external media hosts.
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={story.image}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
-  const current = testimonials[active];
+function Stories({
+  stories,
+  title,
+}: {
+  stories: Testimonial[];
+  title: string;
+}) {
+  const section = useRef<HTMLElement>(null);
+  const visible = useInView(section, { amount: "some" });
+  const reduced = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const count = stories.length;
+  const running =
+    visible &&
+    count > 1 &&
+    !paused &&
+    !hovered &&
+    !focused &&
+    !playing &&
+    !reduced;
 
   useEffect(() => {
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    canHoverRef.current = mq.matches;
-  }, []);
+    if (!running) return;
+    const timer = setTimeout(() => setActive((active + 1) % count), 5000);
+    return () => clearTimeout(timer);
+  }, [active, count, running]);
 
-  function goTo(index: number) {
-    setActiveState(([prevActive]) => {
-      const dir = index > prevActive ? 1 : index < prevActive ? -1 : 1;
-      return [index, dir];
-    });
+  function select(index: number) {
+    if (index === active) return;
+    setPlaying(false);
+    setActive((index + count) % count);
   }
-
-  function handlePointerEnter() {
-    if (canHoverRef.current) setIsPaused(true);
-  }
-
-  function handlePointerLeave() {
-    if (canHoverRef.current) setIsPaused(false);
-  }
-
-  useEffect(() => {
-    if (isPaused) return;
-
-    const id = setInterval(() => {
-      setActiveState(([prevActive]) => [
-        (prevActive + 1) % testimonials.length,
-        1,
-      ]);
-    }, AUTOPLAY_DELAY);
-
-    return () => clearInterval(id);
-  }, [isPaused, active]);
 
   return (
     <section
+      ref={section}
+      aria-label={title}
       className={styles.section}
-      onMouseEnter={handlePointerEnter}
-      onMouseLeave={handlePointerLeave}
+      onPointerEnter={(e) => setHovered(e.pointerType === "mouse")}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
     >
-      <div className={styles.glow} aria-hidden="true" />
-
-      <div className={styles.header}>
-        <span className={styles.eyebrow}>
-          <span className={styles.eyebrowDot} />{copy.text1 ?? "STUDENT STORIES"}</span>
-        <span className={styles.counter}>
-          {String(active + 1).padStart(2, "0")}
-          <span className={styles.counterSlash}>/</span>
-          {String(testimonials.length).padStart(2, "0")}
-        </span>
-      </div>
-
-      <div className={styles.stage}>
-        {/* ---------- Left: photo ---------- */}
-        <div className={styles.photoCol}>
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={current.id}
-              className={styles.photoShape}
-              custom={direction}
-              variants={photoVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <img
-                src={current.image}
-                alt={current.name}
-                className={styles.photo}
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={`badge-${current.id}`}
-              className={styles.ratingBadge}
-              custom={direction}
-              initial={{ opacity: 0, y: 10, x: "-50%" }}
-              animate={{ opacity: 1, y: 0, x: "-50%" }}
-              exit={{ opacity: 0, y: 10, x: "-50%" }}
-              transition={{
-                duration: 0.4,
-                delay: 0.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              <span className={styles.ratingStars}>
-                {"★".repeat(current.rating)}
-                {"☆".repeat(5 - current.rating)}
+      <div className={styles.inner}>
+        <div className={styles.header}>
+          <h2 ref={revealDepth}>
+            {title === "STUDENT STORIES" ? "Student Stories" : title}
+          </h2>
+          {count > 1 && (
+            <div className={styles.controls}>
+              <span>
+                {String(active + 1).padStart(2, "0")} <span>/</span>{" "}
+                {String(count).padStart(2, "0")}
               </span>
-              <span className={styles.ratingCourse}>{current.course}</span>
-            </motion.div>
-          </AnimatePresence>
+              <button
+                type="button"
+                aria-label="Previous story"
+                onClick={() => select(active - 1)}
+              >
+                <ArrowLeft />
+              </button>
+              {!reduced && (
+                <button
+                  type="button"
+                  aria-label={paused ? "Play stories" : "Pause stories"}
+                  onClick={() => setPaused(!paused)}
+                >
+                  {paused ? <Play /> : <Pause />}
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Next story"
+                onClick={() => select(active + 1)}
+              >
+                <ArrowRight />
+              </button>
+            </div>
+          )}
         </div>
-
-        {/* ---------- Right: quote ---------- */}
-        <div className={styles.quoteCol}>
-          <span className={styles.quoteMark}>{copy.text2 ?? "&ldquo;"}</span>
-
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={current.id}
-              custom={direction}
-              variants={quoteVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {current.video&&<video controls src={current.video} style={{maxWidth:"100%"}}/>}<p className={styles.quote}>{current.quote}</p>
-              <div className={styles.person}>
-                <span className={styles.personLine} />
-                <div>
-                  <p className={styles.name}>{current.name}</p>
-                  <p className={styles.location}>{current.location}</p>
+        {/* A shared grid reserves space for the longest story. Each portrait and
+          its attribution move as a single slide, including on rapid clicks. */}
+        <div
+          ref={revealDepth}
+          className={styles.stage}
+          aria-live={running ? "off" : "polite"}
+        >
+          {stories.map((story, i) => {
+            const rating = Math.max(
+              0,
+              Math.min(5, Math.round(Number(story.rating) || 0)),
+            );
+            return (
+              <figure
+                key={story.id || i}
+                className={styles.slide}
+                aria-hidden={i !== active}
+              >
+                <div className={styles.frame}>
+                  <div className={styles.photo}>
+                    <Portrait story={story} />
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                <div className={styles.content}>
+                  <div className={styles.rating}>
+                    <Quote aria-hidden="true" fill="currentColor" />
+                    {rating > 0 && (
+                      <span role="img" aria-label={rating + " out of 5 stars"}>
+                        {Array.from({ length: 5 }, (_, n) => (
+                          <Star
+                            key={n}
+                            aria-hidden="true"
+                            fill={n < rating ? "currentColor" : "none"}
+                          />
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                  {story.video && i === active && (
+                    <video
+                      controls
+                      playsInline
+                      preload="metadata"
+                      src={story.video}
+                      aria-label={story.name + " testimonial"}
+                      onPlay={() => setPlaying(true)}
+                      onPause={() => setPlaying(false)}
+                      onEnded={() => setPlaying(false)}
+                    />
+                  )}
+                  <blockquote>{story.quote}</blockquote>
+                  <div className={styles.person}>
+                    <strong>{story.name}</strong>
+                    <span>
+                      {[story.course, story.location]
+                        .filter(Boolean)
+                        .join("  ·  ")}
+                    </span>
+                  </div>
+                </div>
+              </figure>
+            );
+          })}
         </div>
-      </div>
-
-      {/* ---------- Bottom: name-tab switcher ---------- */}
-      <div className={styles.tabRow}>
-        {testimonials.map((t, index) => (
-          <button
-            key={t.id}
-            className={`${styles.tab} ${
-              index === active ? styles.tabActive : ""
-            }`}
-            onClick={() => goTo(index)}
-            aria-current={index === active}
-            type="button"
-          >
-            <span className={styles.tabName}>{t.name}</span>
-            <span className={styles.tabLoc}>{t.location}</span>
-            {index === active && (
-              <motion.span
-                layoutId="tabUnderline"
-                className={styles.tabUnderline}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              />
-            )}
-          </button>
-        ))}
+        {count > 1 && (
+          <div className={styles.tabs}>
+            {stories.map((story, i) => (
+              <button
+                key={story.id || i}
+                type="button"
+                aria-label={"Read " + story.name + "’s story"}
+                aria-current={i === active}
+                onClick={() => select(i)}
+              >
+                <span className={styles.thumbnail}>
+                  <Portrait story={story} />
+                </span>
+                <span>{story.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

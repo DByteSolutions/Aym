@@ -101,6 +101,12 @@ export default function AdminDashboardPage() {
   const [range, setRange] = useState<"week" | "month" | "year">("month");
   const [dash, setDash] = useState<AdminDashboard | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const today = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   useEffect(() => {
     let active = true;
@@ -161,8 +167,8 @@ export default function AdminDashboardPage() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Admin Dashboard</h1>
-          <p className={styles.subtitle}>AYM Yoga School — overview &amp; performance</p>
+          <h1 className={styles.title}>Dashboard</h1>
+          <p className={styles.subtitle}>{today} — overview &amp; performance</p>
         </div>
         <div className={styles.rangeTabs}>
           {(["week", "month", "year"] as const).map((r) => (
@@ -176,6 +182,8 @@ export default function AdminDashboardPage() {
           ))}
         </div>
       </div>
+
+      {loadError && <p className={styles.loadError}>{loadError}</p>}
 
       <div className={styles.statsGrid}>
         {stats.map((s) => (
