@@ -10,6 +10,17 @@
   padding: 28px 0 24px;
 }
 
+/* Public course page: the site header floats over this band, so leave room
+   for it and let the course hero image show through. */
+.headerBandPublic {
+  padding-top: calc(var(--home-header-height, 120px) + 44px);
+}
+
+.headerBandHero {
+  background-size: cover;
+  background-position: center;
+}
+
 .headerInner {
   max-width: 1600px;
   margin: 0 auto;
@@ -706,6 +717,10 @@
 @media (max-width: 960px) {
   .headerBand {
     padding: 22px 0 20px;
+  }
+
+  .headerBandPublic {
+    padding-top: calc(var(--home-header-height, 100px) + 30px);
   }
 
   .headerInner {

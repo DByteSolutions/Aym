@@ -76,9 +76,10 @@ export default function Header() {
         ? resolved.url
         : undefined);
   const pathname = usePathname();
-  const home = ["/", "/all-courses", "/free-courses", "/contact-us"].includes(
-    pathname,
-  );
+  const home =
+    ["/", "/all-courses", "/free-courses", "/contact-us"].includes(pathname) ||
+    pathname.startsWith("/course/") ||
+    pathname.startsWith("/free-courses/");
   const logo = nav.logo || "/aym-yoga-school-logo.png";
   const menuOpen = panel === "menu";
   const { openCart, totalItems: cartCount } = useCart();

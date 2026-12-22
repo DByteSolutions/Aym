@@ -241,6 +241,9 @@ export default function CourseDetailContent({ id, basePath }: Props) {
     : course.whatYoullLearn.slice(0, 4);
   const alreadyInCart = isInCart(course.id);
   const isDashboardContext = basePath.includes("studentdashboard");
+  const heroImage = isDashboardContext
+    ? ""
+    : rawCourse?.heroImage || rawCourse?.thumbnail || course.thumbnail || "";
 
   const accommodations: any[] = (rawCourse?.pricing?.accommodations || []).filter(
     (a: any) => a.available !== false,
@@ -313,7 +316,16 @@ export default function CourseDetailContent({ id, basePath }: Props) {
   return (
     <div className={styles.page}>
       {/* Header band */}
-      <div className={styles.headerBand}>
+      <div
+        className={`${styles.headerBand} ${!isDashboardContext ? styles.headerBandPublic : ""} ${heroImage ? styles.headerBandHero : ""}`}
+        style={
+          heroImage
+            ? {
+                backgroundImage: `linear-gradient(rgba(12, 8, 6, 0.62), rgba(12, 8, 6, 0.62)), url(${heroImage})`,
+              }
+            : undefined
+        }
+      >
         <div className={styles.headerInner}>
           <div className={styles.breadcrumb}>
             {course.breadcrumb.map((crumb, i) => (

@@ -1,6 +1,9 @@
 import { getPublicCourse, getPublicCourses } from "./studentApi";
 import type { FreeYogaCourse, YogaLesson, YogaModule } from "@/app/data/freeCourses";
 
+const FALLBACK_THUMBNAIL =
+  "https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg";
+
 const LEVEL_MAP: Record<string, FreeYogaCourse["level"]> = {
   beginner: "Beginner",
   intermediate: "Intermediate",
@@ -56,7 +59,7 @@ export const toFreeYogaCourse = (api: any): FreeYogaCourse => {
     id: api.slug || api.id,
     title: api.courseName || api.title || "",
     description: api.shortDescription || api.fullDescription || "",
-    thumbnail: api.heroImage || api.thumbnail || "",
+    thumbnail: api.heroImage || api.thumbnail || FALLBACK_THUMBNAIL,
     instructor: api.instructorName || "AYM Yoga School",
     instructorImage: "",
     category: api.category || "Yoga",
