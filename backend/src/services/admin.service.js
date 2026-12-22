@@ -36,14 +36,61 @@ const toInstructorJSON = (u) => ({
 });
 
 export const getDashboard = async () => {
-  const [totalCourses, freeCourses, totalStudents, totalInstructors, recentUsers] =
+  const [totalCourses, freeCourses, totalStudents, totalInstructors, recentUsers, recentEnrollments, recentPayments] =
     await Promise.all([
       Course.countDocuments(),
       Course.countDocuments({ courseType: "free" }),
       User.countDocuments({ role: "user" }),
       User.countDocuments({ role: "instructor" }),
       User.find().sort({ createdAt: -1 }).limit(5).select("name email role createdAt"),
+      Enrollment.find()
+        .populate("user", "name")
+        .populate("course", "title")
+        .sort({ enrolledAt: -1 })
+        .limit(5)
+        .lean(),
+      Payment.find({ status: "paid" })
+        .sort({ paidAt: -1 })
+        .limit(5)
+        .lean(),
     ]);
+
+  // Build recent enrollments with payment info
+  const enrollmentsWithPayment = recentEnrollments.map((e) => {
+    const payment = recentPayments.find((p) =>
+      String(p.course) === String(e.course) && String(p.user) === String(e.user)
+    );
+    let status: "paid" | "pending" | "refunded" = "pending";
+    if (payment?.status === "paid") status = "paid";
+    if (payment?.status === "refunded") status = "refunded";
+    return {
+      id: e._id.toString(),
+      studentName: e.user?.name || "Unknown",
+      courseTitle: e.course?.title || "Unknown",
+      enrolledOn: e.enrolledAt
+        ? new Date(e.enrolledAt).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        : "",
+      amount: payment?.amount || 0,
+      status,
+    };
+  });
+
+  // Calculate total earnings from paid payments
+  const totalEarnings = await Payment.aggregate([
+    { $match: { status: "paid" } },
+    { $group: { _id: null, total: { $sum: "$amount" } } },
+  ]);
+  const earnings = totalEarnings[0]?.total || 0;
+
+  // Get assignment stats
+  const [pendingReview, revisionRequired] = await Promise.all([
+    Submission.countDocuments({ reviewStatus: "pending" }),
+    Submission.countDocuments({ reviewStatus: "revision-required" }),
+  ]);
 
   return {
     stats: {
@@ -51,16 +98,15 @@ export const getDashboard = async () => {
       freeCourses,
       totalStudents,
       totalInstructors,
-      // Populated once payments/enrollments modules exist
-      totalEarnings: 0,
+      totalEarnings: earnings,
       avgCompletion: 0,
       activeBatches: 0,
       freeToPaidRate: 0,
-      pendingReviews: 0,
-      assignmentsUnderReview: 0,
-      revisionRequired: 0,
+      pendingReviews: pendingReview,
+      assignmentsUnderReview: pendingReview,
+      revisionRequired,
     },
-    recentEnrollments: [],
+    recentEnrollments: enrollmentsWithPayment,
     topCourses: await Course.find()
       .sort({ createdAt: -1 })
       .limit(5)

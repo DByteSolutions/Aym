@@ -156,7 +156,14 @@ export interface AdminDashboard {
     assignmentsUnderReview: number;
     revisionRequired: number;
   };
-  recentEnrollments: unknown[];
+  recentEnrollments: {
+    id: string;
+    studentName: string;
+    courseTitle: string;
+    enrolledOn: string;
+    amount: number;
+    status: "paid" | "pending" | "refunded";
+  }[];
   topCourses: { _id: string; title: string; thumbnail?: string }[];
   freeCoursesList: { _id: string; title: string; thumbnail?: string }[];
   pendingAssignments: unknown[];
