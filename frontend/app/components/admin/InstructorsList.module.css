@@ -14,7 +14,8 @@
   --danger-soft: #fdeaea;
 
   background: var(--paper);
-  border-radius: 16px;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.03);
   padding: 24px;
   width: 100%;
   max-width: 100%;
@@ -88,6 +89,7 @@
 .searchInput:focus {
   outline: none;
   border-color: var(--live);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
 }
 
 .addBtn {
@@ -97,7 +99,7 @@
   gap: 6px;
   padding: 10px 16px;
   border: none;
-  background: var(--live);
+  background: linear-gradient(135deg, #ff8a00, #ff6a00);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -105,10 +107,14 @@
   cursor: pointer;
   white-space: nowrap;
   flex: 0 0 auto;
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.28);
+  transition: all 0.18s ease;
 }
 
 .addBtn:hover {
-  background: #e56e00;
+  background: linear-gradient(135deg, #ff7a00, #f56000);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(255, 122, 0, 0.34);
 }
 
 .addBtnLabel {
@@ -117,9 +123,10 @@
 
 .tableWrap {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid #eceef3;
+  border-radius: 16px;
   overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
 }
 
 .table {
@@ -134,17 +141,26 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #aaa;
+  color: #9aa3b2;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #eceef3;
+  background: #fafbfc;
   white-space: nowrap;
 }
 
 .table td {
   padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #f1f3f7;
   font-size: 13px;
   vertical-align: middle;
+}
+
+.table tbody tr {
+  transition: background 0.12s ease;
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
 }
 
 .table tr:last-child td {
@@ -310,6 +326,8 @@
 
 .confirmOverlay {
   position: fixed;
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
   inset: 0;
   background: rgba(20, 18, 14, 0.45);
   display: flex;

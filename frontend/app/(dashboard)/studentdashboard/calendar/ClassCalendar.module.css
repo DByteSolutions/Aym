@@ -320,6 +320,8 @@
 /* Drawer overlay */
 .overlay {
   position: fixed;
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
   inset: 0;
   background: rgba(20, 18, 14, 0.45);
   display: flex;

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   Menu,
-  User,
   Settings,
   LogOut,
   ChevronDown,
@@ -29,40 +28,6 @@ interface NotificationItem {
   type: "enrollment" | "payment" | "review" | "assignment";
 }
 
-const dummyNotifications: NotificationItem[] = [
-  {
-    id: "1",
-    title: "New Enrollment",
-    message: "Priya Sharma enrolled in \"200 Hour YTT\".",
-    time: "10 min ago",
-    read: false,
-    type: "enrollment",
-  },
-  {
-    id: "2",
-    title: "Payment Received",
-    message: "₹38,000 received from Sara Khan.",
-    time: "1 hour ago",
-    read: false,
-    type: "payment",
-  },
-  {
-    id: "3",
-    title: "Assignment Submitted",
-    message: "Arjun Mehta submitted \"Pranayama Log\".",
-    time: "3 hours ago",
-    read: true,
-    type: "assignment",
-  },
-  {
-    id: "4",
-    title: "New Review",
-    message: "5★ review posted on \"Prenatal Yoga\".",
-    time: "1 day ago",
-    read: true,
-    type: "review",
-  },
-];
 
 const notifIcon: Record<NotificationItem["type"], React.ElementType> = {
   enrollment: UserPlus,
@@ -109,7 +74,7 @@ export default function AdminTopbar({
         rootLabel);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState(dummyNotifications);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
@@ -247,15 +212,6 @@ export default function AdminTopbar({
                 )}
               </div>
 
-              <div className={styles.notifFooter}>
-                <Link
-                  href="/admin/notifications"
-                  className={styles.notifViewAll}
-                  onClick={() => setNotifOpen(false)}
-                >
-                  View all notifications
-                </Link>
-              </div>
             </div>
           )}
         </div>
@@ -280,14 +236,6 @@ export default function AdminTopbar({
 
           {dropdownOpen && (
             <div className={styles.dropdown}>
-              <Link
-                href="/admin/profile"
-                className={styles.dropdownItem}
-                onClick={() => setDropdownOpen(false)}
-              >
-                <User size={16} />
-                <span>Profile</span>
-              </Link>
               <Link
                 href="/admin/settings"
                 className={styles.dropdownItem}

@@ -103,6 +103,7 @@
 }
 
 .browseBtn {
+  display: inline-block;
   background: #ff7a00;
   color: #fff;
   border: none;
@@ -111,6 +112,7 @@
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .browseBtn:hover {

@@ -10,12 +10,53 @@
 /* ===== HERO SECTION ===== */
 .heroSection {
   position: relative;
-  min-height: 85vh;
+  min-height: 72svh;
   display: flex;
   align-items: center;
-  padding: 4rem 2rem;
+  padding: calc(var(--home-header-height, 120px) + 2rem) 2rem 3.5rem;
   background: linear-gradient(135deg, #fdf6ee 0%, #fcf3e8 100%);
   overflow: hidden;
+}
+
+/* Dark warm scrim behind the floating header + left side, matching the
+   homepage hero so the light header text stays readable over the photo. */
+.heroSection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(30, 14, 7, 0.68) 0%, rgba(30, 14, 7, 0.42) 34%, rgba(24, 10, 5, 0.5) 100%),
+    linear-gradient(90deg, rgba(20, 9, 5, 0.4) 0%, transparent 62%);
+}
+
+/* Hero text sits on the dark scrim — use the same light palette as the
+   homepage hero so it stays readable. */
+.heroSection .heroTitle {
+  color: #fff7e8;
+}
+
+.heroSection .heroTitle .highlight {
+  color: #ffc284;
+}
+
+.heroSection .heroTitle .highlight::after {
+  background: rgba(255, 194, 132, 0.35);
+}
+
+.heroSection .heroDescription {
+  color: #efded0;
+}
+
+.heroSection .btnSecondary {
+  color: #fff7e8;
+  border-color: rgba(255, 247, 232, 0.65);
+}
+
+.heroSection .btnSecondary:hover {
+  background: #fff7e8;
+  color: #24140f;
 }
 
 @media (max-width: 1024px) {
@@ -339,72 +380,40 @@
 
 /* ===== SEARCH SECTION ===== */
 .searchSection {
-  padding: 3rem 2rem;
+  padding: 1.1rem 2rem 0.9rem;
   background: white;
   box-shadow: 0 2px 20px rgba(0, 0, 0, 0.03);
 }
 
 @media (max-width: 1024px) {
   .searchSection {
-    padding: 2.5rem 1.8rem;
+    padding: 1rem 1.6rem 0.8rem;
   }
 }
 
 @media (max-width: 768px) {
   .searchSection {
-    padding: 2rem 1.5rem;
+    padding: 0.9rem 1.2rem 0.7rem;
   }
 }
 
 @media (max-width: 480px) {
   .searchSection {
-    padding: 1.5rem 1rem;
-  }
-}
-
-@media (max-width: 380px) {
-  .searchSection {
-    padding: 1.2rem 0.8rem;
+    padding: 0.8rem 1rem 0.6rem;
   }
 }
 
 .searchContainer {
   max-width: 1200px;
   margin: 0 auto;
-}
-
-.searchTitle {
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-  color: #1a1a2e;
-  text-align: center;
-}
-
-@media (max-width: 768px) {
-  .searchTitle {
-    font-size: 1.4rem;
-    margin-bottom: 1.2rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .searchTitle {
-    font-size: 1.15rem;
-    margin-bottom: 1rem;
-  }
-}
-
-@media (max-width: 320px) {
-  .searchTitle {
-    font-size: 1rem;
-  }
+  display: flex;
+  justify-content: flex-end;
 }
 
 .searchBar {
   position: relative;
-  max-width: 700px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 460px;
 }
 
 .searchIcon {
@@ -454,20 +463,20 @@
 
 /* ===== TABS SECTION ===== */
 .tabsSection {
-  padding: 1.5rem 2rem;
+  padding: 0.4rem 2rem 0.6rem;
   background: white;
   border-bottom: 1px solid #f0f0f5;
 }
 
 @media (max-width: 768px) {
   .tabsSection {
-    padding: 1rem 1.5rem;
+    padding: 0.3rem 1.2rem 0.5rem;
   }
 }
 
 @media (max-width: 480px) {
   .tabsSection {
-    padding: 0.8rem 1rem;
+    padding: 0.25rem 1rem 0.4rem;
   }
 }
 
@@ -865,6 +874,21 @@
 /* ===== COURSE GRID ===== */
 .courseGridContainer {
   width: 100%;
+  height: calc(100vh - 4rem);
+  max-height: calc(100vh - 4rem);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 768px) {
+  .courseGridContainer {
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+  }
 }
 
 .topBar {

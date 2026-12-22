@@ -5,6 +5,7 @@ import RevokedAccess from "../../models/RevokedAccess.model.js";
 import { signToken, verifyToken, hashToken } from "../../utils/generateToken.js";
 import env from "../../config/env.js";
 import * as authService from "../../services/auth.service.js";
+import { sendMail, sendOtpEmail } from "../../services/email.service.js";
 
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days access token
 const REFRESH_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // 30 days refresh token
@@ -31,6 +32,29 @@ export const sendOtp = asyncHandler(async (req, res) => {
     message: "Verification code sent to your email",
     data: { email: req.body.email },
   });
+});
+
+// Dev-only helper to test email/OTP delivery without going through signup.
+// Disabled in production.
+export const devTestEmail = asyncHandler(async (req, res) => {
+  if (env.isProd) throw new ApiError(404, "Route not found");
+  const { email, type = "test" } = req.body || {};
+  if (!email || typeof email !== "string" || !email.includes("@")) {
+    throw new ApiError(400, "A valid email is required");
+  }
+  if (type === "otp") {
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    await sendOtpEmail(email, otp, "signup");
+    ApiResponse.success(res, { message: "Test OTP email triggered", data: { email, otp } });
+    return;
+  }
+  await sendMail({
+    to: email,
+    subject: "AYM Yoga School — Test Email",
+    text: "This is a test email from the AYM Yoga School backend.",
+    html: `<div style="font-family:Arial,sans-serif"><h2>AYM Yoga School</h2><p>This is a <strong>test email</strong> from the backend.</p></div>`,
+  });
+  ApiResponse.success(res, { message: "Test email triggered", data: { email } });
 });
 
 export const verifyOtp = asyncHandler(async (req, res) => {

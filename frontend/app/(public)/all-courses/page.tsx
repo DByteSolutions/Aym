@@ -1034,7 +1034,6 @@ const AllCourses: React.FC = () => {
       {/* ===== SEARCH SECTION ===== */}
       <section className={styles.searchSection}>
         <div className={styles.searchContainer}>
-          <h2 className={styles.searchTitle}>{copy.text41 ?? "Find the Right Yoga Course for You"}</h2>
           <div className={styles.searchBar}>
             <FaSearch className={styles.searchIcon} />
             <input

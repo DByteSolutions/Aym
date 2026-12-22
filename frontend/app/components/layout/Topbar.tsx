@@ -30,40 +30,6 @@ interface NotificationItem {
   type: "assignment" | "class" | "announcement" | "course";
 }
 
-const dummyNotifications: NotificationItem[] = [
-  {
-    id: "1",
-    title: "Assignment Reviewed",
-    message: "Your \"Module 3 Reflection\" has been graded.",
-    time: "10 min ago",
-    read: false,
-    type: "assignment",
-  },
-  {
-    id: "2",
-    title: "Live Class Starting Soon",
-    message: "\"Anatomy Basics\" Q&A starts in 30 minutes.",
-    time: "45 min ago",
-    read: false,
-    type: "class",
-  },
-  {
-    id: "3",
-    title: "New Announcement",
-    message: "Batch schedule updated for 200 Hour YTT.",
-    time: "2 hours ago",
-    read: true,
-    type: "announcement",
-  },
-  {
-    id: "4",
-    title: "Course Unlocked",
-    message: "\"Module 4: Pranayama\" is now available.",
-    time: "1 day ago",
-    read: true,
-    type: "course",
-  },
-];
 
 const notificationIcon: Record<NotificationItem["type"], React.ElementType> = {
   assignment: ClipboardCheck,
@@ -107,7 +73,7 @@ export default function Topbar({
   const { totalItems, toggleCart } = useCart();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState(dummyNotifications);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
@@ -248,15 +214,6 @@ export default function Topbar({
                 )}
               </div>
 
-              <div className={styles.notifFooter}>
-                <Link
-                  href="/studentdashboard/notifications"
-                  className={styles.notifViewAll}
-                  onClick={() => setNotifOpen(false)}
-                >
-                  View all notifications
-                </Link>
-              </div>
             </div>
           )}
         </div>

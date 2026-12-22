@@ -5,9 +5,10 @@
 
 .tableWrap {
   background: #ffffff;
-  border: 1px solid #f0ece5;
-  border-radius: 14px;
+  border: 1px solid #eceef3;
+  border-radius: 16px;
   overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
 }
 
 .table {
@@ -22,17 +23,26 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #aaa;
+  color: #9aa3b2;
   padding: 14px 16px;
-  border-bottom: 1px solid #f0ece5;
+  border-bottom: 1px solid #eceef3;
+  background: #fafbfc;
   white-space: nowrap;
 }
 
 .table td {
   padding: 14px 16px;
-  border-bottom: 1px solid #f0ece5;
+  border-bottom: 1px solid #f1f3f7;
   font-size: 13px;
   vertical-align: middle;
+}
+
+.table tbody tr {
+  transition: background 0.12s ease;
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
 }
 
 .table tr:last-child td {

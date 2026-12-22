@@ -17,15 +17,15 @@ export default function NewCoursePageContent({ courseType }: Props) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const basePath = courseType === "free" ? "/admin/free-courses" : "/admin/courses";
 
   const handleSubmit = async (course: Course) => {
     setSaving(true);
     setError(null);
     try {
-      const res: any = await createAdminCourse({ ...(toCoursePayload(course) as any), courseType, title: course.courseName } as any);
+      const res: any = await createAdminCourse({ ...(toCoursePayload(course) as any), courseType: course.courseType, title: course.courseName } as any);
       const newId = res?.course?._id || res?.course?.id || res?._id || res?.id;
-      router.push(newId ? `${basePath}/${newId}` : basePath);
+      const targetBase = course.courseType === "free" ? "/admin/free-courses" : "/admin/courses";
+      router.push(newId ? `${targetBase}/${newId}` : targetBase);
     } catch (e: any) {
       setError(e?.message || "Failed to save course.");
       setSaving(false);

@@ -463,6 +463,13 @@ const FreeCourses: React.FC = () => {
             <span>{copy.text22 ?? "Start anytime"}</span>
           </motion.div>
         </div>
+        <div className={styles.heroBackground} aria-hidden="true">
+          <img
+            src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+            alt=""
+            className={styles.heroImage}
+          />
+        </div>
         <div className={styles.heroDecorations} aria-hidden="true">
           <div className={styles.float1}>🕉️</div>
           <div className={styles.float2}>🌸</div>

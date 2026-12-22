@@ -90,14 +90,17 @@ router.post("/email", otpRateLimit, async (req, res) => {
   if (!flow) return failure(res);
   const user = await User.findOne({ email });
   const code = String(randomInt(100000, 1000000));
-  if (!env.smtp.host || !env.smtp.user || !env.smtp.pass) throw Error();
+  const smtpReady = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
+  if (!smtpReady && env.isProd) throw Error();
   await Flow.updateOne(live(req), { $set: {
     email, target: user?._id ?? null, attempts: 0, digest: digest(flow.id, code),
   } });
   const action = user ? "link a new " + flow.provider + " login to your existing account" : "create your student account";
-  await sendMail({ to: email, subject: "AYM Yoga School sign-in confirmation",
+  const sent = await sendMail({ to: email, subject: "AYM Yoga School sign-in confirmation",
     text: "Use " + code + " to " + action + ". Never share this code. Ignore this if you did not initiate sign-in." });
-  res.json({ link: !!user });
+  // Dev fallback: without SMTP the code is only logged — expose it so the
+  // flow can be tested locally. Never exposed in production.
+  res.json({ link: !!user, ...(!smtpReady && !env.isProd ? { devCode: code } : {}), sent });
 });
 
 router.post("/finish", async (req, res) => {

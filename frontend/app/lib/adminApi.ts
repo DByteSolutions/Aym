@@ -61,7 +61,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const getCourses = () =>
-  request<{ courses: CourseOption[] }>("/admin/courses").then((r) => r.courses);
+  request<{ courses: any[] }>("/admin/courses").then((r) =>
+    (r.courses || []).map((c: any) => ({
+      id: c.id,
+      title: c.courseName || c.title || "",
+    }))
+  );
 
 export const getInstructors = () =>
   request<{ instructors: Instructor[] }>("/admin/instructors").then((r) => r.instructors);
@@ -105,6 +110,35 @@ export const exportPaymentsCsv = async (params: Record<string, string | undefine
   a.download = "payments.csv";
   a.click();
   URL.revokeObjectURL(url);
+};
+
+export interface PaymentExportRow {
+  date: string;
+  student: string;
+  email: string;
+  course: string;
+  gateway: string;
+  amount: number | string;
+  currency: string;
+  status: string;
+  transactionId: string;
+}
+
+export const fetchPaymentExportRows = async (
+  params: Record<string, string | undefined> = {}
+): Promise<PaymentExportRow[]> => {
+  const qs = new URLSearchParams({ format: "json" });
+  for (const [k, v] of Object.entries(params)) {
+    if (v) qs.set(k, v);
+  }
+  const res = await fetch(`${API_BASE}/admin/payments/export?${qs}`, {
+    credentials: "include",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false) {
+    throw new ApiError(data.message || "Export failed", res.status);
+  }
+  return data.rows || [];
 };
 
 /* ---------------- dashboard ---------------- */

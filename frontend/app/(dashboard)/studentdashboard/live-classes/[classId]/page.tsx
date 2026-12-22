@@ -103,7 +103,7 @@ export default function LiveClassesCoursePage() {
       <div className={styles.header}>
         <button
           className={styles.backBtn}
-          onClick={() => router.push("/live-classes")}
+          onClick={() => router.push("/studentdashboard/live-classes")}
         >
           <ChevronLeft size={18} />
           Back to Live Classes

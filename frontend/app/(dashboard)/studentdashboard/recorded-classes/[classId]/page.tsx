@@ -71,7 +71,7 @@ export default function RecordedCourseModulesPage() {
       <div className={styles.header}>
         <button
           className={styles.backBtn}
-          onClick={() => router.push("/recorded-classes")}
+          onClick={() => router.push("/studentdashboard/recorded-classes")}
         >
           <ChevronLeft size={18} />
           Back to Recorded Classes

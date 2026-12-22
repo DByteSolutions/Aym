@@ -145,11 +145,16 @@ export const updateStudentStatus = asyncHandler(async (req, res) => {
 });
 
 export const exportPayments = asyncHandler(async (req, res) => {
-  const csv = await adminService.exportPaymentsCsv({
+  const filters = {
     status: req.query.status,
     gateway: req.query.gateway,
     search: req.query.search,
-  });
+  };
+  if (req.query.format === "json") {
+    const rows = await adminService.exportPaymentsRows(filters);
+    return ApiResponse.success(res, { data: { rows }, message: "Payments exported" });
+  }
+  const csv = await adminService.exportPaymentsCsv(filters);
   res.setHeader("Content-Type", "text/csv");
   res.setHeader("Content-Disposition", 'attachment; filename="payments.csv"');
   res.send(csv);

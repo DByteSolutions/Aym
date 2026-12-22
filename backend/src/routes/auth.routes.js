@@ -21,6 +21,7 @@ const router = Router();
 router.use("/social", social);
 
 router.post("/send-otp", otpRateLimit, validate(sendOtpSchema), authController.sendOtp);
+router.post("/dev/test-email", authController.devTestEmail);
 router.post("/verify-otp", otpRateLimit, validate(verifyOtpSchema), authController.verifyOtp);
 router.post("/signup", authRateLimit, validate(signupSchema), authController.signup);
 router.post("/login", authRateLimit, validate(loginSchema), authController.login);

@@ -10,6 +10,7 @@ type Profile = { name?: string; email?: string; provider: string };
 export default function Complete() {
   const [profile, setProfile] = useState<Profile>();
   const [link, setLink] = useState<boolean>();
+  const [devCode, setDevCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -25,8 +26,9 @@ export default function Complete() {
     setError("");
     try {
       if (link === undefined) {
-        const result = await social<{ link: boolean }>("email", values);
+        const result = await social<{ link: boolean; devCode?: string }>("email", values);
         setLink(result.link);
+        setDevCode(result.devCode || "");
       } else {
         await social("finish", { ...values, link });
         location.replace("/studentdashboard");
@@ -48,6 +50,9 @@ export default function Complete() {
         {link !== undefined && <>
           <label>Code sent to your email<input className={styles.input} name="code" autoComplete="one-time-code"
             inputMode="numeric" required pattern="[0-9]{6}" /></label>
+          {devCode && <p className={styles.errorText} style={{ color: "#b45309" }}>
+            Dev mode (no SMTP): your code is <strong>{devCode}</strong>
+          </p>}
           {link ? <p>Confirm to add this {profile.provider} login to your existing student account.</p> : <>
             <label>Full name<input className={styles.input} name="name" required defaultValue={profile.name} /></label>
             <label>Mobile number<input className={styles.input} name="phone" type="tel" required pattern="[6-9][0-9]{9}" /></label>

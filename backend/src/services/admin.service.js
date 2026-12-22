@@ -157,6 +157,14 @@ export const createInstructor = async (data) => {
     courseIds: data.courseIds,
   });
 
+  // Link the courses to this instructor — dashboards read Course.instructor
+  if (data.courseIds?.length) {
+    await Course.updateMany(
+      { _id: { $in: data.courseIds } },
+      { $set: { instructor: user._id } }
+    );
+  }
+
   const populated = await User.findById(user._id).populate("courseIds", "title");
   return { instructor: toInstructorJSON(populated), credentials: { email: data.email, password: plainPassword } };
 };
@@ -448,24 +456,31 @@ export const setStudentStatus = async (id, status) => {
   return { id: String(user._id), accountStatus: status };
 };
 
-export const exportPaymentsCsv = async (filters = {}) => {
+export const exportPaymentsRows = async (filters = {}) => {
   const { payments } = await paymentService.adminListPayments({ ...filters, page: 1, limit: 10000 });
+  return payments.map((p) => ({
+    date: p.paidAt || p.createdAt || "",
+    student: p.userName || "",
+    email: p.userEmail || "",
+    course: p.courseTitle || "",
+    gateway: p.gateway || "",
+    amount: p.amount ?? "",
+    currency: p.currency || "",
+    status: p.status || "",
+    transactionId: p.paymentId || p.orderId || "",
+  }));
+};
+
+export const exportPaymentsCsv = async (filters = {}) => {
+  const rows = await exportPaymentsRows(filters);
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const header = "Date,Student,Email,Course,Gateway,Amount,Currency,Status,Transaction ID";
-  const rows = payments.map((p) =>
-    [
-      p.paidAt || p.createdAt || "",
-      p.userName || "",
-      p.userEmail || "",
-      p.courseTitle || "",
-      p.gateway || "",
-      p.amount ?? "",
-      p.currency || "",
-      p.status || "",
-      p.paymentId || p.orderId || "",
-    ].map(esc).join(",")
+  const lines = rows.map((r) =>
+    [r.date, r.student, r.email, r.course, r.gateway, r.amount, r.currency, r.status, r.transactionId]
+      .map(esc)
+      .join(",")
   );
-  return [header, ...rows].join("\n");
+  return [header, ...lines].join("\n");
 };
 
 export const getSettings = async () => {

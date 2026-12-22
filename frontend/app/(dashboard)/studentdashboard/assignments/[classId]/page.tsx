@@ -78,7 +78,7 @@ export default function AssignmentsCoursePage() {
       <div className={styles.header}>
         <button
           className={styles.backBtn}
-          onClick={() => router.push("/assignments")}
+          onClick={() => router.push("/studentdashboard/assignments")}
         >
           <ChevronLeft size={18} />
           Back to Assignments

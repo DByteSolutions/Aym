@@ -537,7 +537,7 @@
   position: fixed;
   inset: 0;
   background: rgba(20, 14, 10, 0.55);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(12px) saturate(1.15);
   display: flex;
   align-items: center;
   justify-content: center;

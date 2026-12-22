@@ -10,7 +10,8 @@
   --live-soft: #fff1e2;
 
   background: var(--paper);
-  border-radius: 16px;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.03);
   padding: 24px;
   width: 100%;
   max-width: 100%;
@@ -84,13 +85,15 @@
 .searchInput:focus {
   outline: none;
   border-color: var(--live);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
 }
 
 .tableWrap {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid #eceef3;
+  border-radius: 16px;
   overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
 }
 
 .table {
@@ -105,17 +108,26 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #aaa;
+  color: #9aa3b2;
   padding: 14px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #eceef3;
+  background: #fafbfc;
   white-space: nowrap;
 }
 
 .table td {
   padding: 12px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #f1f3f7;
   font-size: 13px;
   vertical-align: middle;
+}
+
+.table tbody tr {
+  transition: background 0.12s ease;
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
 }
 
 .table tr:last-child td {
@@ -282,14 +294,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 9px 16px;
   border: none;
-  border-radius: 8px;
-  background: #4a5568;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff8a00, #ff6a00);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.28);
+  transition: all 0.18s ease;
 }
-.addBtn:hover { background: #2d3748; }
+.addBtn:hover { background: linear-gradient(135deg, #ff7a00, #f56000); transform: translateY(-1px); box-shadow: 0 5px 14px rgba(255, 122, 0, 0.34); }
+.addBtn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }

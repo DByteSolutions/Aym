@@ -34,7 +34,11 @@ export default function BasicInfoSection({ course, onChange }: Props) {
       <div className={styles.formRow3}>
         <label className={styles.formLabel}>
           Course Type
-          <select className={styles.formSelect} value={course.courseType} disabled>
+          <select
+            className={styles.formSelect}
+            value={course.courseType}
+            onChange={(e) => onChange({ courseType: e.target.value as Course["courseType"] })}
+          >
             <option value="paid">Paid</option>
             <option value="free">Free</option>
           </select>

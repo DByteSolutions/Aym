@@ -666,7 +666,7 @@ export default function CoursePlayerPage() {
                 <video
                   ref={videoRef}
                   className={styles.videoPlayer}
-                  src={videoSrc || currentLecture.videoUrl || "/api/video/placeholder"}
+                  src={videoSrc || currentLecture.videoUrl || ""}
                   poster={course.thumbnail}
                   onClick={togglePlay}
                 />

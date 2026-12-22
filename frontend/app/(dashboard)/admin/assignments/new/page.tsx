@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { X } from "lucide-react";
 import {
   getAdminCourses,
   createAdminAssignment,
@@ -11,7 +11,7 @@ import {
 import type { SubmissionType, AdminAssignmentStatus } from "@/app/types/AssignmentAdmin";
 import Button from "@/app/components/ui/Button";
 import sectionStyles from "@/app/components/admin/course-builder/sections/Section.module.css";
-import pageStyles from "@/app/components/admin/course-builder/CourseBuilderPage.module.css";
+import styles from "./page.module.css";
 
 const emptyForm = {
   title: "",
@@ -48,14 +48,22 @@ export default function NewAssignmentPage() {
   const selectedModule = (selectedCourse?.modules || []).find((m: any) => String(m.id || m._id) === form.moduleId);
 
   const set = <K extends keyof typeof emptyForm>(key: K, value: (typeof emptyForm)[K]) => {
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm((f) => {
+      const next = { ...f, [key]: value };
+      if (key === "courseId") {
+        next.moduleId = "";
+        next.lessonId = "";
+      } else if (key === "moduleId") {
+        next.lessonId = "";
+      }
+      return next;
+    });
     setError(null);
   };
 
   const handleSave = async () => {
     if (!form.title.trim()) return setError("Assignment title is required.");
     if (!form.courseId) return setError("Please select a course.");
-    if (!form.moduleId) return setError("Please select a module.");
     if (!form.dueDate) return setError("Please set a due date.");
 
     setSaving(true);
@@ -85,18 +93,19 @@ export default function NewAssignmentPage() {
   };
 
   return (
-    <div className={pageStyles.page}>
-      <div className={pageStyles.header}>
-        <button type="button" className={pageStyles.backBtn} onClick={() => router.back()} aria-label="Back">
-          <ArrowLeft size={16} />
-        </button>
-        <div>
-          <p className={pageStyles.eyebrow}>Assignment Management</p>
-          <h1 className={pageStyles.title}>New Assignment</h1>
+    <div className={styles.overlay} onClick={() => router.back()}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalHeader}>
+          <div>
+            <p className={styles.eyebrow}>Assignment Management</p>
+            <h1 className={styles.title}>New Assignment</h1>
+          </div>
+          <button type="button" className={styles.closeBtn} onClick={() => router.back()} aria-label="Close">
+            <X size={18} />
+          </button>
         </div>
-      </div>
 
-      <div className={sectionStyles.section} style={{ background: "#fff", border: "1px solid #f0ece5", borderRadius: 14, padding: 20 }}>
+      <div className={sectionStyles.section} style={{ background: "transparent", border: "none", borderRadius: 0, padding: "4px 24px 8px", flex: 1, overflowY: "auto" }}>
         <div className={sectionStyles.formRow}>
           <label className={sectionStyles.formLabel}>
             Assignment Title
@@ -135,6 +144,11 @@ export default function NewAssignmentPage() {
                 </option>
               ))}
             </select>
+            {selectedCourse && (selectedCourse.modules || []).length === 0 && (
+              <span className={sectionStyles.disabledNote}>
+                This course has no modules yet — add them in the course builder (Syllabus step), or leave module empty.
+              </span>
+            )}
           </label>
           <label className={sectionStyles.formLabel}>
             Lesson (optional)
@@ -230,8 +244,9 @@ export default function NewAssignmentPage() {
         </div>
 
         {error && <p style={{ color: "#e34848", fontSize: 12.5, fontWeight: 600 }}>{error}</p>}
+      </div>
 
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 8 }}>
+        <div className={styles.modalFooter}>
           <Button variant="secondary" onClick={() => router.back()}>Cancel</Button>
           <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save Assignment"}</Button>
         </div>

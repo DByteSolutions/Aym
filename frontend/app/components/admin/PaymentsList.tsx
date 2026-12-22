@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Search, Download, ShieldCheck, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, Download, ShieldCheck, Plus, ChevronDown, FileSpreadsheet, FileText } from "lucide-react";
 import {
   getAdminPayments,
   exportPaymentsCsv,
+  fetchPaymentExportRows,
   getAdminPaymentPolicies,
   createAdminPaymentPolicy,
   updateAdminPaymentPolicy,
   type AdminPayment,
   type AdminPaymentPolicy,
 } from "@/app/lib/adminApi";
+import { exportPaymentsXlsx, exportPaymentsPdf } from "@/app/lib/exportPayments";
 import StatusBadge, { getPaymentStatusVariant, formatStatusLabel } from "@/app/components/ui/StatusBadge";
+import Modal from "@/app/components/ui/Modal";
 import tableStyles from "@/app/components/ui/DataTable.module.css";
 import styles from "./CoursesList.module.css";
 
@@ -23,6 +26,36 @@ export default function PaymentsList() {
   const [editingPolicy, setEditingPolicy] = useState<Partial<AdminPaymentPolicy> | null>(null);
   const [savingPolicy, setSavingPolicy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState<string | null>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) setExportOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  const runExport = async (format: "csv" | "xlsx" | "pdf") => {
+    setExportOpen(false);
+    setExporting(format);
+    try {
+      const params = { search: search || undefined };
+      if (format === "csv") {
+        await exportPaymentsCsv(params);
+      } else {
+        const rows = await fetchPaymentExportRows(params);
+        if (format === "xlsx") await exportPaymentsXlsx(rows);
+        else await exportPaymentsPdf(rows);
+      }
+    } catch {
+      alert("Export failed. Please try again.");
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const loadData = () => {
     setLoading(true);
@@ -115,14 +148,69 @@ export default function PaymentsList() {
           </div>
           {tab === "transactions" ? (
             <>
-              <button
-                type="button"
-                className={styles.addBtn}
-                onClick={() => exportPaymentsCsv({ search: search || undefined }).catch(() => alert("Export failed"))}
-                title="Download payments as CSV"
-              >
-                <Download size={15} /> Export CSV
-              </button>
+              <div ref={exportRef} style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  className={styles.addBtn}
+                  onClick={() => setExportOpen((v) => !v)}
+                  disabled={exporting !== null}
+                  title="Export payments"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <Download size={15} />
+                  {exporting ? `Exporting ${exporting.toUpperCase()}…` : "Export"}
+                  <ChevronDown size={14} />
+                </button>
+                {exportOpen && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: "calc(100% + 6px)",
+                      background: "#fff",
+                      border: "1px solid #ece7df",
+                      borderRadius: 10,
+                      boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
+                      minWidth: 170,
+                      zIndex: 50,
+                      overflow: "hidden",
+                    }}
+                  >
+                    {(
+                      [
+                        ["csv", "CSV file", Download],
+                        ["xlsx", "Excel (.xlsx)", FileSpreadsheet],
+                        ["pdf", "PDF document", FileText],
+                      ] as const
+                    ).map(([fmt, label, Icon]) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        onClick={() => runExport(fmt)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          width: "100%",
+                          padding: "10px 14px",
+                          border: "none",
+                          background: "transparent",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          color: "#1a1a1a",
+                          cursor: "pointer",
+                          textAlign: "left",
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = "#faf6f0")}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                      >
+                        <Icon size={15} color="#ff7a00" />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className={styles.searchBox}>
                 <Search size={16} className={styles.searchIcon} />
                 <input
@@ -214,11 +302,14 @@ export default function PaymentsList() {
         </div>
       ) : (
         <div style={{ display: "grid", gap: 16 }}>
-          {editingPolicy && (
-            <div style={{ background: "#fff", border: "1px solid #ffd8b5", borderRadius: 14, padding: 18, display: "grid", gap: 12 }}>
-              <h3 style={{ margin: 0, fontSize: 16 }}>
-                {editingPolicy._id ? `Edit Policy: ${editingPolicy.name}` : "Create Payment Policy"}
-              </h3>
+          <Modal
+            isOpen={Boolean(editingPolicy)}
+            onClose={() => setEditingPolicy(null)}
+            title={editingPolicy?._id ? `Edit Policy: ${editingPolicy.name}` : "Create Payment Policy"}
+            size="lg"
+          >
+            {editingPolicy && (
+            <div style={{ display: "grid", gap: 12 }}>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
                 <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
                   Policy Name
@@ -331,7 +422,8 @@ export default function PaymentsList() {
                 </button>
               </div>
             </div>
-          )}
+            )}
+          </Modal>
 
           <div className={tableStyles.tableWrap}>
             <table className={tableStyles.table}>

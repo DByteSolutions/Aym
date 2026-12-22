@@ -50,9 +50,13 @@ export default function CartDrawer() {
             <p className={styles.emptyText}>
               Browse courses and tap &quot;Add to Cart&quot; to save them here.
             </p>
-            <button className={styles.browseBtn} onClick={closeCart}>
+            <Link
+              href="/all-courses"
+              className={styles.browseBtn}
+              onClick={closeCart}
+            >
               Browse courses
-            </button>
+            </Link>
           </div>
         ) : (
           <>

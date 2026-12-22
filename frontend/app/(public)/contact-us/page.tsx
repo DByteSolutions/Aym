@@ -121,6 +121,13 @@ const STUDIO=contact.address?{...originalStudio,addressLine1:contact.address,add
     <div className={styles.page}>
       {/* ---------------- Banner ---------------- */}
       <div className={styles.banner}>
+        <img
+          className={styles.bannerImage}
+          src="https://images.pexels.com/photos/3822724/pexels-photo-3822724.jpeg"
+          alt=""
+          aria-hidden="true"
+        />
+        <div className={styles.bannerScrim} aria-hidden="true" />
         <svg
           className={styles.bannerPattern}
           viewBox="0 0 600 200"
