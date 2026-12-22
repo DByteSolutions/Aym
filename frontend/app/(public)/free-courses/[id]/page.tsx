@@ -1,8 +1,6 @@
-import FreeCourseDetails from "@/app/components/free-courses/FreeCourseDetails";
+"use client";
 
-export function generateStaticParams() {
-  return [];
-}
+import FreeCourseDetails from "@/app/components/free-courses/FreeCourseDetails";
 
 export default function FreeCourseDetailsPage() {
   return <FreeCourseDetails />;
