@@ -60,7 +60,7 @@ export const getDashboard = async () => {
     const payment = recentPayments.find((p) =>
       String(p.course) === String(e.course) && String(p.user) === String(e.user)
     );
-    let status: "paid" | "pending" | "refunded" = "pending";
+    let status = "pending";
     if (payment?.status === "paid") status = "paid";
     if (payment?.status === "refunded") status = "refunded";
     return {
