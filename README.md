@@ -7,5 +7,5 @@ Monorepo for the AYM Yoga School learning management system.
 
 See DEPLOYMENT.md for setup and deployment notes.
  
- 
+  
  
