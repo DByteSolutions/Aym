@@ -3,7 +3,7 @@ const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   isProd: process.env.NODE_ENV === "production",
   mongoUri: process.env.MONGODB_URI,
-  clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
+  clientUrl: (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, ""),
 
   jwt: {
     secret: process.env.JWT_SECRET,
