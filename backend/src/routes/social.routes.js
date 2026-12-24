@@ -163,6 +163,7 @@ router.post("/finish", async (req, res) => {
 
 router.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
+  console.error(`[social ${req.method} ${req.originalUrl}]`, err);
   res.status(err.statusCode || 400).json({ message: err.code === 11000
     ? "Account already registered. Sign in again." : "Social sign-in unavailable. Please try again later." });
 });

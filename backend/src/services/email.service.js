@@ -12,6 +12,14 @@ const transporter = hasSmtp
     })
   : null;
 
+if (transporter) {
+  transporter.verify()
+    .then(() => console.log("✅ SMTP configured and ready"))
+    .catch((err) => console.error("❌ SMTP verification failed:", err.message));
+} else {
+  console.warn("⚠️  SMTP not configured — emails will only be logged to console");
+}
+
 export const sendMail = async ({ to, subject, html, text }) => {
   if (!transporter) {
     // Dev fallback: no SMTP configured — log instead of sending
