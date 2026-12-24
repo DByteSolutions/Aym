@@ -111,7 +111,13 @@ router.post("/email", otpRateLimit, async (req, res) => {
   if (!parsed.success) return failure(res, "Enter a valid email.");
   const { email } = parsed.data;
   const flow = await Flow.findOne({ ...live(req), profile: { $exists: true } });
-  if (!flow) return failure(res, "Social sign-in session expired. Please start over from Google.");
+  if (!flow) {
+    console.warn("[social/email] flow not found", {
+      hasCookie: Boolean(req.cookies[cookie]),
+      smtpReady: Boolean(env.smtp.host && env.smtp.user && env.smtp.pass),
+    });
+    return failure(res, "Social sign-in session expired. Please start over from Google.");
+  }
   const user = await User.findOne({ email });
   const code = String(randomInt(100000, 1000000));
   const smtpReady = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
