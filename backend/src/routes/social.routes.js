@@ -53,7 +53,7 @@ router.use((req, res, next) => {
     return res.sendStatus(403);
   next();
 });
-router.use(rateLimit({ max: 80, keyPrefix: "social" }));
+router.use(rateLimit({ max: 150, keyPrefix: "social" }));
 
 router.post("/:provider/start", async (req, res) => {
   const { provider } = req.params;

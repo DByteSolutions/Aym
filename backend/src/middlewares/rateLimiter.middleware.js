@@ -25,7 +25,7 @@ const rateLimit = ({ windowMs = 15 * 60 * 1000, max = 20, keyPrefix = "rl" } = {
   };
 
 // Stricter limits for OTP / auth endpoints
-export const authRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, keyPrefix: "auth" });
-export const otpRateLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 5, keyPrefix: "otp" });
+export const authRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 15, keyPrefix: "auth" });
+export const otpRateLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 10, keyPrefix: "otp" });
 
 export default rateLimit;
