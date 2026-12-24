@@ -17,7 +17,7 @@ import {
   countryForPhone,
 } from "../validators/auth.validator.js";
 
-const lifetime = 600000;
+const lifetime = 20 * 60 * 1000;
 const cookie = "aym_social";
 const opts = { path: "/api/v1/auth/social", httpOnly: true, secure: env.isProd, sameSite: "lax" };
 const Flow = mongoose.model("SocialFlow", new mongoose.Schema({
@@ -111,7 +111,7 @@ router.post("/email", otpRateLimit, async (req, res) => {
   if (!parsed.success) return failure(res, "Enter a valid email.");
   const { email } = parsed.data;
   const flow = await Flow.findOne({ ...live(req), profile: { $exists: true } });
-  if (!flow) return failure(res);
+  if (!flow) return failure(res, "Social sign-in session expired. Please start over from Google.");
   const user = await User.findOne({ email });
   const code = String(randomInt(100000, 1000000));
   const smtpReady = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
