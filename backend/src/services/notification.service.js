@@ -1,9 +1,265 @@
-import mongoose from "mongoose";
+import Notification from "../models/Notification.model.js";
+import User from "../models/User.model.js";
 import Meeting from "../models/Meeting.model.js";
 import Enrollment from "../models/Enrollment.model.js";
-import User from "../models/User.model.js";
 import Course from "../models/Course.model.js";
 import * as emailService from "./email.service.js";
+
+/**
+ * Create a notification for a user
+ */
+export const createNotification = async ({
+  userId,
+  type,
+  title,
+  message,
+  link,
+  expiresAt,
+  metadata,
+}) => {
+  try {
+    const notification = await Notification.create({
+      user: userId,
+      type,
+      title,
+      message,
+      link,
+      expiresAt,
+      metadata,
+    });
+    return notification;
+  } catch (error) {
+    console.error("Failed to create notification:", error);
+    throw error;
+  }
+};
+
+/**
+ * Create notifications for multiple users (bulk)
+ */
+export const createBulkNotifications = async ({
+  userIds,
+  type,
+  title,
+  message,
+  link,
+  expiresAt,
+  metadata,
+}) => {
+  try {
+    const notifications = userIds.map((userId) => ({
+      user: userId,
+      type,
+      title,
+      message,
+      link,
+      expiresAt,
+      metadata,
+    }));
+    const result = await Notification.insertMany(notifications);
+    return result;
+  } catch (error) {
+    console.error("Failed to create bulk notifications:", error);
+    throw error;
+  }
+};
+
+/**
+ * Get notifications for a user with pagination
+ */
+export const getUserNotifications = async ({
+  userId,
+  page = 1,
+  limit = 20,
+  unreadOnly = false,
+}) => {
+  try {
+    const skip = (page - 1) * limit;
+    const query = { user: userId };
+    if (unreadOnly) {
+      query.read = false;
+    }
+
+    const [notifications, total] = await Promise.all([
+      Notification.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Notification.countDocuments(query),
+    ]);
+
+    return {
+      notifications,
+      total,
+      page,
+      limit,
+      unreadCount: await Notification.countDocuments({ user: userId, read: false }),
+    };
+  } catch (error) {
+    console.error("Failed to get user notifications:", error);
+    throw error;
+  }
+};
+
+/**
+ * Mark a notification as read
+ */
+export const markAsRead = async (notificationId, userId) => {
+  try {
+    const notification = await Notification.findOneAndUpdate(
+      { _id: notificationId, user: userId },
+      { read: true },
+      { new: true }
+    );
+    if (!notification) {
+      throw new Error("Notification not found");
+    }
+    return notification;
+  } catch (error) {
+    console.error("Failed to mark notification as read:", error);
+    throw error;
+  }
+};
+
+/**
+ * Mark all notifications as read for a user
+ */
+export const markAllAsRead = async (userId) => {
+  try {
+    const result = await Notification.updateMany(
+      { user: userId, read: false },
+      { read: true }
+    );
+    return { modifiedCount: result.modifiedCount };
+  } catch (error) {
+    console.error("Failed to mark all notifications as read:", error);
+    throw error;
+  }
+};
+
+/**
+ * Delete a notification
+ */
+export const deleteNotification = async (notificationId, userId) => {
+  try {
+    const notification = await Notification.findOneAndDelete({
+      _id: notificationId,
+      user: userId,
+    });
+    if (!notification) {
+      throw new Error("Notification not found");
+    }
+    return notification;
+  } catch (error) {
+    console.error("Failed to delete notification:", error);
+    throw error;
+  }
+};
+
+/**
+ * Clear all read notifications for a user
+ */
+export const clearReadNotifications = async (userId) => {
+  try {
+    const result = await Notification.deleteMany({
+      user: userId,
+      read: true,
+    });
+    return { deletedCount: result.deletedCount };
+  } catch (error) {
+    console.error("Failed to clear read notifications:", error);
+    throw error;
+  }
+};
+
+/**
+ * Helper: Create notification from enrollment
+ */
+export const notifyEnrollment = async (userId, courseTitle, courseId) => {
+  return createNotification({
+    userId,
+    type: "course",
+    title: "Course Enrolled",
+    message: `You are now enrolled in "${courseTitle}". Start learning today!`,
+    link: `/studentdashboard/courses/${courseId}`,
+    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+  });
+};
+
+/**
+ * Helper: Create notification from payment
+ */
+export const notifyPayment = async (userId, courseTitle, amount, currency) => {
+  return createNotification({
+    userId,
+    type: "payment",
+    title: "Payment Received",
+    message: `Payment of ${currency} ${amount} received for "${courseTitle}". Your enrollment is now active.`,
+    link: `/studentdashboard/courses`,
+    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+  });
+};
+
+/**
+ * Helper: Create notification from assignment feedback
+ */
+export const notifyAssignmentFeedback = async (userId, assignmentTitle, courseTitle, score, feedback) => {
+  const message = score != null
+    ? `Your assignment "${assignmentTitle}" in "${courseTitle}" was graded. Score: ${score}.`
+    : `Your assignment "${assignmentTitle}" in "${courseTitle}" has been reviewed.`;
+  return createNotification({
+    userId,
+    type: "assignment",
+    title: "Assignment Graded",
+    message: feedback ? `${message} Feedback: ${feedback}` : message,
+    link: `/studentdashboard/assignments`,
+    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+  });
+};
+
+/**
+ * Helper: Create notification from certificate
+ */
+export const notifyCertificate = async (userId, courseTitle, certificateNumber) => {
+  return createNotification({
+    userId,
+    type: "certificate",
+    title: "Certificate Issued",
+    message: `Your certificate for "${courseTitle}" is ready to download. Certificate number: ${certificateNumber}`,
+    link: `/studentdashboard/certificates`,
+    expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
+  });
+};
+
+/**
+ * Helper: Create notification from meeting reminder
+ */
+export const notifyMeetingReminder = async (userId, meetingTitle, courseTitle, scheduledAt, joinUrl) => {
+  const when = new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  return createNotification({
+    userId,
+    type: "class",
+    title: "Class Reminder",
+    message: `"${meetingTitle}" for "${courseTitle}" starts at ${when}.`,
+    link: joinUrl,
+    expiresAt: new Date(scheduledAt.getTime() + 2 * 60 * 60 * 1000), // 2 hours after class
+  });
+};
+
+/**
+ * Helper: Create announcement notification for all students
+ */
+export const notifyAnnouncement = async (userIds, title, message, link) => {
+  return createBulkNotifications({
+    userIds,
+    type: "announcement",
+    title,
+    message,
+    link,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+  });
+};
 
 // Sends 24h and 1h reminders for upcoming meetings to enrolled students.
 // Runs on an interval from server.js; safe to run repeatedly.
@@ -39,16 +295,25 @@ export const sendDueReminders = async () => {
 
         await Promise.all(
           users.filter((u) => u.email).map((u) =>
-            emailService
-              .sendMeetingReminderEmail({
-                to: u.email,
-                name: u.name,
-                title: meeting.title,
-                courseTitle: meeting.course?.title || meeting.course?.courseName || "",
-                scheduledAt: meeting.scheduledAt,
-                joinUrl: meeting.joinUrl,
-              })
-              .catch(() => {})
+            Promise.all([
+              emailService
+                .sendMeetingReminderEmail({
+                  to: u.email,
+                  name: u.name,
+                  title: meeting.title,
+                  courseTitle: meeting.course?.title || meeting.course?.courseName || "",
+                  scheduledAt: meeting.scheduledAt,
+                  joinUrl: meeting.joinUrl,
+                })
+                .catch(() => {}),
+              notifyMeetingReminder(
+                u._id,
+                meeting.title,
+                meeting.course?.title || meeting.course?.courseName || "",
+                meeting.scheduledAt,
+                meeting.joinUrl
+              ).catch(() => {}),
+            ])
           )
         );
 

@@ -1,0 +1,13 @@
+/* AssignmentsAdminList-specific table cell helpers.
+   The page shell comes from CoursesList.module.css; the table shell from
+   DataTable.module.css. */
+
+.cellStrong {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.cellMuted {
+  color: #6b7280;
+  white-space: nowrap;
+}

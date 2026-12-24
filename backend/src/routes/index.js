@@ -13,6 +13,7 @@ import instructorRoutes from "./instructor.routes.js";
 import mediaRoutes from "./media.routes.js";
 import publicContentRoutes from "./publicContent.routes.js";
 import cmsRoutes from "./cms.routes.js";
+import notificationRoutes from "./notification.routes.js";
 
 const router = Router();
 
@@ -40,5 +41,6 @@ router.use("/recorded-classes", recordedClassRoutes);
 router.use("/instructor", instructorRoutes);
 router.use("/media", mediaRoutes);
 router.use("/content", publicContentRoutes);
+router.use("/notifications", notificationRoutes);
 
 export default router;

@@ -15,34 +15,47 @@ import {
   CalendarClock,
   Megaphone,
   Globe,
+  CreditCard,
+  Award,
+  Video,
+  Tag,
+  Clock,
+  FileText,
+  Settings,
 } from "lucide-react";
 import Link from "next/link";
 import { useCart } from "@/app/context/CartContext";
-import { logoutAndRedirect } from "@/app/lib/roleAuth";
+import { logoutAndRedirect, fetchNotifications, markNotificationAsRead, markAllNotificationsAsRead, type Notification } from "@/app/lib/roleAuth";
 import styles from "./Topbar.module.css";
 
-interface NotificationItem {
-  id: string;
-  title: string;
-  message: string;
-  time: string;
-  read: boolean;
-  type: "assignment" | "class" | "announcement" | "course";
-}
-
-
-const notificationIcon: Record<NotificationItem["type"], React.ElementType> = {
+const notificationIcon: Record<Notification["type"], React.ElementType> = {
   assignment: ClipboardCheck,
   class: CalendarClock,
   announcement: Megaphone,
   course: BookOpen,
+  payment: CreditCard,
+  certificate: Award,
+  new_content: Video,
+  recorded_class: Video,
+  promo: Tag,
+  deadline: Clock,
+  incomplete_lesson: FileText,
+  account: Settings,
 };
 
-const notificationIconColor: Record<NotificationItem["type"], string> = {
+const notificationIconColor: Record<Notification["type"], string> = {
   assignment: "#4caf50",
   class: "#2196f3",
   announcement: "#ff7a00",
   course: "#9c27b0",
+  payment: "#00bcd4",
+  certificate: "#ff9800",
+  new_content: "#795548",
+  recorded_class: "#607d8b",
+  promo: "#e91e63",
+  deadline: "#f44336",
+  incomplete_lesson: "#ff5722",
+  account: "#9e9e9e",
 };
 
 const pageTitles: [string, string][] = [
@@ -73,11 +86,22 @@ export default function Topbar({
   const { totalItems, toggleCart } = useCart();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  // Fetch notifications on mount and when dropdown opens
+  useEffect(() => {
+    async function loadNotifications() {
+      const result = await fetchNotifications({ limit: 10 });
+      if (result) {
+        setNotifications(result.notifications);
+        setUnreadCount(result.unreadCount);
+      }
+    }
+    loadNotifications();
+  }, [notifOpen]);
 
   // Close both dropdowns when clicking outside of them
   useEffect(() => {
@@ -105,14 +129,33 @@ export default function Topbar({
     await logoutAndRedirect();
   };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
+    await markAllNotificationsAsRead();
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setUnreadCount(0);
   };
 
-  const markOneAsRead = (id: string) => {
+  const markOneAsRead = async (id: string) => {
+    await markNotificationAsRead(id);
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    setUnreadCount((prev) => Math.max(0, prev - 1));
+  };
+
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return "Just now";
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString();
   };
 
   return (
@@ -182,20 +225,14 @@ export default function Topbar({
                   </div>
                 ) : (
                   notifications.map((n) => {
-                    const Icon = notificationIcon[n.type];
-                    return (
-                      <button
-                        key={n.id}
-                        className={`${styles.notifItem} ${
-                          !n.read ? styles.notifItemUnread : ""
-                        }`}
-                        onClick={() => markOneAsRead(n.id)}
-                      >
+                    const Icon = notificationIcon[n.type] || Bell;
+                    const content = (
+                      <>
                         <span
                           className={styles.notifIconWrap}
                           style={{
-                            background: `${notificationIconColor[n.type]}1a`,
-                            color: notificationIconColor[n.type],
+                            background: `${notificationIconColor[n.type] || "#999"}1a`,
+                            color: notificationIconColor[n.type] || "#999",
                           }}
                         >
                           <Icon size={16} />
@@ -205,9 +242,31 @@ export default function Topbar({
                           <span className={styles.notifMessage}>
                             {n.message}
                           </span>
-                          <span className={styles.notifTime}>{n.time}</span>
+                          <span className={styles.notifTime}>{formatTime(n.createdAt)}</span>
                         </span>
                         {!n.read && <span className={styles.notifDot} />}
+                      </>
+                    );
+                    return n.link ? (
+                      <Link
+                        key={n.id}
+                        href={n.link}
+                        className={`${styles.notifItem} ${
+                          !n.read ? styles.notifItemUnread : ""
+                        }`}
+                        onClick={() => markOneAsRead(n.id)}
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <button
+                        key={n.id}
+                        className={`${styles.notifItem} ${
+                          !n.read ? styles.notifItemUnread : ""
+                        }`}
+                        onClick={() => markOneAsRead(n.id)}
+                      >
+                        {content}
                       </button>
                     );
                   })

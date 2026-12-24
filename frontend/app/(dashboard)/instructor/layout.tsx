@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   CalendarDays,
   ClipboardList,
+  User,
   LogOut,
   X,
   Sparkles,
@@ -20,6 +21,7 @@ const navItems = [
   { label: "Dashboard", href: "/instructor", icon: LayoutDashboard },
   { label: "My Calendar", href: "/instructor/calendar", icon: CalendarDays },
   { label: "Assignments", href: "/instructor/assignments", icon: ClipboardList },
+  { label: "Profile", href: "/instructor/profile", icon: User },
 ];
 
 export default function InstructorLayout({
@@ -119,7 +121,11 @@ export default function InstructorLayout({
         </aside>
 
         <div className={styles.mainSection}>
-          <AdminTopbar onMenuClick={() => setMobileOpen(true)} rootLabel="Instructor" />
+          <AdminTopbar
+            onMenuClick={() => setMobileOpen(true)}
+            rootLabel="Instructor"
+            profileHref="/instructor/profile"
+          />
           <main className={styles.content}>{children}</main>
         </div>
       </div>

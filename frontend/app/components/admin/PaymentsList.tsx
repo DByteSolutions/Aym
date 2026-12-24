@@ -17,6 +17,7 @@ import StatusBadge, { getPaymentStatusVariant, formatStatusLabel } from "@/app/c
 import Modal from "@/app/components/ui/Modal";
 import tableStyles from "@/app/components/ui/DataTable.module.css";
 import styles from "./CoursesList.module.css";
+import payStyles from "./PaymentsList.module.css";
 
 export default function PaymentsList() {
   const [tab, setTab] = useState<"transactions" | "policies">("transactions");
@@ -120,27 +121,17 @@ export default function PaymentsList() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <div style={{ display: "flex", gap: 6 }}>
+          <div className={payStyles.tabGroup}>
             <button
               type="button"
-              className={styles.addBtn}
-              style={{
-                background: tab === "transactions" ? "#ff7a00" : "#fff",
-                color: tab === "transactions" ? "#fff" : "#374151",
-                border: "1px solid #e5e7eb",
-              }}
+              className={`${payStyles.tabBtn} ${tab === "transactions" ? payStyles.tabBtnActive : ""}`}
               onClick={() => setTab("transactions")}
             >
               Transactions
             </button>
             <button
               type="button"
-              className={styles.addBtn}
-              style={{
-                background: tab === "policies" ? "#ff7a00" : "#fff",
-                color: tab === "policies" ? "#fff" : "#374151",
-                border: "1px solid #e5e7eb",
-              }}
+              className={`${payStyles.tabBtn} ${tab === "policies" ? payStyles.tabBtnActive : ""}`}
               onClick={() => setTab("policies")}
             >
               <ShieldCheck size={15} /> Payment Policies
@@ -148,34 +139,20 @@ export default function PaymentsList() {
           </div>
           {tab === "transactions" ? (
             <>
-              <div ref={exportRef} style={{ position: "relative" }}>
+              <div ref={exportRef} className={payStyles.exportWrap}>
                 <button
                   type="button"
                   className={styles.addBtn}
                   onClick={() => setExportOpen((v) => !v)}
                   disabled={exporting !== null}
                   title="Export payments"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                 >
                   <Download size={15} />
                   {exporting ? `Exporting ${exporting.toUpperCase()}…` : "Export"}
                   <ChevronDown size={14} />
                 </button>
                 {exportOpen && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      right: 0,
-                      top: "calc(100% + 6px)",
-                      background: "#fff",
-                      border: "1px solid #ece7df",
-                      borderRadius: 10,
-                      boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
-                      minWidth: 170,
-                      zIndex: 50,
-                      overflow: "hidden",
-                    }}
-                  >
+                  <div className={payStyles.exportMenu}>
                     {(
                       [
                         ["csv", "CSV file", Download],
@@ -186,23 +163,8 @@ export default function PaymentsList() {
                       <button
                         key={fmt}
                         type="button"
+                        className={payStyles.exportItem}
                         onClick={() => runExport(fmt)}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          width: "100%",
-                          padding: "10px 14px",
-                          border: "none",
-                          background: "transparent",
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: "#1a1a1a",
-                          cursor: "pointer",
-                          textAlign: "left",
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = "#faf6f0")}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                       >
                         <Icon size={15} color="#ff7a00" />
                         {label}
@@ -270,18 +232,18 @@ export default function PaymentsList() {
             <tbody>
               {filtered.map((p: any) => (
                 <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.userName || "—"}</td>
-                  <td style={{ color: "#888" }}>{p.courseTitle || "—"}</td>
-                  <td style={{ color: "#888" }}>
+                  <td className={payStyles.cellStrong}>{p.userName || "—"}</td>
+                  <td className={payStyles.cellMuted}>{p.courseTitle || "—"}</td>
+                  <td className={payStyles.cellMuted}>
                     {p.currency || "₹"} {(p.amount || 0).toLocaleString()}
                   </td>
-                  <td style={{ color: "#6b7280", fontSize: 12 }}>
+                  <td className={payStyles.cellSmall}>
                     {p.paymentMode === "deposit" ? "Advance Deposit" : "Full Fee"}
                     {p.pricingSnapshot?.accommodationLabel ? ` · ${p.pricingSnapshot.accommodationLabel}` : ""}
                   </td>
-                  <td style={{ color: "#888" }}>{p.gateway}</td>
-                  <td style={{ color: "#888" }}>{p.paymentId || p.orderId || "—"}</td>
-                  <td style={{ color: "#888" }}>{paidOn(p)}</td>
+                  <td className={payStyles.cellMuted}>{p.gateway}</td>
+                  <td className={payStyles.cellMuted}>{p.paymentId || p.orderId || "—"}</td>
+                  <td className={payStyles.cellMuted}>{paidOn(p)}</td>
                   <td>
                     <StatusBadge label={formatStatusLabel(p.status)} variant={getPaymentStatusVariant(p.status)} />
                   </td>
@@ -309,82 +271,82 @@ export default function PaymentsList() {
             size="lg"
           >
             {editingPolicy && (
-            <div style={{ display: "grid", gap: 12 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
-                <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+            <div className={payStyles.formStack}>
+              <div className={payStyles.formGrid}>
+                <label className={payStyles.formLabel}>
                   Policy Name
                   <input
+                    className={payStyles.formInput}
                     value={editingPolicy.name || ""}
                     onChange={(e) => setEditingPolicy({ ...editingPolicy, name: e.target.value })}
-                    style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                   />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+                <label className={payStyles.formLabel}>
                   Code
                   <input
+                    className={payStyles.formInput}
                     value={editingPolicy.code || ""}
                     onChange={(e) => setEditingPolicy({ ...editingPolicy, code: e.target.value })}
-                    style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                   />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+                <label className={payStyles.formLabel}>
                   Deposit USD ($)
                   <input
+                    className={payStyles.formInput}
                     type="number"
                     value={editingPolicy.depositAmountUSD ?? 0}
                     onChange={(e) => setEditingPolicy({ ...editingPolicy, depositAmountUSD: Number(e.target.value) })}
-                    style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                   />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+                <label className={payStyles.formLabel}>
                   Deposit INR (₹)
                   <input
+                    className={payStyles.formInput}
                     type="number"
                     value={editingPolicy.depositAmountINR ?? 0}
                     onChange={(e) => setEditingPolicy({ ...editingPolicy, depositAmountINR: Number(e.target.value) })}
-                    style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                   />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+                <label className={payStyles.formLabel}>
                   PayPal Charge (USD)
                   <input
+                    className={payStyles.formInput}
                     type="number"
                     value={editingPolicy.paypalFeeUSD ?? 0}
                     onChange={(e) => setEditingPolicy({ ...editingPolicy, paypalFeeUSD: Number(e.target.value) })}
-                    style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                   />
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+                <label className={payStyles.formLabel}>
                   Verification Status
                   <select
+                    className={payStyles.formInput}
                     value={editingPolicy.verificationStatus || "needs-confirmation"}
                     onChange={(e) => setEditingPolicy({ ...editingPolicy, verificationStatus: e.target.value as any })}
-                    style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                   >
                     <option value="verified">Verified</option>
                     <option value="needs-confirmation">Needs Confirmation</option>
                   </select>
                 </label>
               </div>
-              <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+              <label className={payStyles.formLabel}>
                 Balance Due Policy
                 <input
+                  className={payStyles.formInput}
                   value={editingPolicy.balanceDuePolicy || ""}
                   onChange={(e) => setEditingPolicy({ ...editingPolicy, balanceDuePolicy: e.target.value })}
-                  style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                 />
               </label>
-              <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 600 }}>
+              <label className={payStyles.formLabel}>
                 Refund &amp; Cancellation Policy
                 <textarea
+                  className={payStyles.formInput}
                   rows={2}
                   value={editingPolicy.refundPolicy || ""}
                   onChange={(e) => setEditingPolicy({ ...editingPolicy, refundPolicy: e.target.value })}
-                  style={{ padding: "8px 10px", border: "1px solid #d1d5db", borderRadius: 8 }}
                 />
               </label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 13 }}>
-                <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <div className={payStyles.formChecks}>
+                <label className={payStyles.formCheck}>
                   <input
                     type="checkbox"
                     checked={editingPolicy.allowFullPayment !== false}
@@ -392,7 +354,7 @@ export default function PaymentsList() {
                   />
                   Allow Full Payment
                 </label>
-                <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <label className={payStyles.formCheck}>
                   <input
                     type="checkbox"
                     checked={editingPolicy.allowAdvanceDeposit !== false}
@@ -400,7 +362,7 @@ export default function PaymentsList() {
                   />
                   Allow Advance Deposit
                 </label>
-                <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <label className={payStyles.formCheck}>
                   <input
                     type="checkbox"
                     checked={Boolean(editingPolicy.applyGstAutomatically)}
@@ -409,14 +371,14 @@ export default function PaymentsList() {
                   Auto-apply GST ({editingPolicy.gstPercent ?? 5}%)
                 </label>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div className={payStyles.formActions}>
                 <button type="button" className={styles.addBtn} onClick={savePolicy} disabled={savingPolicy}>
                   {savingPolicy ? "Saving…" : "Save Policy"}
                 </button>
                 <button
                   type="button"
+                  className={payStyles.cancelBtn}
                   onClick={() => setEditingPolicy(null)}
-                  style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #d1d5db", background: "#fff", cursor: "pointer" }}
                 >
                   Cancel
                 </button>
@@ -440,15 +402,15 @@ export default function PaymentsList() {
                 {policies.map((pol) => (
                   <tr key={pol._id || pol.code}>
                     <td>
-                      <div style={{ fontWeight: 600 }}>{pol.name}</div>
-                      <div style={{ fontSize: 12, color: "#6b7280" }}>{pol.code}</div>
+                      <div className={payStyles.cellStrong}>{pol.name}</div>
+                      <div className={payStyles.cellSub}>{pol.code}</div>
                     </td>
                     <td>
                       {pol.allowAdvanceDeposit
                         ? `$${pol.depositAmountUSD} / ₹${pol.depositAmountINR.toLocaleString("en-IN")}`
                         : "Full payment only"}
                     </td>
-                    <td style={{ fontSize: 12, color: "#6b7280" }}>
+                    <td className={payStyles.cellSub}>
                       {pol.paypalFeeUSD > 0 ? `PayPal +$${pol.paypalFeeUSD} · ` : ""}
                       GST {pol.gstPercent}% ({pol.applyGstAutomatically ? "Auto" : "Manual"})
                     </td>
@@ -461,8 +423,8 @@ export default function PaymentsList() {
                     <td>
                       <button
                         type="button"
+                        className={payStyles.editBtn}
                         onClick={() => setEditingPolicy(pol)}
-                        style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #ff7a00", color: "#ff7a00", background: "#fff4e8", fontWeight: 600, cursor: "pointer" }}
                       >
                         Edit
                       </button>

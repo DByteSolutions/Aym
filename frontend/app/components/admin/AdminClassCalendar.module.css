@@ -5,19 +5,18 @@
 
 .container {
   --ink: #1a1a1a;
-  --ink-soft: #888;
+  --ink-soft: #6b7280;
   --paper: #fafaf9;
   --card: #ffffff;
-  --border: #f0ece5;
+  --border: #eceef3;
+  --input-border: #e5e7eb;
   --live: #ff7a00;
   --live-soft: #fff1e2;
   --today: #ff7a00;
   --danger: #e34848;
   --danger-soft: #fdeaea;
 
-  background: var(--paper);
-  border-radius: 16px;
-  padding: 24px;
+  padding: 24px 28px 48px;
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
@@ -26,13 +25,18 @@
 }
 
 .header {
-  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
 }
 
 .eyebrow {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--live);
   margin: 0 0 4px;
@@ -41,6 +45,8 @@
 .title {
   font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
@@ -62,46 +68,47 @@
 .navBtn {
   width: 32px;
   height: 32px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid #eceef3;
   border-radius: 8px;
-  color: #444;
+  color: #6b7280;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.15s;
   flex-shrink: 0;
 }
 
 .navBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
+  color: var(--ink);
 }
 
 .monthLabel {
   font-size: 16px;
   font-weight: 700;
+  color: var(--ink);
   flex: 1 1 auto;
   white-space: nowrap;
 }
 
 .todayBtn {
   margin-left: auto;
-  padding: 6px 14px;
+  padding: 8px 14px;
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 600;
-  color: #666;
+  color: #374151;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .todayBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
+  color: var(--ink);
 }
 
 /* Weekday + grid */
@@ -133,8 +140,9 @@
 
 .dayCell {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid #eceef3;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   min-height: 96px;
   width: 100%;
   padding: 8px;
@@ -155,7 +163,7 @@
 }
 
 .dayCellMuted {
-  background: #fbfaf7;
+  background: #fafbfc;
 }
 
 .dayCellMuted .dayNumber {
@@ -275,8 +283,9 @@
   width: 480px;
   max-width: 100%;
   max-height: 88vh;
-  background: var(--paper);
-  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid #eceef3;
+  border-radius: 14px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
   display: flex;
   flex-direction: column;
@@ -304,7 +313,7 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.08em;
   color: var(--live);
   margin: 0 0 4px;
 }
@@ -317,22 +326,23 @@
 }
 
 .closeBtn {
-  width: 30px;
-  height: 30px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  color: #666;
+  border: 1px solid #eceef3;
+  border-radius: 8px;
+  color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
+  transition: all 0.15s;
 }
 
 .closeBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
+  color: var(--ink);
 }
 
 .modalBody {
@@ -352,8 +362,8 @@
 
 .existingCard {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid #eceef3;
+  border-radius: 14px;
   padding: 12px 14px;
 }
 
@@ -372,21 +382,22 @@
   font-weight: 700;
   color: #b35900;
   background: var(--live-soft);
-  padding: 3px 9px;
-  border-radius: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .deleteBtn {
-  width: 26px;
-  height: 26px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--card);
+  border: 1px solid #eceef3;
   border-radius: 8px;
   color: var(--danger);
   cursor: pointer;
+  transition: all 0.15s;
 }
 
 .deleteBtn:hover {
@@ -434,8 +445,8 @@
 /* Form */
 .formCard {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid #eceef3;
+  border-radius: 14px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -466,10 +477,10 @@
 .formTextarea {
   font-family: inherit;
   font-size: 13px;
-  padding: 9px 11px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--paper);
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--card);
   color: var(--ink);
   width: 100%;
 }
@@ -478,7 +489,7 @@
 .formTextarea:focus {
   outline: none;
   border-color: var(--live);
-  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
 }
 
 .formTextarea {
@@ -505,61 +516,53 @@
 }
 
 .cancelBtn {
-  padding: 9px 16px;
-  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border: 1px solid #e5e7eb;
   background: var(--card);
-  color: #666;
-  font-size: 12.5px;
-  font-weight: 700;
-  border-radius: 8px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
   cursor: pointer;
 }
 
 .cancelBtn:hover {
-  border-color: #ccc;
+  background: #f6f7f9;
+  color: var(--ink);
 }
 
 .saveBtn {
   padding: 9px 18px;
   border: none;
-  background: var(--live);
+  background: linear-gradient(135deg, #ff9a3d, #ff7a00);
   color: #fff;
-  font-size: 12.5px;
-  font-weight: 700;
-  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.22);
 }
 
 .saveBtn:hover {
-  background: #e56e00;
+  background: linear-gradient(135deg, #ff8a00, #f56000);
 }
 
 /* ============ RESPONSIVE ============ */
 
 @media (max-width: 1024px) {
-  .container { padding: 20px; }
+  .container { padding: 20px 24px 40px; }
 }
 
 @media (max-width: 768px) {
   .container { padding: 16px; }
+  .header { flex-direction: column; align-items: stretch; gap: 12px; }
   .dayCell { min-height: 84px; padding: 6px; }
   .eventChip { font-size: 9.5px; }
   .monthLabel { font-size: 15px; }
   .modal { max-height: 92vh; }
-}
-
-@media (max-width: 640px) {
-  .monthNav { gap: 8px; }
-  .todayBtn { margin-left: 0; order: 1; }
-  .monthLabel { order: 0; flex: 1 1 100%; text-align: center; }
-  .navBtn { order: -1; }
   .formRow2 { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 600px) {
-  .container { padding: 12px; border-radius: 12px; }
-  .weekdayCell { font-size: 9px; }
-  .monthLabel { font-size: 14px; }
+  /* Compact calendar: hide full event lists, show dots instead */
+  .weekdayCell { font-size: 10px; }
   .grid, .weekdayRow { gap: 4px; }
   .dayCell { min-height: 72px; gap: 4px; padding: 4px; }
   .dayNumber { font-size: 11px; }
@@ -569,24 +572,22 @@
   .modal {
     width: 100%;
     max-height: 92vh;
-    border-radius: 16px 16px 0 0;
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
+  .container { padding: 12px; }
+  .monthNav { gap: 8px; flex-wrap: wrap; }
+  .todayBtn { margin-left: 0; order: 1; }
+  .monthLabel { order: 0; flex: 1 1 100%; text-align: center; font-size: 14px; }
+  .navBtn { order: -1; }
   .grid, .weekdayRow { gap: 3px; }
-  .dayCell { min-height: 56px; border-radius: 8px; padding: 3px; }
+  .dayCell { min-height: 56px; border-radius: 10px; padding: 3px; }
   .todayPill { display: none; }
   .navBtn { width: 28px; height: 28px; }
   .todayBtn { padding: 5px 10px; font-size: 11px; }
   .modalHeader { padding: 16px 16px 12px; }
   .modalBody { padding: 14px 16px 18px; }
-}
-
-@media (max-width: 340px) {
-  .container { padding: 8px; }
-  .grid, .weekdayRow { gap: 2px; }
-  .dayCell { min-height: 48px; border-radius: 6px; }
-  .dayNumber { font-size: 10px; }
-  .monthLabel { font-size: 12px; }
 }

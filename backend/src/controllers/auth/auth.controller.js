@@ -5,7 +5,7 @@ import RevokedAccess from "../../models/RevokedAccess.model.js";
 import { signToken, verifyToken, hashToken } from "../../utils/generateToken.js";
 import env from "../../config/env.js";
 import * as authService from "../../services/auth.service.js";
-import { sendMail, sendOtpEmail } from "../../services/email.service.js";
+import { sendMail, sendOtpEmail, sendWelcomeEmail } from "../../services/email.service.js";
 
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days access token
 const REFRESH_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // 30 days refresh token
@@ -77,6 +77,14 @@ export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const user = await authService.loginUser(email, password);
   await setAuthCookie(res, user);
+
+  // Send welcome email on first login or if it's been > 24 hours since last login
+  const shouldSendWelcome = !user.lastLoginAt ||
+    (Date.now() - new Date(user.lastLoginAt).getTime()) > 24 * 60 * 60 * 1000;
+  if (shouldSendWelcome) {
+    sendWelcomeEmail(user.email, user.name).catch(() => {});
+  }
+
   ApiResponse.success(res, {
     message: "Logged in successfully",
     data: { user: user.toPublicJSON() },

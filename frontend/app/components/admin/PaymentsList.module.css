@@ -1,0 +1,193 @@
+/* PaymentsList-specific styles. The page shell (container/header/search)
+   and the shared table shell come from CoursesList.module.css and
+   DataTable.module.css respectively. */
+
+/* ---- Table cell helpers ---- */
+
+.cellStrong {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.cellMuted {
+  color: #6b7280;
+}
+
+.cellSub {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.cellSmall {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* ---- Header tab switcher ---- */
+
+.tabGroup {
+  display: flex;
+  gap: 6px;
+}
+
+.tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.tabBtn:hover {
+  background: #f6f7f9;
+  color: #1a1a1a;
+}
+
+.tabBtnActive {
+  background: linear-gradient(135deg, #ff9a3d, #ff7a00);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.22);
+}
+
+.tabBtnActive:hover {
+  background: linear-gradient(135deg, #ff8a00, #f56000);
+  color: #fff;
+}
+
+/* ---- Export dropdown ---- */
+
+.exportWrap {
+  position: relative;
+}
+
+.exportMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: #fff;
+  border: 1px solid #eceef3;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.12);
+  min-width: 170px;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.exportItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.exportItem:hover {
+  background: #fafbfc;
+}
+
+/* ---- Policy editor form ---- */
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.formStack {
+  display: grid;
+  gap: 12px;
+}
+
+.formLabel {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.formInput {
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #1a1a1a;
+  background: #fff;
+  width: 100%;
+}
+
+.formInput:focus {
+  outline: none;
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
+}
+
+.formChecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.formCheck {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.formActions {
+  display: flex;
+  gap: 8px;
+}
+
+.cancelBtn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cancelBtn:hover {
+  background: #f6f7f9;
+  color: #1a1a1a;
+}
+
+.editBtn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #ff7a00;
+  color: #ff7a00;
+  background: #fff4e8;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.editBtn:hover {
+  background: #ffe6cc;
+}

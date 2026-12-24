@@ -1,13 +1,13 @@
 .overlay {
   position: fixed;
-  backdrop-filter: blur(12px) saturate(1.15);
-  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   inset: 0;
-  background: rgba(20, 18, 14, 0.45);
+  background: rgba(15, 23, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
   z-index: 100;
   animation: fadeIn 0.15s ease-out;
 }
@@ -19,21 +19,21 @@
 
 .modal {
   --ink: #1a1a1a;
-  --ink-soft: #888;
-  --paper: #fafaf9;
+  --ink-soft: #6b7280;
+  --paper: #fafbfc;
   --card: #ffffff;
-  --border: #f0ece5;
+  --border: #eceef3;
   --live: #ff7a00;
-  --live-soft: #fff1e2;
+  --live-soft: #fff4e8;
   --purple: #7c3aed;
   --purple-soft: #f2ecfd;
 
   width: 600px;
   max-width: 100%;
   max-height: 90vh;
-  background: var(--paper);
+  background: var(--card);
   border-radius: 16px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 20px 50px rgba(16, 24, 40, 0.18);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -53,7 +53,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 20px 20px 16px;
+  padding: 18px 20px;
   border-bottom: 1px solid var(--border);
   gap: 12px;
   flex-shrink: 0;
@@ -67,12 +67,12 @@
 }
 
 .avatarLarge {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--live-soft);
-  color: #b35900;
-  font-size: 15px;
+  color: #d96a00;
+  font-size: 14px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -89,7 +89,7 @@
 }
 
 .instructorName {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   margin: 0;
   word-break: break-word;
@@ -98,16 +98,16 @@
 .typeBadge {
   display: inline-flex;
   align-items: center;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
   white-space: nowrap;
 }
 
 .typeFullTime {
   background: var(--live-soft);
-  color: #b35900;
+  color: #d96a00;
 }
 
 .typeGuest {
@@ -131,36 +131,36 @@
 }
 
 .closeBtn {
-  width: 30px;
-  height: 30px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 50%;
-  color: #666;
+  border-radius: 8px;
+  color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .closeBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
 }
 
 .modalBody {
-  padding: 16px 20px 22px;
+  padding: 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .sectionTitle {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0 0 10px;
+  color: var(--ink);
 }
 
 .specTagsLarge {
@@ -172,10 +172,11 @@
 .specTagLarge {
   font-size: 12px;
   font-weight: 600;
-  color: #b35900;
+  color: #d96a00;
   background: var(--live-soft);
-  padding: 5px 12px;
-  border-radius: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .bioText {
@@ -235,7 +236,7 @@
 .classDateDay {
   font-size: 15px;
   font-weight: 700;
-  color: #b35900;
+  color: #d96a00;
   line-height: 1;
 }
 
@@ -243,7 +244,7 @@
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #b35900;
+  color: #d96a00;
   margin-top: 2px;
 }
 
@@ -270,15 +271,15 @@
 }
 
 .liveTag {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  color: var(--live);
+  color: #d96a00;
   background: var(--live-soft);
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
   flex-shrink: 0;
   white-space: nowrap;
 }

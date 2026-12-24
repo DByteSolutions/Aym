@@ -6,6 +6,7 @@ import Course from "../models/Course.model.js";
 import User from "../models/User.model.js";
 import * as emailService from "./email.service.js";
 import ApiError from "../utils/ApiError.js";
+import { notifyAssignmentFeedback } from "./notification.service.js";
 
 const toAssignmentJSON = (doc) => {
   const o = typeof doc.toObject === "function" ? doc.toObject() : doc;
@@ -251,6 +252,14 @@ export const reviewSubmission = async (id, { score, grade, feedback, revisionRea
         })
         .catch(() => {});
     }
+    // Create in-app notification
+    await notifyAssignmentFeedback(
+      s.student,
+      assignment?.title || "your assignment",
+      course?.title || course?.courseName || "your course",
+      s.score ?? null,
+      s.instructorFeedback || s.revisionReason || ""
+    );
   } catch {
     // ignore email errors
   }

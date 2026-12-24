@@ -2,10 +2,10 @@
 
 .container {
   --ink: #1a1a1a;
-  --ink-soft: #888;
+  --ink-soft: #6b7280;
   --paper: #fafaf9;
   --card: #ffffff;
-  --border: #f0ece5;
+  --border: #eceef3;
   --live: #ff7a00;
   --live-soft: #fff1e2;
   --green: #2f9e44;
@@ -13,10 +13,7 @@
   --danger: #e34848;
   --danger-soft: #fdeaea;
 
-  background: var(--paper);
-  border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.03);
-  padding: 24px;
+  padding: 24px 28px 48px;
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
@@ -30,13 +27,13 @@
   align-items: flex-end;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .eyebrow {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--live);
   margin: 0 0 4px;
@@ -45,6 +42,8 @@
 .title {
   font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
@@ -71,7 +70,7 @@
 .searchInput {
   width: 100%;
   padding: 10px 12px 10px 36px;
-  border: 1px solid var(--border);
+  border: 1px solid #e5e7eb;
   border-radius: 10px;
   background: var(--card);
   font-size: 13px;
@@ -88,9 +87,9 @@
 .tableWrap {
   background: var(--card);
   border: 1px solid #eceef3;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow-x: auto;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .table {
@@ -104,18 +103,19 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.05em;
   color: #9aa3b2;
-  padding: 14px 16px;
+  padding: 11px 16px;
   border-bottom: 1px solid #eceef3;
   background: #fafbfc;
   white-space: nowrap;
 }
 
 .table td {
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid #f1f3f7;
   font-size: 13px;
+  color: #3c414b;
   vertical-align: middle;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .table tbody tr:hover {
-  background: #f8fafc;
+  background: #fafbfc;
 }
 
 .table tr:last-child td {
@@ -137,6 +137,13 @@
   gap: 10px;
   font-weight: 600;
   white-space: nowrap;
+  min-width: 0;
+}
+
+.studentCell > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .avatar {
@@ -173,10 +180,11 @@
 .statusBadge {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 10px;
-  border-radius: 10px;
+  border-radius: 999px;
   white-space: nowrap;
 }
 
@@ -201,22 +209,22 @@
 }
 
 .iconBtn {
-  width: 30px;
-  height: 30px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--paper);
-  border: 1px solid var(--border);
+  background: var(--card);
+  border: 1px solid #eceef3;
   border-radius: 8px;
-  color: #666;
+  color: #6b7280;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .iconBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
+  color: var(--ink);
 }
 
 .iconBtnDanger:hover {
@@ -240,8 +248,9 @@
 
 .mobileCard {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid #eceef3;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   padding: 14px;
 }
 
@@ -300,6 +309,7 @@
   width: 360px;
   max-width: 100%;
   background: var(--card);
+  border: 1px solid #eceef3;
   border-radius: 14px;
   padding: 20px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
@@ -325,13 +335,13 @@
 }
 
 .cancelBtn {
-  padding: 9px 16px;
-  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border: 1px solid #e5e7eb;
   background: var(--card);
-  color: #666;
-  font-size: 12.5px;
-  font-weight: 700;
-  border-radius: 8px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -357,26 +367,20 @@
 /* ============ RESPONSIVE ============ */
 
 @media (max-width: 1024px) {
-  .container { padding: 20px; }
-}
-
-@media (max-width: 900px) {
-  .header { align-items: stretch; }
-  .searchBox { flex: 1 1 100%; min-width: 0; }
+  .container { padding: 20px 24px 40px; }
 }
 
 @media (max-width: 768px) {
   .container { padding: 16px; }
+  .header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .searchBox { flex: 1 1 100%; min-width: 0; }
   .tableWrap { display: none; }
   .mobileList { display: flex; }
 }
 
 @media (max-width: 480px) {
-  .container { padding: 12px; border-radius: 12px; }
+  .container { padding: 12px; }
   .title { font-size: 18px; }
-}
-
-@media (max-width: 360px) {
   .mobileCardTop { flex-direction: column; align-items: stretch; }
   .mobileActions { justify-content: flex-end; }
 }

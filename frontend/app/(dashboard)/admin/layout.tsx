@@ -13,6 +13,7 @@ import {
   ClipboardList,
   CalendarDays,
   Settings,
+  User,
   LogOut,
   X,
   Globe,
@@ -190,6 +191,11 @@ export default function AdminLayout({
               </details>
 
               <NavLink
+                item={{ label: "Profile", href: "/admin/profile", icon: User }}
+                pathname={pathname}
+                onNavigate={closeMobile}
+              />
+              <NavLink
                 item={{ label: "Settings", href: "/admin/settings", icon: Settings }}
                 pathname={pathname}
                 onNavigate={closeMobile}
@@ -210,7 +216,10 @@ export default function AdminLayout({
         </aside>
 
         <div className={styles.mainSection}>
-          <AdminTopbar onMenuClick={() => setMobileOpen(true)} />
+          <AdminTopbar
+            onMenuClick={() => setMobileOpen(true)}
+            settingsHref="/admin/settings"
+          />
           <main className={styles.content}>{children}</main>
         </div>
       </div>

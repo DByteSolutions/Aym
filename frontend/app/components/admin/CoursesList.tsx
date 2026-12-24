@@ -172,7 +172,7 @@ export default function CoursesList({ courseType }: Props) {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <button type="button" className={styles.iconBtn} style={{ width: "auto", padding: "0 14px", gap: 6, display: "flex", color: "#ff7a00", borderColor: "#ff7a00" }} onClick={() => router.push(`${basePath}/new`)}>
+          <button type="button" className={styles.addBtn} onClick={() => router.push(`${basePath}/new`)}>
             <Plus size={16} /> {newLabel}
           </button>
         </div>

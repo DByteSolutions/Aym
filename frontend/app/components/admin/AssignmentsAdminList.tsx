@@ -13,6 +13,7 @@ import StatusBadge, { formatStatusLabel } from "@/app/components/ui/StatusBadge"
 import ConfirmDialog from "@/app/components/ui/ConfirmDialog";
 import tableStyles from "@/app/components/ui/DataTable.module.css";
 import styles from "./CoursesList.module.css";
+import listStyles from "./AssignmentsAdminList.module.css";
 
 export default function AssignmentsAdminList() {
   const router = useRouter();
@@ -79,8 +80,7 @@ export default function AssignmentsAdminList() {
           </div>
           <button
             type="button"
-            className={styles.iconBtn}
-            style={{ width: "auto", padding: "0 14px", gap: 6, display: "flex", color: "#ff7a00", borderColor: "#ff7a00" }}
+            className={styles.addBtn}
             onClick={() => router.push("/admin/assignments/new")}
           >
             <Plus size={16} /> Add Assignment
@@ -111,16 +111,16 @@ export default function AssignmentsAdminList() {
               const stats = a.stats;
               return (
                 <tr key={a.id}>
-                  <td style={{ fontWeight: 600 }}>{a.title}</td>
-                  <td style={{ color: "#888" }}>{a.courseTitle || "—"}</td>
-                  <td style={{ color: "#888" }}>{a.moduleTitle || "—"}</td>
-                  <td style={{ color: "#888" }}>{stats?.totalStudents ?? "—"}</td>
-                  <td style={{ color: "#888" }}>{stats?.submitted ?? 0}</td>
-                  <td style={{ color: "#888" }}>{stats?.pending ?? "—"}</td>
-                  <td style={{ color: "#888" }}>{stats?.underReview ?? 0}</td>
-                  <td style={{ color: "#888" }}>{stats?.revisionRequired ?? 0}</td>
-                  <td style={{ color: "#888" }}>{stats?.avgScore ?? "—"}</td>
-                  <td style={{ color: "#888" }}>
+                  <td className={listStyles.cellStrong}>{a.title}</td>
+                  <td className={listStyles.cellMuted}>{a.courseTitle || "—"}</td>
+                  <td className={listStyles.cellMuted}>{a.moduleTitle || "—"}</td>
+                  <td className={listStyles.cellMuted}>{stats?.totalStudents ?? "—"}</td>
+                  <td className={listStyles.cellMuted}>{stats?.submitted ?? 0}</td>
+                  <td className={listStyles.cellMuted}>{stats?.pending ?? "—"}</td>
+                  <td className={listStyles.cellMuted}>{stats?.underReview ?? 0}</td>
+                  <td className={listStyles.cellMuted}>{stats?.revisionRequired ?? 0}</td>
+                  <td className={listStyles.cellMuted}>{stats?.avgScore ?? "—"}</td>
+                  <td className={listStyles.cellMuted}>
                     {a.dueDate ? new Date(a.dueDate).toLocaleDateString("en-IN") : "—"}
                   </td>
                   <td>

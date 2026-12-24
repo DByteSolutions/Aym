@@ -6,10 +6,16 @@ import User from "../models/User.model.js";
 import env from "../config/env.js";
 import { hashToken } from "../utils/generateToken.js";
 import { authorization, identity, random } from "../services/social.service.js";
-import { sendMail } from "../services/email.service.js";
+import { sendMail, sendWelcomeEmail } from "../services/email.service.js";
 import { setAuthCookie } from "../controllers/auth/auth.controller.js";
 import rateLimit, { otpRateLimit } from "../middlewares/rateLimiter.middleware.js";
-import { signupSchema, sendOtpSchema } from "../validators/auth.validator.js";
+import {
+  signupSchema,
+  sendOtpSchema,
+  normalizePhone,
+  isAnyValidPhone,
+  countryForPhone,
+} from "../validators/auth.validator.js";
 
 const lifetime = 600000;
 const cookie = "aym_social";
@@ -28,7 +34,17 @@ const live = req => ({
 const digest = (id, code) => createHmac("sha256", env.jwt.secret).update(id + ":" + code).digest("hex");
 const profileSchema = z.object({
   name: signupSchema.shape.name, phone: signupSchema.shape.phone,
+  country: z.string().trim().min(2).max(8).optional(),
+  postalCode: z.string().trim().max(12).optional(),
   dob: z.iso.date().optional().or(z.literal("")),
+  password: signupSchema.shape.password,
+  confirmPassword: z.string().min(1, "Confirm your password"),
+}).refine((d) => isAnyValidPhone(d.phone), {
+  message: "Enter a valid phone number (Indian mobile or +country code)",
+  path: ["phone"],
+}).refine((d) => d.password === d.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
 router.use((req, res, next) => {
@@ -64,6 +80,14 @@ router.get("/:provider/callback", async (req, res) => {
     if (user) {
       if (!user.isActive || user.role !== "user") return back("unavailable");
       await setAuthCookie(res, user);
+
+      // Send welcome email on first login or if it's been > 24 hours since last login
+      const shouldSendWelcome = !user.lastLoginAt ||
+        (Date.now() - new Date(user.lastLoginAt).getTime()) > 24 * 60 * 60 * 1000;
+      if (shouldSendWelcome) {
+        sendWelcomeEmail(user.email, user.name).catch(() => {});
+      }
+
       return res.redirect(env.clientUrl + "/studentdashboard");
     }
     const key = random();
@@ -123,9 +147,15 @@ router.post("/finish", async (req, res) => {
     }, { $push: { identities: account }, $set: { isEmailVerified: true } }, { returnDocument: "after" });
     if (!user) return failure(res, "This account cannot be linked. Use your existing login.");
   } else {
-    user = await User.create({ ...details.data, dob: details.data.dob || undefined, email,
+    const phone = normalizePhone(details.data.phone);
+    const { password, confirmPassword, ...profileData } = details.data;
+    user = await User.create({ ...profileData, phone, country: details.data.country || countryForPhone(phone),
+      postalCode: details.data.postalCode || undefined,
+      dob: details.data.dob || undefined, ...(password ? { password } : {}), email,
       avatar: profile.avatar?.startsWith("https://") ? profile.avatar : "",
       role: "user", isEmailVerified: true, identities: [account] });
+    // Send welcome email for new social signup
+    sendWelcomeEmail(user.email, user.name).catch(() => {});
   }
   await setAuthCookie(res, user);
   res.clearCookie(cookie, opts).json({ success: true });

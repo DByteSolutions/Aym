@@ -22,6 +22,19 @@ const userSchema = new mongoose.Schema(
       required: [true, "Phone number is required"],
       trim: true,
     },
+    // "IN" = India, "INT" = international (outside India). Drives currency pricing.
+    country: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      maxlength: 8,
+    },
+    // Postal code / PIN code (optional). 6 digits for India, varies internationally.
+    postalCode: {
+      type: String,
+      trim: true,
+      maxlength: 12,
+    },
     dob: {
       type: Date,
     },
@@ -108,6 +121,8 @@ userSchema.methods.toPublicJSON = function () {
     name: this.name,
     email: this.email,
     phone: this.phone,
+    country: this.country || null,
+    postalCode: this.postalCode || null,
     role: this.role,
     avatar: this.avatar,
     bio: this.bio || "",

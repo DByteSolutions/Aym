@@ -1,8 +1,9 @@
 .moduleCard {
-  border: 1px solid #f0ece5;
-  border-radius: 12px;
-  background: #fafaf9;
+  border: 1px solid #eceef3;
+  border-radius: 14px;
+  background: #fafbfc;
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .moduleHeader {
@@ -11,15 +12,15 @@
   gap: 10px;
   padding: 12px 14px;
   background: #fff;
-  border-bottom: 1px solid #f0ece5;
+  border-bottom: 1px solid #eceef3;
 }
 
 .moduleNumber {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #fff1e2;
-  color: #b35900;
+  background: #fff4e8;
+  color: #d96a00;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,8 +55,8 @@
   align-items: flex-start;
   gap: 8px;
   background: #fff;
-  border: 1px solid #f0ece5;
-  border-radius: 8px;
+  border: 1px solid #eceef3;
+  border-radius: 10px;
   padding: 10px;
 }
 
@@ -81,12 +82,12 @@
 
 .quizQuestionCard {
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 10px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #fafafa;
+  background: #fafbfc;
 }
 
 .quizQuestionHeader {
@@ -108,6 +109,6 @@
 }
 
 .quizOptionRow input[type="radio"] {
-  accent-color: #7c3aed;
+  accent-color: #ff7a00;
   flex-shrink: 0;
 }

@@ -1,13 +1,14 @@
 .section {
   --ink: #1a1a1a;
-  --ink-soft: #888;
-  --paper: #fafaf9;
+  --ink-soft: #6b7280;
+  --paper: #fafbfc;
   --card: #ffffff;
-  --border: #f0ece5;
+  --border: #eceef3;
+  --input-border: #e5e7eb;
   --live: #ff7a00;
-  --live-soft: #fff1e2;
-  --danger: #e34848;
-  --danger-soft: #fdeaea;
+  --live-soft: #fff4e8;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
 
   display: flex;
   flex-direction: column;
@@ -17,9 +18,10 @@
 }
 
 .sectionTitle {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0;
+  color: var(--ink);
 }
 
 .sectionHint {
@@ -36,13 +38,13 @@
 .formRow2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 
 .formRow3 {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 
 .formLabel {
@@ -51,7 +53,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #555;
+  color: #4b5563;
 }
 
 .formInput,
@@ -59,9 +61,9 @@
 .formSelect {
   font-family: inherit;
   font-size: 13px;
-  padding: 9px 11px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
   background: var(--card);
   color: var(--ink);
   width: 100%;
@@ -72,6 +74,7 @@
 .formSelect:focus {
   outline: none;
   border-color: var(--live);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
 }
 
 .formTextarea {
@@ -81,8 +84,8 @@
 
 .repeatCard {
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px;
+  border-radius: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -108,22 +111,21 @@
 }
 
 .iconBtn {
-  width: 28px;
-  height: 28px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  color: #666;
+  border-radius: 8px;
+  color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .iconBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
 }
 
 .iconBtnDanger:hover {
@@ -147,9 +149,9 @@
   border: 1px dashed var(--live);
   background: var(--live-soft);
   color: var(--live);
-  font-size: 12.5px;
-  font-weight: 700;
-  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -175,20 +177,21 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 4px;
+  padding: 4px 10px;
   background: var(--live-soft);
-  color: #b35900;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
+  color: #d96a00;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .chip button {
   display: flex;
   background: none;
   border: none;
-  color: #b35900;
+  color: #d96a00;
   cursor: pointer;
   padding: 0;
 }
@@ -202,6 +205,6 @@
   padding: 10px 12px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .formRow2, .formRow3 { grid-template-columns: 1fr; }
 }

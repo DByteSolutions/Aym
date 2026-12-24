@@ -2,6 +2,7 @@ import crypto from "crypto";
 import Certificate from "../models/Certificate.model.js";
 import Enrollment from "../models/Enrollment.model.js";
 import ApiError from "../utils/ApiError.js";
+import { notifyCertificate } from "./notification.service.js";
 
 const toJSON = (doc) => {
   const o = typeof doc.toObject === "function" ? doc.toObject() : doc;
@@ -38,7 +39,7 @@ export const issueForEnrollment = async (enrollment) => {
     certificateNumber: `AYM-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
   });
 
-  // Fire-and-forget certificate email
+  // Fire-and-forget certificate email and notification
   try {
     const [user, course] = await Promise.all([
       (await import("../models/User.model.js")).default.findById(enrollment.user).select("name email").lean(),
@@ -53,6 +54,12 @@ export const issueForEnrollment = async (enrollment) => {
         certificateNumber: cert.certificateNumber,
       }).catch(() => {});
     }
+    // Create in-app notification
+    await notifyCertificate(
+      enrollment.user,
+      course?.title || course?.courseName || "your course",
+      cert.certificateNumber
+    ).catch(() => {});
   } catch {
     // ignore email errors
   }

@@ -1,13 +1,13 @@
 .overlay {
   position: fixed;
-  backdrop-filter: blur(12px) saturate(1.15);
-  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   inset: 0;
-  background: rgba(20, 18, 14, 0.45);
+  background: rgba(15, 23, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
   z-index: 100;
   animation: fadeIn 0.15s ease-out;
 }
@@ -19,21 +19,21 @@
 
 .modal {
   --ink: #1a1a1a;
-  --ink-soft: #888;
-  --paper: #fafaf9;
+  --ink-soft: #6b7280;
+  --paper: #fafbfc;
   --card: #ffffff;
-  --border: #f0ece5;
+  --border: #eceef3;
   --live: #ff7a00;
-  --live-soft: #fff1e2;
+  --live-soft: #fff4e8;
   --green: #2f9e44;
   --green-soft: #eaf7ee;
 
   width: 640px;
   max-width: 100%;
   max-height: 90vh;
-  background: var(--paper);
+  background: var(--card);
   border-radius: 16px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 20px 50px rgba(16, 24, 40, 0.18);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -53,7 +53,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 20px 20px 16px;
+  padding: 18px 20px;
   border-bottom: 1px solid var(--border);
   gap: 12px;
   flex-shrink: 0;
@@ -67,12 +67,12 @@
 }
 
 .avatarLarge {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--live-soft);
-  color: #b35900;
-  font-size: 15px;
+  color: #d96a00;
+  font-size: 14px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -81,7 +81,7 @@
 }
 
 .studentName {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   margin: 0 0 6px;
   word-break: break-word;
@@ -103,22 +103,21 @@
 }
 
 .closeBtn {
-  width: 30px;
-  height: 30px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 50%;
-  color: #666;
+  border-radius: 8px;
+  color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .closeBtn:hover {
-  border-color: var(--live);
-  color: var(--live);
+  background: #f6f7f9;
 }
 
 .summaryRow {
@@ -136,6 +135,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -152,12 +152,12 @@
 }
 
 .modalBody {
-  padding: 16px 20px 22px;
+  padding: 20px;
   overflow-y: auto;
 }
 
 .sectionTitle {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0 0 12px;
   color: var(--ink);
@@ -166,7 +166,7 @@
 .coursesGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 16px;
 }
 
 .courseCard {
@@ -174,6 +174,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -189,10 +190,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .badgeCompleted {
@@ -202,7 +204,7 @@
 
 .badgeProgress {
   background: var(--live-soft);
-  color: #b35900;
+  color: #d96a00;
 }
 
 .courseAmount {
@@ -239,7 +241,7 @@
 .progressTrack {
   flex: 1;
   height: 6px;
-  background: #f0ece5;
+  background: #eef1f5;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -282,15 +284,15 @@
   padding: 9px;
   border: 1.5px dashed var(--live);
   background: var(--live-soft);
-  color: #b35900;
+  color: #d96a00;
   font-size: 12px;
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
 .uploadBtn:hover {
-  background: #ffe6cc;
+  background: #ffe3c2;
 }
 
 .uploadBtn:disabled {
@@ -327,7 +329,7 @@
   color: #666;
   font-size: 11px;
   font-weight: 700;
-  border-radius: 7px;
+  border-radius: 10px;
   cursor: pointer;
 }
 

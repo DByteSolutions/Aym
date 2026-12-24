@@ -1,12 +1,13 @@
 .container {
-  padding: 20px;
+  padding: 0;
 }
 
 .title {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: #1a1a1a;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 
 .tabs {
@@ -27,7 +28,7 @@
   border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: #777;
+  color: #6b7280;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -56,7 +57,7 @@
 }
 
 .empty {
-  color: #999;
+  color: #6b7280;
   font-size: 14px;
   padding: 20px 0;
 }
@@ -139,7 +140,7 @@
 
 .activityTime {
   margin-left: auto;
-  color: #999;
+  color: #6b7280;
   font-size: 12px;
   flex-shrink: 0;
 }

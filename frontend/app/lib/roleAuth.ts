@@ -69,11 +69,24 @@ export interface AuthUser {
   name: string;
   email: string;
   phone: string;
+  country?: string | null;
+  postalCode?: string | null;
   role: Role;
   avatar?: string;
   bio?: string;
   dob?: string | null;
   createdAt?: string;
+}
+
+export interface Notification {
+  id: string;
+  type: "assignment" | "class" | "announcement" | "course" | "payment" | "certificate" | "new_content" | "recorded_class" | "promo" | "deadline" | "incomplete_lesson" | "account";
+  title: string;
+  message: string;
+  link?: string;
+  read: boolean;
+  createdAt: string;
+  expiresAt?: string;
 }
 
 // Where to redirect after login, based on the user's role.
@@ -128,4 +141,44 @@ export async function logoutAndRedirect() {
 
   // A hard navigation clears the Next.js client cache and all in-memory state
   window.location.replace("/auth/login");
+}
+
+/* ---------------- notification helpers ---------------- */
+export async function fetchNotifications(params?: { page?: number; limit?: number; unreadOnly?: boolean }) {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.unreadOnly) query.set("unreadOnly", "true");
+  const res = await api<{
+    success: boolean;
+    message: string;
+    data: {
+      notifications: Notification[];
+      total: number;
+      page: number;
+      limit: number;
+      unreadCount: number;
+    };
+  }>(`/notifications?${query}`);
+  return res.ok ? res.data.data : null;
+}
+
+export async function markNotificationAsRead(id: string) {
+  const res = await api<{ success: boolean; message: string; data: Notification }>(`/notifications/${id}/read`, { method: "PATCH" });
+  return res.ok ? res.data.data : null;
+}
+
+export async function markAllNotificationsAsRead() {
+  const res = await api<{ success: boolean; message: string; data: { modifiedCount: number } }>("/notifications/read-all", { method: "PATCH" });
+  return res.ok ? res.data.data : null;
+}
+
+export async function deleteNotification(id: string) {
+  const res = await api<{ success: boolean; message: string; data: Notification }>(`/notifications/${id}`, { method: "DELETE" });
+  return res.ok ? res.data.data : null;
+}
+
+export async function clearReadNotifications() {
+  const res = await api<{ success: boolean; message: string; data: { deletedCount: number } }>("/notifications/clear-read", { method: "DELETE" });
+  return res.ok ? res.data.data : null;
 }

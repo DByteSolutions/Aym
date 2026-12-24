@@ -274,6 +274,45 @@
   flex: 1;
 }
 
+/* Phone prefix + number row */
+.phoneRow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.phonePrefix {
+  padding: 11px 8px;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #333;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  flex-shrink: 0;
+  min-width: 55px;
+  max-width: 70px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.phonePrefix:focus {
+  outline: none;
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
+}
+
+.phoneRow .inputWrap {
+  flex: 1;
+}
+
+.phoneRow .input {
+  padding-left: 38px;
+}
+
 .otpRow {
   display: flex;
   gap: 10px;
@@ -527,6 +566,16 @@
 
   .emailRow {
     flex-direction: column;
+  }
+
+  .phoneRow {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phonePrefix {
+    min-width: 100%;
+    max-width: 100%;
   }
 
   .verifyBtn {

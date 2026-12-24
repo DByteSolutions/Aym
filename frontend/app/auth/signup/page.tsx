@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/app/lib/roleAuth";
+import { useCurrency } from "@/app/context/CurrencyContext";
 import {
   Eye,
   EyeOff,
@@ -11,6 +12,8 @@ import {
   User,
   Phone,
   Calendar,
+  Globe,
+  MapPin,
   Lock,
   CheckCircle2,
   ShieldCheck,
@@ -23,6 +26,9 @@ interface FormState {
   name: string;
   email: string;
   phone: string;
+  phoneCountryCode: string; // +91, +1, +44, etc.
+  country: string; // "IN" = India, "INT" = international
+  postalCode: string; // optional
   dob: string; // optional
   password: string;
   confirmPassword: string;
@@ -32,6 +38,8 @@ interface FormErrors {
   name?: string;
   email?: string;
   phone?: string;
+  country?: string;
+  postalCode?: string;
   password?: string;
   confirmPassword?: string;
   captcha?: string;
@@ -41,16 +49,52 @@ interface FormErrors {
 
 // Backend (utils/validators.js) wale same rules
 const NAME_REGEX = /^[A-Za-z][A-Za-z\s.'-]{1,59}$/;
-const PHONE_REGEX = /^[6-9][0-9]{9}$/;
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/;
+
+const normalizePhone = (p: string) => p.replace(/[\s\-()]/g, "");
+const isValidPhone = (phone: string, country: string) => {
+  const p = normalizePhone(phone);
+  if (country === "INT") return /^\+(?!91)\d{7,15}$/.test(p);
+  return /^(?:\+91)?[6-9]\d{9}$/.test(p);
+};
+
+const COUNTRY_CODES = [
+  { code: "+91", label: "India", countryCode: "IN" },
+  { code: "+1", label: "USA/Canada", countryCode: "INT" },
+  { code: "+44", label: "UK", countryCode: "INT" },
+  { code: "+61", label: "Australia", countryCode: "INT" },
+  { code: "+49", label: "Germany", countryCode: "INT" },
+  { code: "+33", label: "France", countryCode: "INT" },
+  { code: "+81", label: "Japan", countryCode: "INT" },
+  { code: "+86", label: "China", countryCode: "INT" },
+  { code: "+971", label: "UAE", countryCode: "INT" },
+  { code: "+65", label: "Singapore", countryCode: "INT" },
+  { code: "+31", label: "Netherlands", countryCode: "INT" },
+  { code: "+39", label: "Italy", countryCode: "INT" },
+  { code: "+34", label: "Spain", countryCode: "INT" },
+  { code: "+46", label: "Sweden", countryCode: "INT" },
+  { code: "+47", label: "Norway", countryCode: "INT" },
+  { code: "+351", label: "Portugal", countryCode: "INT" },
+  { code: "+41", label: "Switzerland", countryCode: "INT" },
+  { code: "+43", label: "Austria", countryCode: "INT" },
+  { code: "+55", label: "Brazil", countryCode: "INT" },
+  { code: "+52", label: "Mexico", countryCode: "INT" },
+  { code: "+27", label: "South Africa", countryCode: "INT" },
+];
+
+export { COUNTRY_CODES };
 
 export default function SignupPage() {
   const router = useRouter();
+  const { detectedCountry } = useCurrency();
 
   const [form, setForm] = useState<FormState>({
     name: "",
     email: "",
     phone: "",
+    phoneCountryCode: "+91",
+    country: detectedCountry ? (detectedCountry === "IN" ? "IN" : "INT") : "",
+    postalCode: "",
     dob: "",
     password: "",
     confirmPassword: "",
@@ -75,6 +119,15 @@ export default function SignupPage() {
     setForm({ ...form, [field]: value });
     if (errors[field as keyof FormErrors]) {
       setErrors({ ...errors, [field]: undefined });
+    }
+    // Sync country <-> phoneCountryCode
+    if (field === "country") {
+      const matchingCode = COUNTRY_CODES.find((c) => c.countryCode === value);
+      if (matchingCode) setForm((prev) => ({ ...prev, phoneCountryCode: matchingCode.code }));
+    }
+    if (field === "phoneCountryCode") {
+      const matching = COUNTRY_CODES.find((c) => c.code === value);
+      if (matching) setForm((prev) => ({ ...prev, country: matching.countryCode }));
     }
     // Verify hone ke baad email badle to verification reset
     if (field === "email" && emailVerified) {
@@ -145,8 +198,17 @@ export default function SignupPage() {
     else if (!emailVerified) newErrors.email = "Please verify your email";
 
     if (!form.phone.trim()) newErrors.phone = "Phone number is required";
-    else if (!PHONE_REGEX.test(form.phone.trim()))
-      newErrors.phone = "Enter a valid 10-digit mobile number";
+    else if (!isValidPhone(form.phoneCountryCode + form.phone, form.country))
+      newErrors.phone =
+        form.country === "INT"
+          ? "Enter a valid phone number"
+          : "Enter a valid 10-digit mobile number";
+
+    if (!form.country) newErrors.country = "Please select your country";
+    if (form.country === "IN" && !form.postalCode)
+      newErrors.postalCode = "PIN code is required for India";
+    if (form.postalCode && form.country === "IN" && !/^\d{6}$/.test(form.postalCode))
+      newErrors.postalCode = "Indian PIN code must be 6 digits";
 
     if (!form.password) newErrors.password = "Password is required";
     else if (!PASSWORD_REGEX.test(form.password))
@@ -174,7 +236,9 @@ export default function SignupPage() {
       body: {
         name: form.name.trim(),
         email: form.email.trim(),
-        phone: form.phone.trim(),
+        phone: form.phoneCountryCode + form.phone.trim(),
+        country: form.country,
+        postalCode: form.postalCode.trim(),
         dob: form.dob,
         password: form.password,
         confirmPassword: form.confirmPassword,
@@ -188,6 +252,8 @@ export default function SignupPage() {
         name: be.name,
         email: be.email,
         phone: be.phone,
+        country: be.country,
+        postalCode: be.postalCode,
         password: be.password,
         confirmPassword: be.confirmPassword,
         api: res.data?.message,
@@ -343,21 +409,38 @@ export default function SignupPage() {
                 <div className={styles.fieldRow}>
                   <div className={styles.field}>
                     <label className={styles.label}>Phone Number</label>
-                    <div className={styles.inputWrap}>
-                      <Phone size={16} className={styles.inputIcon} />
-                      <input
-                        type="tel"
-                        placeholder="10-digit mobile number"
-                        className={styles.input}
-                        maxLength={10}
-                        value={form.phone}
-                        onChange={(e) =>
-                          handleChange(
-                            "phone",
-                            e.target.value.replace(/\D/g, ""),
-                          )
-                        }
-                      />
+                    <div className={styles.phoneRow}>
+                      <select
+                        className={styles.phonePrefix}
+                        value={form.phoneCountryCode}
+                        onChange={(e) => handleChange("phoneCountryCode", e.target.value)}
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.code} {c.label}
+                          </option>
+                        ))}
+                      </select>
+                      <div className={styles.inputWrap}>
+                        <Phone size={16} className={styles.inputIcon} />
+                        <input
+                          type="tel"
+                          placeholder={
+                            form.country === "IN"
+                              ? "10-digit mobile"
+                              : "phone number"
+                          }
+                          className={styles.input}
+                          maxLength={15}
+                          value={form.phone}
+                          onChange={(e) =>
+                            handleChange(
+                              "phone",
+                              e.target.value.replace(/\D/g, ""),
+                            )
+                          }
+                        />
+                      </div>
                     </div>
                     {errors.phone && (
                       <span className={styles.errorText}>{errors.phone}</span>
@@ -379,6 +462,69 @@ export default function SignupPage() {
                       />
                     </div>
                   </div>
+                </div>
+
+                {/* Country */}
+                <div className={styles.field}>
+                  <label className={styles.label}>Country</label>
+                  <div className={styles.inputWrap}>
+                    <Globe size={16} className={styles.inputIcon} />
+                    <select
+                      className={styles.input}
+                      value={form.country}
+                      onChange={(e) => {
+                        handleChange("country", e.target.value);
+                        setErrors((prev) => ({ ...prev, phone: undefined, postalCode: undefined }));
+                      }}
+                    >
+                      <option value="" disabled>
+                        Select your country
+                      </option>
+                      <option value="IN">India</option>
+                      <option value="INT">International (outside India)</option>
+                    </select>
+                  </div>
+                  {errors.country && (
+                    <span className={styles.errorText}>{errors.country}</span>
+                  )}
+                  <span className={styles.hintText}>
+                    Used to show prices in ₹ (INR) or $ (USD).
+                  </span>
+                </div>
+
+                {/* Postal Code */}
+                <div className={styles.field}>
+                  <label className={styles.label}>
+                    Postal Code
+                    {form.country !== "IN" && (
+                      <span className={styles.optionalTag}>(optional)</span>
+                    )}
+                  </label>
+                  <div className={styles.inputWrap}>
+                    <MapPin size={16} className={styles.inputIcon} />
+                    <input
+                      type="text"
+                      placeholder={
+                        form.country === "IN"
+                          ? "6-digit PIN code"
+                          : "Postal code"
+                      }
+                      className={styles.input}
+                      maxLength={12}
+                      value={form.postalCode}
+                      onChange={(e) =>
+                        handleChange(
+                          "postalCode",
+                          e.target.value.replace(/\D/g, ""),
+                        )
+                      }
+                    />
+                  </div>
+                  {errors.postalCode && (
+                    <span className={styles.errorText}>
+                      {errors.postalCode}
+                    </span>
+                  )}
                 </div>
 
                 {/* Password + Confirm */}

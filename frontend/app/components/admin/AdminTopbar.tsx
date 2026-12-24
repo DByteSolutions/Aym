@@ -6,6 +6,7 @@ import {
   Bell,
   Menu,
   Settings,
+  User,
   LogOut,
   ChevronDown,
   CheckCheck,
@@ -14,33 +15,48 @@ import {
   IndianRupee,
   Star,
   Globe,
+  BookOpen,
+  CalendarClock,
+  Megaphone,
+  CreditCard,
+  Award,
+  Video,
+  Tag,
+  Clock,
+  FileText,
 } from "lucide-react";
 import Link from "next/link";
-import { logoutAndRedirect } from "@/app/lib/roleAuth";
+import { logoutAndRedirect, fetchNotifications, markNotificationAsRead, markAllNotificationsAsRead, type Notification } from "@/app/lib/roleAuth";
 import styles from "./AdminTopbar.module.css";
 
-interface NotificationItem {
-  id: string;
-  title: string;
-  message: string;
-  time: string;
-  read: boolean;
-  type: "enrollment" | "payment" | "review" | "assignment";
-}
-
-
-const notifIcon: Record<NotificationItem["type"], React.ElementType> = {
-  enrollment: UserPlus,
-  payment: IndianRupee,
-  review: Star,
+const notificationIcon: Record<Notification["type"], React.ElementType> = {
   assignment: ClipboardCheck,
+  class: CalendarClock,
+  announcement: Megaphone,
+  course: BookOpen,
+  payment: IndianRupee,
+  certificate: Award,
+  new_content: Video,
+  recorded_class: Video,
+  promo: Tag,
+  deadline: Clock,
+  incomplete_lesson: FileText,
+  account: Settings,
 };
 
-const notifIconColor: Record<NotificationItem["type"], string> = {
-  enrollment: "#ff7a00",
+const notificationIconColor: Record<Notification["type"], string> = {
+  assignment: "#4caf50",
+  class: "#2196f3",
+  announcement: "#ff7a00",
+  course: "#9c27b0",
   payment: "#4caf50",
-  review: "#ffb400",
-  assignment: "#2196f3",
+  certificate: "#ff9800",
+  new_content: "#795548",
+  recorded_class: "#607d8b",
+  promo: "#e91e63",
+  deadline: "#f44336",
+  incomplete_lesson: "#ff5722",
+  account: "#9e9e9e",
 };
 
 const pageTitles: [string, string][] = [
@@ -53,6 +69,8 @@ const pageTitles: [string, string][] = [
   ["/admin/payments", "Payments"],
   ["/admin/cms", "Website Content"],
   ["/admin/settings", "Settings"],
+  ["/admin/profile", "Profile"],
+  ["/instructor/profile", "Profile"],
   ["/instructor/calendar", "My Calendar"],
   ["/instructor/assignments", "Assignments"],
 ];
@@ -61,10 +79,14 @@ export default function AdminTopbar({
   adminName = "Aym yoga.",
   onMenuClick,
   rootLabel = "Admin",
+  profileHref = "/admin/profile",
+  settingsHref,
 }: {
   adminName?: string;
   onMenuClick?: () => void;
   rootLabel?: string;
+  profileHref?: string;
+  settingsHref?: string;
 }) {
   const pathname = usePathname();
   const pageTitle =
@@ -74,11 +96,22 @@ export default function AdminTopbar({
         rootLabel);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  // Fetch notifications on mount and when dropdown opens
+  useEffect(() => {
+    async function loadNotifications() {
+      const result = await fetchNotifications({ limit: 10 });
+      if (result) {
+        setNotifications(result.notifications);
+        setUnreadCount(result.unreadCount);
+      }
+    }
+    loadNotifications();
+  }, [notifOpen]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -99,14 +132,33 @@ export default function AdminTopbar({
     await logoutAndRedirect();
   };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
+    await markAllNotificationsAsRead();
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setUnreadCount(0);
   };
 
-  const markOneAsRead = (id: string) => {
+  const markOneAsRead = async (id: string) => {
+    await markNotificationAsRead(id);
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    setUnreadCount((prev) => Math.max(0, prev - 1));
+  };
+
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return "Just now";
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString();
   };
 
   return (
@@ -181,8 +233,38 @@ export default function AdminTopbar({
                   </div>
                 ) : (
                   notifications.map((n) => {
-                    const Icon = notifIcon[n.type];
-                    return (
+                    const Icon = notificationIcon[n.type] || Bell;
+                    const content = (
+                      <>
+                        <span
+                          className={styles.notifIconWrap}
+                          style={{
+                            background: `${notificationIconColor[n.type] || "#999"}1a`,
+                            color: notificationIconColor[n.type] || "#999",
+                          }}
+                        >
+                          <Icon size={16} />
+                        </span>
+                        <span className={styles.notifBody}>
+                          <span className={styles.notifTitle}>{n.title}</span>
+                          <span className={styles.notifMessage}>{n.message}</span>
+                          <span className={styles.notifTime}>{formatTime(n.createdAt)}</span>
+                        </span>
+                        {!n.read && <span className={styles.notifDot} />}
+                      </>
+                    );
+                    return n.link ? (
+                      <Link
+                        key={n.id}
+                        href={n.link}
+                        className={`${styles.notifItem} ${
+                          !n.read ? styles.notifItemUnread : ""
+                        }`}
+                        onClick={() => markOneAsRead(n.id)}
+                      >
+                        {content}
+                      </Link>
+                    ) : (
                       <button
                         type="button"
                         key={n.id}
@@ -191,21 +273,7 @@ export default function AdminTopbar({
                         }`}
                         onClick={() => markOneAsRead(n.id)}
                       >
-                        <span
-                          className={styles.notifIconWrap}
-                          style={{
-                            background: `${notifIconColor[n.type]}1a`,
-                            color: notifIconColor[n.type],
-                          }}
-                        >
-                          <Icon size={16} />
-                        </span>
-                        <span className={styles.notifBody}>
-                          <span className={styles.notifTitle}>{n.title}</span>
-                          <span className={styles.notifMessage}>{n.message}</span>
-                          <span className={styles.notifTime}>{n.time}</span>
-                        </span>
-                        {!n.read && <span className={styles.notifDot} />}
+                        {content}
                       </button>
                     );
                   })
@@ -237,13 +305,27 @@ export default function AdminTopbar({
           {dropdownOpen && (
             <div className={styles.dropdown}>
               <Link
-                href="/admin/settings"
+                href={profileHref}
                 className={styles.dropdownItem}
                 onClick={() => setDropdownOpen(false)}
               >
-                <Settings size={16} />
-                <span>Settings</span>
+                <User size={16} />
+                <span>Profile</span>
               </Link>
+
+              {settingsHref && (
+                <>
+                  <div className={styles.dropdownDivider} />
+                  <Link
+                    href={settingsHref}
+                    className={styles.dropdownItem}
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    <Settings size={16} />
+                    <span>Settings</span>
+                  </Link>
+                </>
+              )}
 
               <div className={styles.dropdownDivider} />
               <button type="button" className={styles.dropdownItem} onClick={handleLogout}>

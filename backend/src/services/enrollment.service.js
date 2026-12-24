@@ -7,8 +7,9 @@ import { resolveMediaUrl } from "./upload.service.js";
 import User from "../models/User.model.js";
 import Payment from "../models/Payment.model.js";
 import * as emailService from "./email.service.js";
+import { notifyEnrollment as notifyEnrollmentDb, notifyPayment } from "./notification.service.js";
 
-const notifyEnrollment = async (userId, courseId, { isPaid = false, paymentId = null } = {}) => {
+const sendEnrollmentEmails = async (userId, courseId, { isPaid = false, paymentId = null } = {}) => {
   try {
     const [user, course, payment] = await Promise.all([
       User.findById(userId).select("name email").lean(),
@@ -23,6 +24,8 @@ const notifyEnrollment = async (userId, courseId, { isPaid = false, paymentId = 
       courseTitle,
       isPaid,
     });
+    // Create in-app notification
+    await notifyEnrollmentDb(userId, courseTitle, courseId);
     if (payment) {
       await emailService.sendPaymentReceiptEmail({
         to: user.email,
@@ -31,6 +34,8 @@ const notifyEnrollment = async (userId, courseId, { isPaid = false, paymentId = 
         amount: payment.amount,
         currency: payment.currency || "INR",
       });
+      // Create payment notification
+      await notifyPayment(userId, courseTitle, payment.amount, payment.currency || "INR");
     }
   } catch {
     // email failures must never break enrollment
@@ -173,7 +178,7 @@ export const enrollInCourse = async (userId, courseIdOrSlug) => {
 
   const enrollment = await Enrollment.create({ user: userId, course: course._id });
   await Course.updateOne({ _id: course._id }, { $inc: { studentsEnrolled: 1 } });
-  notifyEnrollment(userId, course._id, { isPaid: false });
+  sendEnrollmentEmails(userId, course._id, { isPaid: false });
   return { enrollment, alreadyEnrolled: false };
 };
 
@@ -238,7 +243,7 @@ export const createPaidEnrollment = async (
     ...(accommodationType ? { accommodationType } : {}),
   });
   await Course.updateOne({ _id: courseId }, { $inc: { studentsEnrolled: 1 } });
-  notifyEnrollment(userId, courseId, { isPaid: true, paymentId });
+  sendEnrollmentEmails(userId, courseId, { isPaid: true, paymentId });
   return { enrollment, alreadyEnrolled: false };
 };
 

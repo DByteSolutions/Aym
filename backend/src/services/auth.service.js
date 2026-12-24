@@ -7,6 +7,7 @@ import {
   verifyRefreshToken,
   hashToken,
 } from "../utils/generateToken.js";
+import { normalizePhone } from "../validators/auth.validator.js";
 
 const OTP_VERIFIED_WINDOW_MS = 30 * 60 * 1000;
 
@@ -32,7 +33,7 @@ export const verifySignupOtp = async (email, otp) => {
   }
 };
 
-export const registerUser = async ({ name, email, phone, dob, password }) => {
+export const registerUser = async ({ name, email, phone, country, postalCode, dob, password }) => {
   const verifiedOtp = await Otp.findOne({
     email,
     purpose: "signup",
@@ -51,7 +52,9 @@ export const registerUser = async ({ name, email, phone, dob, password }) => {
   const user = await User.create({
     name,
     email,
-    phone,
+    phone: normalizePhone(phone),
+    country: country || undefined,
+    postalCode: postalCode || undefined,
     dob: dob || undefined,
     password,
   });
@@ -101,11 +104,13 @@ export const resetPassword = async (email, otp, newPassword) => {
   await Otp.deleteMany({ email, purpose: "password_reset" });
 };
 
-export const updateProfile = async (userId, { name, phone, dob, bio, avatar }) => {
+export const updateProfile = async (userId, { name, phone, country, postalCode, dob, bio, avatar }) => {
   const user = await User.findById(userId);
   if (!user) throw new ApiError(404, "User not found");
   if (name !== undefined) user.name = name;
   if (phone !== undefined) user.phone = phone;
+  if (country !== undefined) user.country = country || undefined;
+  if (postalCode !== undefined) user.postalCode = postalCode || undefined;
   if (dob !== undefined) user.dob = dob ? new Date(dob) : undefined;
   if (bio !== undefined) user.bio = bio;
   if (avatar !== undefined) user.avatar = avatar;

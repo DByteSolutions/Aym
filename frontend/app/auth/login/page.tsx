@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { loginRequest, DASHBOARD_PATH } from "@/app/lib/roleAuth";
+import { CURRENCY_COOKIE, currencyForCountry } from "@/app/lib/currency";
 import SocialButtons from "../SocialButtons";
 import styles from "./login.module.css";
 
@@ -45,8 +46,14 @@ function LoginForm() {
         setError("Your account role is not supported. Please contact the admin.");
         return;
       }
-      // Hard navigation so the server layout re-detects the visitor's currency
-      // (logged-in users follow region pricing, not the guest override cookie).
+      // Sync the currency cookie with the account's country (IN -> INR,
+      // anything else -> USD) so logged-in users see their regional pricing.
+      const currency = currencyForCountry(res.data.user.country);
+      if (currency) {
+        document.cookie = `${CURRENCY_COOKIE}=${currency}; path=/; max-age=31536000; samesite=lax`;
+      }
+      // Hard navigation so the server layout re-reads cookies and picks up
+      // the currency preference for the logged-in session.
       window.location.replace(target);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");

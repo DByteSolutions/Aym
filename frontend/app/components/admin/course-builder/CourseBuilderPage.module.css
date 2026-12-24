@@ -1,7 +1,10 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
+  padding: 24px 28px 48px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .header {
@@ -11,28 +14,52 @@
 }
 
 .backBtn {
-  width: 34px;
-  height: 34px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border: 1px solid #f0ece5;
+  border: 1px solid #eceef3;
   border-radius: 8px;
-  color: #666;
+  color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .backBtn:hover {
-  border-color: #ff7a00;
-  color: #ff7a00;
+  background: #f6f7f9;
+  color: #374151;
+}
+
+.primaryBtn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff9a3d, #ff7a00);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.22);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .eyebrow {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #ff7a00;
   margin: 0 0 4px;
@@ -43,4 +70,16 @@
   font-weight: 700;
   margin: 0;
   color: #1a1a1a;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 16px;
+    gap: 20px;
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
 }

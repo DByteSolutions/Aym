@@ -32,7 +32,7 @@ export default function StatCard({ stat }: { stat: DashboardStat }) {
   return (
     <div className={styles.card}>
       <div className={styles.iconWrap}>
-        <Icon size={20} />
+        <Icon size={18} />
       </div>
       <div className={styles.content}>
         <span className={styles.label}>{stat.label}</span>

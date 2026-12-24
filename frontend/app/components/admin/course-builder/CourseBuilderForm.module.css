@@ -1,11 +1,11 @@
 .wrap {
   --ink: #1a1a1a;
-  --ink-soft: #888;
-  --paper: #fafaf9;
+  --ink-soft: #6b7280;
+  --paper: #fafbfc;
   --card: #ffffff;
-  --border: #f0ece5;
+  --border: #eceef3;
   --live: #ff7a00;
-  --live-soft: #fff1e2;
+  --live-soft: #fff4e8;
 
   display: flex;
   flex-direction: column;
@@ -26,6 +26,7 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -39,9 +40,9 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  color: #666;
+  color: #6b7280;
   background: none;
   border: none;
   text-align: left;
@@ -54,15 +55,15 @@
 
 .stepActive {
   background: var(--live-soft);
-  color: #b35900;
+  color: #d96a00;
 }
 
 .stepIndex {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--border);
-  color: #888;
+  background: #eef1f5;
+  color: #9aa3b2;
   font-size: 10.5px;
   font-weight: 700;
   display: flex;
@@ -82,6 +83,7 @@
   border-radius: 14px;
   padding: 20px;
   min-height: 400px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .footer {
@@ -91,13 +93,14 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px 20px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
   .stepNav {
     position: static;

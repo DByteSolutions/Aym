@@ -25,12 +25,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     headerList.get("x-vercel-ip-country") ??
     headerList.get("cf-ipcountry") ??
     headerList.get("x-country-code");
-  // Logged-in users always follow region detection — the manual currency
-  // override cookie only applies while browsing as a guest.
-  const hasSession = Boolean(cookieStore.get("aym_token")?.value);
-  const storedCurrency = hasSession
-    ? null
-    : cookieStore.get("aym_currency")?.value;
+  // The aym_currency cookie is the visitor's currency preference: guests set
+  // it via the manual toggle, logged-in users get it synced from their
+  // account country at login. Falls back to IP geo-detection.
+  const storedCurrency = cookieStore.get("aym_currency")?.value;
   const initialCurrency = isCurrency(storedCurrency)
     ? storedCurrency
     : currencyForCountry(detectedCountry);

@@ -20,7 +20,7 @@
 }
 
 .content {
-  padding: 24px 32px;
+  padding: 24px 28px 48px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
