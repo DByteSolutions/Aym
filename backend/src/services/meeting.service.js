@@ -31,6 +31,7 @@ const toJSON = (doc) => {
     instructor: o.instructor ? String(o.instructor._id || o.instructor) : "",
     instructorName: o.instructor?.name || "",
     instructorResponse: o.instructorResponse || "accepted",
+    adminApproval: o.adminApproval || "approved",
     status: o.status,
     createdAt: o.createdAt,
   };
@@ -98,7 +99,30 @@ const notifyInstructorAssignment = async (meeting) => {
   }
 };
 
-export const adminCreate = async (data, userId, { requiresAcceptance = false } = {}) => {
+const notifyAdminsPendingApproval = async (meeting) => {
+  const admins = await User.find({ role: "admin" }).select("_id").lean();
+  if (!admins.length) return;
+  const when = meeting.scheduledAt
+    ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : "";
+  const instructorName =
+    typeof meeting.instructor === "object" ? meeting.instructor?.name || "An instructor" : "An instructor";
+  const courseTitle = meeting.course?.title || meeting.courseName || "";
+  await notificationService
+    .createBulkNotifications({
+      userIds: admins.map((a) => a._id),
+      type: "class",
+      title: `Class pending approval: ${meeting.title}`,
+      message: `${instructorName} scheduled "${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} on ${when}. Please approve or reject it.`,
+      link: "/admin/calendar",
+    })
+    .catch((err) => console.error("Admin approval notification failed:", err.message));
+};
+
+export const adminCreate = async (data, userId, { requiresAcceptance = false, pendingAdminApproval = false } = {}) => {
   const assignedId = mongoose.isValidObjectId(data.instructor) ? data.instructor : null;
   if (assignedId) {
     const assignee = await User.findById(assignedId).select("role").lean();
@@ -108,10 +132,12 @@ export const adminCreate = async (data, userId, { requiresAcceptance = false } =
   }
   const instructor = assignedId || userId;
   const instructorResponse = assignedId && requiresAcceptance ? "pending" : "accepted";
+  const adminApproval = pendingAdminApproval ? "pending" : "approved";
   const meeting = await Meeting.create({
     ...cleanData(data),
     instructor,
     instructorResponse,
+    adminApproval,
   });
   const populated = await Meeting.findById(meeting._id)
     .populate("course", "title")
@@ -120,7 +146,50 @@ export const adminCreate = async (data, userId, { requiresAcceptance = false } =
   if (instructorResponse === "pending") {
     notifyInstructorAssignment(populated).catch(() => {});
   }
+  if (adminApproval === "pending") {
+    notifyAdminsPendingApproval(populated).catch(() => {});
+  }
   return toJSON(populated);
+};
+
+// Admin approves or rejects a class scheduled by an instructor
+export const adminReview = async (id, decision) => {
+  if (!["approved", "rejected"].includes(decision)) {
+    throw new ApiError(400, "Invalid decision");
+  }
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid meeting ID");
+  const meeting = await Meeting.findById(id);
+  if (!meeting) throw new ApiError(404, "Meeting not found");
+  if (meeting.adminApproval !== "pending") {
+    throw new ApiError(400, "This class has already been reviewed");
+  }
+  meeting.adminApproval = decision;
+  await meeting.save();
+
+  if (decision === "rejected" && meeting.instructor) {
+    const when = meeting.scheduledAt
+      ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "";
+    await notificationService
+      .createNotification({
+        userId: meeting.instructor,
+        type: "class",
+        title: `Class not approved: ${meeting.title}`,
+        message: `Your scheduled class "${meeting.title}" on ${when} was not approved by the admin.`,
+        link: "/instructor/calendar",
+      })
+      .catch((err) => console.error("Instructor rejection notification failed:", err.message));
+  }
+
+  return toJSON(
+    await Meeting.findById(id)
+      .populate("course", "title")
+      .populate("instructor", "name email")
+      .lean()
+  );
 };
 
 export const adminUpdate = async (id, data) => {
@@ -180,8 +249,10 @@ export const myMeetings = async (userId, { scope = "upcoming" } = {}) => {
       { course: null },
       { course: { $exists: false } },
     ],
-    // Hide classes the assigned instructor hasn't accepted (or declined)
+    // Hide classes the assigned instructor hasn't accepted (or declined),
+    // and classes the admin hasn't approved yet (or rejected)
     instructorResponse: { $nin: ["pending", "declined"] },
+    adminApproval: { $nin: ["pending", "rejected"] },
   };
   if (scope === "upcoming") query.scheduledAt = { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
   if (scope === "past") query.scheduledAt = { $lt: new Date() };
@@ -216,6 +287,7 @@ export const courseMeetings = async (userId, courseIdOrSlug) => {
   const meetings = await Meeting.find({
     course: course._id,
     instructorResponse: { $nin: ["pending", "declined"] },
+    adminApproval: { $nin: ["pending", "rejected"] },
   })
     .populate("instructor", "name")
     .sort({ scheduledAt: 1 })

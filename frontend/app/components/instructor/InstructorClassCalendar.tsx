@@ -56,6 +56,7 @@ const toClassEvent = (m: InstructorMeeting): AdminClassEvent => {
     meetingLink: m.joinUrl || "",
     description: m.description || "",
     instructorResponse: m.instructorResponse || "accepted",
+    adminApproval: m.adminApproval || "approved",
   };
 };
 
@@ -437,6 +438,12 @@ export default function InstructorClassCalendar() {
                               Decline
                             </button>
                           </div>
+                        )}
+                        {isMine && ev.adminApproval === "pending" && (
+                          <p className={styles.existingMeta}>Awaiting admin approval — students can&apos;t see this class yet.</p>
+                        )}
+                        {isMine && ev.adminApproval === "rejected" && (
+                          <p className={styles.existingMeta}>Not approved by the admin.</p>
                         )}
                         {isMine && ev.instructorResponse === "declined" && (
                           <p className={styles.existingMeta}>Declined — the admin has been notified.</p>

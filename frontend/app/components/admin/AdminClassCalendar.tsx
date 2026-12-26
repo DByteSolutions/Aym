@@ -24,6 +24,8 @@ import {
   getAdminMeetings,
   createAdminMeeting,
   deleteAdminMeeting,
+  approveAdminMeeting,
+  rejectAdminMeeting,
   getInstructors,
   getCourses,
   type AdminMeeting,
@@ -64,6 +66,7 @@ const toClassEvent = (m: AdminMeeting): AdminClassEvent => {
     meetingLink: m.joinUrl || m.meetingUrl || "",
     description: m.description || "",
     instructorResponse: m.instructorResponse || "accepted",
+    adminApproval: m.adminApproval || "approved",
   };
 };
 import styles from "./AdminClassCalendar.module.css";
@@ -117,6 +120,7 @@ export default function AdminClassCalendar() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState<string | null>(null);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -281,6 +285,21 @@ export default function AdminClassCalendar() {
     setError(null);
   };
 
+  const handleReview = async (id: string, action: "approve" | "reject") => {
+    setReviewingId(id);
+    try {
+      if (action === "approve") await approveAdminMeeting(id);
+      else await rejectAdminMeeting(id);
+      setClasses((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, adminApproval: action === "approve" ? "approved" : "rejected" } : c))
+      );
+    } catch (e: any) {
+      alert(e?.message || "Failed to update class.");
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     setClasses((prev) => prev.filter((c) => c.id !== id));
     try {
@@ -433,6 +452,30 @@ export default function AdminClassCalendar() {
                       <p className={styles.existingMeta}>
                         <LinkIcon size={12} /> {ev.platform} — {ev.meetingLink}
                       </p>
+                      {ev.adminApproval === "pending" && (
+                        <div className={styles.formActions} style={{ marginTop: 8 }}>
+                          <span className={styles.existingMeta}>Scheduled by instructor — approve to publish?</span>
+                          <button
+                            type="button"
+                            className={styles.saveBtn}
+                            disabled={reviewingId === ev.id}
+                            onClick={() => handleReview(ev.id, "approve")}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.cancelBtn}
+                            disabled={reviewingId === ev.id}
+                            onClick={() => handleReview(ev.id, "reject")}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                      {ev.adminApproval === "rejected" && (
+                        <p className={styles.existingMeta}>Rejected — the instructor has been notified.</p>
+                      )}
                     </div>
                   ))}
                 </div>

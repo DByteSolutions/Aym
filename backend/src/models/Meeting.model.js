@@ -23,6 +23,11 @@ const meetingSchema = new mongoose.Schema(
       enum: ["pending", "accepted", "declined"],
       default: "accepted",
     },
+    adminApproval: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "approved",
+    },
     status: {
       type: String,
       enum: ["upcoming", "live", "ended"],

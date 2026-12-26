@@ -276,6 +276,7 @@ export interface AdminMeeting {
   courseTitle?: string;
   instructorId?: string;
   instructorResponse?: "pending" | "accepted" | "declined" | string;
+  adminApproval?: "pending" | "approved" | "rejected" | string;
   startDateTime?: string;
   endDateTime?: string;
   platform?: string;
@@ -309,6 +310,16 @@ export const updateAdminMeeting = (id: string, payload: Record<string, any>) =>
 
 export const deleteAdminMeeting = (id: string) =>
   request<{ message: string }>(`/admin/meetings/${id}`, { method: "DELETE" });
+
+export const approveAdminMeeting = (id: string) =>
+  request<{ data?: AdminMeeting }>(`/admin/meetings/${id}/approve`, { method: "POST" }).then(
+    (r) => (r.data ?? r) as any
+  );
+
+export const rejectAdminMeeting = (id: string) =>
+  request<{ data?: AdminMeeting }>(`/admin/meetings/${id}/reject`, { method: "POST" }).then(
+    (r) => (r.data ?? r) as any
+  );
 
 /* ---------------- assignments ---------------- */
 

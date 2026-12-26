@@ -53,3 +53,13 @@ export const adminDeleteMeeting = asyncHandler(async (req, res) => {
   await meetingService.adminDelete(req.params.id);
   ApiResponse.success(res, { message: "Meeting deleted" });
 });
+
+export const adminApproveMeeting = asyncHandler(async (req, res) => {
+  const meeting = await meetingService.adminReview(req.params.id, "approved");
+  ApiResponse.success(res, { data: meeting, message: "Class approved" });
+});
+
+export const adminRejectMeeting = asyncHandler(async (req, res) => {
+  const meeting = await meetingService.adminReview(req.params.id, "rejected");
+  ApiResponse.success(res, { data: meeting, message: "Class rejected" });
+});

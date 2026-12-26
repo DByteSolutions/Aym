@@ -195,7 +195,8 @@ const assertOwnsMeeting = async (userId, meetingId) => {
 
 export const createMeeting = async (userId, data) => {
   if (data.courseId) await assertOwnsCourse(userId, data.courseId);
-  return meetingService.adminCreate(data, userId);
+  // Classes scheduled by an instructor need admin approval before students see them
+  return meetingService.adminCreate(data, userId, { pendingAdminApproval: true });
 };
 
 export const updateMeeting = async (userId, meetingId, data) => {

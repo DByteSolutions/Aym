@@ -86,6 +86,7 @@ export interface InstructorMeeting {
   instructor?: string;
   instructorName?: string;
   instructorResponse?: "pending" | "accepted" | "declined" | string;
+  adminApproval?: "pending" | "approved" | "rejected" | string;
   status?: string;
 }
 

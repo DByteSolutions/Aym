@@ -90,6 +90,8 @@ router.get("/meetings", meetingController.adminListMeetings);
 router.post("/meetings", validate(meetingSchema), meetingController.adminCreateMeeting);
 router.put("/meetings/:id", validate(meetingUpdateSchema), meetingController.adminUpdateMeeting);
 router.delete("/meetings/:id", meetingController.adminDeleteMeeting);
+router.post("/meetings/:id/approve", meetingController.adminApproveMeeting);
+router.post("/meetings/:id/reject", meetingController.adminRejectMeeting);
 
 /* Assignments + submissions */
 router.get("/assignments", assignmentController.adminListAssignments);

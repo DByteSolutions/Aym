@@ -275,6 +275,7 @@ export const sendDueReminders = async () => {
       scheduledAt: { $gte: new Date(now + minMs), $lte: new Date(now + maxMs) },
       status: "upcoming",
       instructorResponse: { $nin: ["pending", "declined"] },
+      adminApproval: { $nin: ["pending", "rejected"] },
       [flag]: false,
     })
       .populate("course", "title courseName")

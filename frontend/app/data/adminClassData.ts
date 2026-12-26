@@ -13,6 +13,7 @@ export interface AdminClassEvent {
   meetingLink: string;
   description?: string;
   instructorResponse?: "pending" | "accepted" | "declined" | string;
+  adminApproval?: "pending" | "approved" | "rejected" | string;
 }
 
 const MEET = "https://meet.google.com/abc-defg-hij";
