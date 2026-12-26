@@ -100,14 +100,16 @@ export default function LiveClassesPage() {
                 className={styles.card}
               >
                 <div className={styles.thumbWrap}>
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className={styles.thumb}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = "none";
-                    }}
-                  />
+                  {course.thumbnail ? (
+                    <img
+                      src={course.thumbnail}
+                      alt={course.title}
+                      className={styles.thumb}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = "none";
+                      }}
+                    />
+                  ) : null}
                   <div className={styles.thumbOverlay}>
                     <Video size={40} />
                   </div>
