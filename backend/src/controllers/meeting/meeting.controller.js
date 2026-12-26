@@ -38,7 +38,9 @@ export const adminListMeetings = asyncHandler(async (req, res) => {
 });
 
 export const adminCreateMeeting = asyncHandler(async (req, res) => {
-  const meeting = await meetingService.adminCreate(mapMeetingInput(req.body), req.user._id);
+  const meeting = await meetingService.adminCreate(mapMeetingInput(req.body), req.user._id, {
+    requiresAcceptance: Boolean(req.body.instructorId),
+  });
   ApiResponse.success(res, { statusCode: 201, data: meeting, message: "Meeting created" });
 });
 

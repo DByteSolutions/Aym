@@ -4,10 +4,12 @@ import Enrollment from "../models/Enrollment.model.js";
 import Meeting from "../models/Meeting.model.js";
 import Assignment from "../models/Assignment.model.js";
 import Submission from "../models/Submission.model.js";
+import User from "../models/User.model.js";
 import ApiError from "../utils/ApiError.js";
 import { toCourseJSON } from "./course.service.js";
 import * as meetingService from "./meeting.service.js";
 import * as assignmentService from "./assignment.service.js";
+import * as notificationService from "./notification.service.js";
 
 const myCourseIds = async (userId) => {
   const courses = await Course.find({ instructor: userId }).select("_id").lean();
@@ -205,6 +207,45 @@ export const updateMeeting = async (userId, meetingId, data) => {
 export const deleteMeeting = async (userId, meetingId) => {
   await assertOwnsMeeting(userId, meetingId);
   return meetingService.adminDelete(meetingId);
+};
+
+// Instructor accepts or declines a class assigned by the admin
+export const respondToMeeting = async (userId, meetingId, response) => {
+  if (!["accepted", "declined"].includes(response)) {
+    throw new ApiError(400, "Invalid response");
+  }
+  if (!mongoose.isValidObjectId(meetingId)) throw new ApiError(400, "Invalid meeting ID");
+  const meeting = await Meeting.findById(meetingId);
+  if (!meeting) throw new ApiError(404, "Meeting not found");
+  if (String(meeting.instructor) !== String(userId)) {
+    throw new ApiError(403, "This class is not assigned to you");
+  }
+  if (meeting.instructorResponse !== "pending") {
+    throw new ApiError(400, "You have already responded to this class");
+  }
+  meeting.instructorResponse = response;
+  await meeting.save();
+
+  if (response === "declined") {
+    const admins = await User.find({ role: "admin" }).select("_id").lean();
+    const when = meeting.scheduledAt
+      ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "";
+    await notificationService
+      .createBulkNotifications({
+        userIds: admins.map((a) => a._id),
+        type: "class",
+        title: `Class declined: ${meeting.title}`,
+        message: `The assigned instructor declined "${meeting.title}" scheduled for ${when}. Please reassign it.`,
+        link: "/admin/calendar",
+      })
+      .catch((err) => console.error("Admin decline notification failed:", err.message));
+  }
+
+  return { id: String(meeting._id), instructorResponse: response };
 };
 
 export const listSubmissions = async (userId, { reviewStatus, search } = {}) => {

@@ -63,6 +63,7 @@ const toClassEvent = (m: AdminMeeting): AdminClassEvent => {
     platform: PLATFORM_FROM_API[m.platform || ""] || "Other",
     meetingLink: m.joinUrl || m.meetingUrl || "",
     description: m.description || "",
+    instructorResponse: m.instructorResponse || "accepted",
   };
 };
 import styles from "./AdminClassCalendar.module.css";
@@ -426,6 +427,8 @@ export default function AdminClassCalendar() {
                       </p>
                       <p className={styles.existingMeta}>
                         <User size={12} /> {ev.instructor}
+                        {ev.instructorResponse === "pending" && " · Awaiting instructor response"}
+                        {ev.instructorResponse === "declined" && " · Declined by instructor"}
                       </p>
                       <p className={styles.existingMeta}>
                         <LinkIcon size={12} /> {ev.platform} — {ev.meetingLink}

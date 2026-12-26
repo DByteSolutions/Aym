@@ -85,6 +85,7 @@ export interface InstructorMeeting {
   durationMinutes?: number;
   instructor?: string;
   instructorName?: string;
+  instructorResponse?: "pending" | "accepted" | "declined" | string;
   status?: string;
 }
 
@@ -107,6 +108,11 @@ export const updateInstructorMeeting = (id: string, payload: Record<string, any>
 
 export const deleteInstructorMeeting = (id: string) =>
   request(`/instructor/meetings/${id}`, { method: "DELETE" });
+
+export const respondToInstructorMeeting = (id: string, action: "accept" | "decline") =>
+  request<{ data?: { instructorResponse: string } }>(`/instructor/meetings/${id}/${action}`, {
+    method: "POST",
+  }).then((r) => (r.data ?? r) as any);
 
 export interface InstructorAssignment {
   id: string;

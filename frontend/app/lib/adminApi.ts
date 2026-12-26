@@ -275,6 +275,7 @@ export interface AdminMeeting {
   courseId?: string;
   courseTitle?: string;
   instructorId?: string;
+  instructorResponse?: "pending" | "accepted" | "declined" | string;
   startDateTime?: string;
   endDateTime?: string;
   platform?: string;

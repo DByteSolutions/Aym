@@ -16,6 +16,7 @@ import {
   getInstructorMeetings,
   createInstructorMeeting,
   deleteInstructorMeeting,
+  respondToInstructorMeeting,
   getInstructorCourses,
   type InstructorMeeting,
 } from "@/app/lib/instructorApi";
@@ -54,6 +55,7 @@ const toClassEvent = (m: InstructorMeeting): AdminClassEvent => {
     platform: PLATFORM_FROM_API[m.platform || ""] || "Other",
     meetingLink: m.joinUrl || "",
     description: m.description || "",
+    instructorResponse: m.instructorResponse || "accepted",
   };
 };
 
@@ -125,6 +127,7 @@ export default function InstructorClassCalendar() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(makeEmptyForm(defaultCourse));
   const [error, setError] = useState<string | null>(null);
+  const [respondingId, setRespondingId] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -285,6 +288,20 @@ export default function InstructorClassCalendar() {
     }
   };
 
+  const handleRespond = async (id: string, action: "accept" | "decline") => {
+    setRespondingId(id);
+    try {
+      await respondToInstructorMeeting(id, action);
+      setClasses((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, instructorResponse: action === "accept" ? "accepted" : "declined" } : c))
+      );
+    } catch (e: any) {
+      alert(e?.message || "Failed to respond to this class.");
+    } finally {
+      setRespondingId(null);
+    }
+  };
+
   if (loading) {
     return <div className={styles.container}><p className={styles.subtitle}>Loading…</p></div>;
   }
@@ -399,6 +416,30 @@ export default function InstructorClassCalendar() {
                         <p className={styles.existingMeta}><User size={12} /> {isMine ? "You" : ev.instructor}</p>
                         {isMine && (
                           <p className={styles.existingMeta}><LinkIcon size={12} /> {ev.platform} — {ev.meetingLink}</p>
+                        )}
+                        {isMine && ev.instructorResponse === "pending" && (
+                          <div className={styles.formActions} style={{ marginTop: 8 }}>
+                            <span className={styles.existingMeta}>Assigned by admin — accept or decline?</span>
+                            <button
+                              type="button"
+                              className={styles.saveBtn}
+                              disabled={respondingId === ev.id}
+                              onClick={() => handleRespond(ev.id, "accept")}
+                            >
+                              Accept
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.cancelBtn}
+                              disabled={respondingId === ev.id}
+                              onClick={() => handleRespond(ev.id, "decline")}
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        )}
+                        {isMine && ev.instructorResponse === "declined" && (
+                          <p className={styles.existingMeta}>Declined — the admin has been notified.</p>
                         )}
                       </div>
                     );

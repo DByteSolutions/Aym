@@ -1,7 +1,10 @@
 import mongoose from "mongoose";
 import Meeting from "../models/Meeting.model.js";
 import Enrollment from "../models/Enrollment.model.js";
+import User from "../models/User.model.js";
 import ApiError from "../utils/ApiError.js";
+import * as notificationService from "./notification.service.js";
+import * as emailService from "./email.service.js";
 
 const toJSON = (doc) => {
   const o = typeof doc.toObject === "function" ? doc.toObject() : doc;
@@ -26,6 +29,7 @@ const toJSON = (doc) => {
     durationMinutes: o.durationMinutes,
     instructor: o.instructor ? String(o.instructor._id || o.instructor) : "",
     instructorName: o.instructor?.name || "",
+    instructorResponse: o.instructorResponse || "accepted",
     status: o.status,
     createdAt: o.createdAt,
   };
@@ -60,10 +64,62 @@ const cleanData = (data) => {
   return out;
 };
 
-export const adminCreate = async (data, userId) => {
-  const instructor = mongoose.isValidObjectId(data.instructor) ? data.instructor : userId;
-  const meeting = await Meeting.create({ ...cleanData(data), instructor });
-  return toJSON(await Meeting.findById(meeting._id).populate("course", "title").populate("instructor", "name").lean());
+const notifyInstructorAssignment = async (meeting) => {
+  const instructor = meeting.instructor;
+  if (!instructor || typeof instructor !== "object") return;
+  const when = meeting.scheduledAt
+    ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : "";
+  const courseTitle = meeting.course?.title || meeting.courseName || "";
+  const title = `New class assigned: ${meeting.title}`;
+  const message = `You have been assigned to teach "${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} on ${when}. Please accept or decline it from your dashboard.`;
+  await notificationService
+    .createNotification({
+      userId: instructor._id,
+      type: "class",
+      title,
+      message,
+      link: "/instructor/calendar",
+    })
+    .catch((err) => console.error("Instructor notification failed:", err.message));
+  if (instructor.email) {
+    await emailService
+      .sendMail({
+        to: instructor.email,
+        subject: title,
+        text: message,
+        html: `<p>${message}</p>`,
+      })
+      .catch((err) => console.error("Instructor assignment email failed:", err.message));
+  }
+};
+
+export const adminCreate = async (data, userId, { requiresAcceptance = false } = {}) => {
+  const assignedId = mongoose.isValidObjectId(data.instructor) ? data.instructor : null;
+  if (assignedId) {
+    const assignee = await User.findById(assignedId).select("role").lean();
+    if (!assignee || assignee.role !== "instructor") {
+      throw new ApiError(400, "Selected user is not an instructor");
+    }
+  }
+  const instructor = assignedId || userId;
+  const instructorResponse = assignedId && requiresAcceptance ? "pending" : "accepted";
+  const meeting = await Meeting.create({
+    ...cleanData(data),
+    instructor,
+    instructorResponse,
+  });
+  const populated = await Meeting.findById(meeting._id)
+    .populate("course", "title")
+    .populate("instructor", "name email")
+    .lean();
+  if (instructorResponse === "pending") {
+    notifyInstructorAssignment(populated).catch(() => {});
+  }
+  return toJSON(populated);
 };
 
 export const adminUpdate = async (id, data) => {
@@ -73,9 +129,25 @@ export const adminUpdate = async (id, data) => {
   const clean = cleanData(data);
   delete clean.courseId;
   if (clean.instructor === undefined) delete clean.instructor;
+  const previousInstructor = String(meeting.instructor || "");
+  const instructorChanging =
+    clean.instructor !== undefined && String(clean.instructor || "") !== previousInstructor;
+  if (instructorChanging) {
+    // Reassignment requires the new instructor to accept again
+    meeting.instructorResponse = mongoose.isValidObjectId(clean.instructor)
+      ? "pending"
+      : "accepted";
+  }
   Object.assign(meeting, clean);
   await meeting.save();
-  return toJSON(await Meeting.findById(id).populate("course", "title").populate("instructor", "name").lean());
+  const populated = await Meeting.findById(id)
+    .populate("course", "title")
+    .populate("instructor", "name email")
+    .lean();
+  if (instructorChanging && populated.instructorResponse === "pending") {
+    notifyInstructorAssignment(populated).catch(() => {});
+  }
+  return toJSON(populated);
 };
 
 export const adminDelete = async (id) => {
@@ -97,6 +169,8 @@ export const myMeetings = async (userId, { scope = "upcoming" } = {}) => {
 
   const query = {
     $or: [{ course: { $in: courseIds } }, { course: null }, { course: { $exists: false } }],
+    // Hide classes the assigned instructor hasn't accepted (or declined)
+    instructorResponse: { $nin: ["pending", "declined"] },
   };
   if (scope === "upcoming") query.scheduledAt = { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
   if (scope === "past") query.scheduledAt = { $lt: new Date() };
@@ -126,7 +200,10 @@ export const courseMeetings = async (userId, courseIdOrSlug) => {
   });
   if (!enrolled) throw new ApiError(403, "Enroll in this course to see its meetings");
 
-  const meetings = await Meeting.find({ course: course._id })
+  const meetings = await Meeting.find({
+    course: course._id,
+    instructorResponse: { $nin: ["pending", "declined"] },
+  })
     .populate("instructor", "name")
     .sort({ scheduledAt: 1 })
     .lean();

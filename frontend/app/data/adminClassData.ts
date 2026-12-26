@@ -12,6 +12,7 @@ export interface AdminClassEvent {
   platform: ClassPlatform;
   meetingLink: string;
   description?: string;
+  instructorResponse?: "pending" | "accepted" | "declined" | string;
 }
 
 const MEET = "https://meet.google.com/abc-defg-hij";

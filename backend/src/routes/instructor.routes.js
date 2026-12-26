@@ -26,6 +26,8 @@ router.post("/courses/:courseId/assignments", validate(assignmentSchema), instru
 router.put("/assignments/:id", validate(assignmentUpdateSchema), instructorController.updateAssignment);
 router.delete("/assignments/:id", instructorController.deleteAssignment);
 
+router.post("/meetings/:id/accept", instructorController.acceptMeeting);
+router.post("/meetings/:id/decline", instructorController.declineMeeting);
 router.post("/meetings", validate(meetingSchema), instructorController.createMeeting);
 router.put("/meetings/:id", validate(meetingUpdateSchema), instructorController.updateMeeting);
 router.delete("/meetings/:id", instructorController.deleteMeeting);

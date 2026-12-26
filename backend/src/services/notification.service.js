@@ -274,6 +274,7 @@ export const sendDueReminders = async () => {
     const meetings = await Meeting.find({
       scheduledAt: { $gte: new Date(now + minMs), $lte: new Date(now + maxMs) },
       status: "upcoming",
+      instructorResponse: { $nin: ["pending", "declined"] },
       [flag]: false,
     })
       .populate("course", "title courseName")

@@ -74,3 +74,13 @@ export const deleteMeeting = asyncHandler(async (req, res) => {
   await instructorService.deleteMeeting(req.user._id, req.params.id);
   ApiResponse.success(res, { message: "Class deleted" });
 });
+
+export const acceptMeeting = asyncHandler(async (req, res) => {
+  const result = await instructorService.respondToMeeting(req.user._id, req.params.id, "accepted");
+  ApiResponse.success(res, { data: result, message: "Class accepted" });
+});
+
+export const declineMeeting = asyncHandler(async (req, res) => {
+  const result = await instructorService.respondToMeeting(req.user._id, req.params.id, "declined");
+  ApiResponse.success(res, { data: result, message: "Class declined" });
+});

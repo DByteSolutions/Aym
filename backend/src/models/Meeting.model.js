@@ -18,6 +18,11 @@ const meetingSchema = new mongoose.Schema(
     scheduledAt: { type: Date, required: true, index: true },
     durationMinutes: { type: Number, default: 60, min: 1 },
     instructor: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    instructorResponse: {
+      type: String,
+      enum: ["pending", "accepted", "declined"],
+      default: "accepted",
+    },
     status: {
       type: String,
       enum: ["upcoming", "live", "ended"],
