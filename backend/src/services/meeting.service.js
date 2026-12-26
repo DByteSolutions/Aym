@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Meeting from "../models/Meeting.model.js";
 import Enrollment from "../models/Enrollment.model.js";
+import Course from "../models/Course.model.js";
 import User from "../models/User.model.js";
 import ApiError from "../utils/ApiError.js";
 import * as notificationService from "./notification.service.js";
@@ -167,8 +168,18 @@ export const myMeetings = async (userId, { scope = "upcoming" } = {}) => {
   }).select("course");
   const courseIds = enrollments.map((e) => e.course);
 
+  // Free-course sessions are open to every student, enrolled or not
+  const freeCourseIds = (
+    await Course.find({ courseType: "free" }).select("_id").lean()
+  ).map((c) => c._id);
+  const visibleCourseIds = [...courseIds, ...freeCourseIds];
+
   const query = {
-    $or: [{ course: { $in: courseIds } }, { course: null }, { course: { $exists: false } }],
+    $or: [
+      { course: { $in: visibleCourseIds } },
+      { course: null },
+      { course: { $exists: false } },
+    ],
     // Hide classes the assigned instructor hasn't accepted (or declined)
     instructorResponse: { $nin: ["pending", "declined"] },
   };
@@ -185,20 +196,22 @@ export const myMeetings = async (userId, { scope = "upcoming" } = {}) => {
 };
 
 export const courseMeetings = async (userId, courseIdOrSlug) => {
-  const Course = (await import("../models/Course.model.js")).default;
   const course = await Course.findOne(
     mongoose.isValidObjectId(courseIdOrSlug)
       ? { $or: [{ _id: courseIdOrSlug }, { slug: courseIdOrSlug }] }
       : { slug: courseIdOrSlug }
-  ).select("_id");
+  ).select("_id courseType");
   if (!course) throw new ApiError(404, "Course not found");
 
-  const enrolled = await Enrollment.exists({
-    user: userId,
-    course: course._id,
-    status: { $in: ["active", "completed"] },
-  });
-  if (!enrolled) throw new ApiError(403, "Enroll in this course to see its meetings");
+  // Free courses are open — no enrollment required
+  if (course.courseType !== "free") {
+    const enrolled = await Enrollment.exists({
+      user: userId,
+      course: course._id,
+      status: { $in: ["active", "completed"] },
+    });
+    if (!enrolled) throw new ApiError(403, "Enroll in this course to see its meetings");
+  }
 
   const meetings = await Meeting.find({
     course: course._id,
