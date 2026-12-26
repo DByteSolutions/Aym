@@ -4,6 +4,7 @@ export const meetingSchema = z.object({
   title: z.string().trim().min(3, "Title is required").max(200),
   description: z.string().trim().max(2000).optional().default(""),
   courseId: z.string().trim().optional().nullable(),
+  instructorId: z.string().trim().optional().nullable(),
   courseName: z.string().trim().max(200).optional().default(""),
   level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
   platform: z.enum(["zoom", "google-meet", "other"]).optional().default("zoom"),

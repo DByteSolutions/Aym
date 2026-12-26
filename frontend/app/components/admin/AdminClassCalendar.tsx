@@ -24,8 +24,12 @@ import {
   getAdminMeetings,
   createAdminMeeting,
   deleteAdminMeeting,
+  getInstructors,
+  getCourses,
   type AdminMeeting,
+  type CourseOption,
 } from "@/app/lib/adminApi";
+import type { Instructor } from "@/app/data/instructorsData";
 
 const PLATFORM_TO_API: Record<ClassPlatform, string> = {
   "Google Meet": "google-meet",
@@ -92,8 +96,8 @@ interface CalendarCell {
 
 const emptyForm = {
   title: "",
-  courseName: "",
-  instructor: "",
+  courseId: "",
+  instructorId: "",
   level: "beginner" as AdminClassEvent["level"],
   startTime: "",
   endTime: "",
@@ -105,6 +109,8 @@ const emptyForm = {
 export default function AdminClassCalendar() {
   const [viewDate, setViewDate] = useState(() => new Date());
   const [classes, setClasses] = useState<AdminClassEvent[]>([]);
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
+  const [courses, setCourses] = useState<CourseOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -124,6 +130,15 @@ export default function AdminClassCalendar() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  useEffect(() => {
+    getInstructors()
+      .then((list) => setInstructors(list || []))
+      .catch(() => {});
+    getCourses()
+      .then((list) => setCourses(list || []))
+      .catch(() => {});
   }, []);
 
   const today = new Date();
@@ -201,7 +216,7 @@ export default function AdminClassCalendar() {
   const handleSave = async () => {
     if (!selectedDate) return;
 
-    if (!form.title.trim() || !form.courseName.trim()) {
+    if (!form.title.trim() || !form.courseId) {
       setError("Title and course are required.");
       return;
     }
@@ -235,20 +250,27 @@ export default function AdminClassCalendar() {
       Math.round(((eh || 0) * 60 + (em || 0) - ((sh || 0) * 60 + (sm || 0))) || 60)
     );
 
+    const selectedInstructor = instructors.find((i) => i.id === form.instructorId);
+    const instructorName = selectedInstructor?.name || "";
+    const selectedCourse = courses.find((c) => c.id === form.courseId);
+    const courseTitle = selectedCourse?.title || "";
+
     try {
       const created = await createAdminMeeting({
         title: form.title.trim(),
-        courseName: form.courseName.trim(),
+        courseId: form.courseId || undefined,
+        courseName: courseTitle,
         description: form.description.trim(),
         level: form.level,
+        instructorId: form.instructorId || undefined,
         platform: PLATFORM_TO_API[form.platform] || "other",
         joinUrl: form.meetingLink.trim(),
         scheduledAt: startDate.toISOString(),
         durationMinutes,
       });
       const m = created as AdminMeeting;
-      if (m?.id) setClasses((prev) => [...prev, toClassEvent({ ...m, courseName: form.courseName.trim(), courseTitle: form.courseName.trim(), instructorName: form.instructor.trim() })]);
-      else setClasses((prev) => [...prev, { ...emptyForm, id: `local-${Date.now()}`, date: selectedDate, title: form.title.trim(), courseName: form.courseName.trim(), instructor: form.instructor.trim(), startTime: form.startTime, endTime: form.endTime, platform: form.platform, meetingLink: form.meetingLink.trim(), description: form.description.trim(), level: form.level }]);
+      if (m?.id) setClasses((prev) => [...prev, toClassEvent({ ...m, courseName: courseTitle, courseTitle: m.courseTitle || courseTitle, instructorName: m.instructorName || instructorName })]);
+      else setClasses((prev) => [...prev, { ...emptyForm, id: `local-${Date.now()}`, date: selectedDate, title: form.title.trim(), courseName: courseTitle, instructor: instructorName, startTime: form.startTime, endTime: form.endTime, platform: form.platform, meetingLink: form.meetingLink.trim(), description: form.description.trim(), level: form.level }]);
     } catch (e: any) {
       setError(e?.message || "Failed to save class.");
       return;
@@ -437,23 +459,33 @@ export default function AdminClassCalendar() {
                   <div className={styles.formRow2}>
                     <label className={styles.formLabel}>
                       Course
-                      <input
+                      <select
                         className={styles.formInput}
-                        type="text"
-                        placeholder="e.g. 200 Hour YTT"
-                        value={form.courseName}
-                        onChange={(e) => handleFormChange("courseName", e.target.value)}
-                      />
+                        value={form.courseId}
+                        onChange={(e) => handleFormChange("courseId", e.target.value)}
+                      >
+                        <option value="">Select course</option>
+                        {courses.map((course) => (
+                          <option key={course.id} value={course.id}>
+                            {course.title}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                     <label className={styles.formLabel}>
                       Instructor
-                      <input
+                      <select
                         className={styles.formInput}
-                        type="text"
-                        placeholder="e.g. Aarav Shah"
-                        value={form.instructor}
-                        onChange={(e) => handleFormChange("instructor", e.target.value)}
-                      />
+                        value={form.instructorId}
+                        onChange={(e) => handleFormChange("instructorId", e.target.value)}
+                      >
+                        <option value="">Select instructor</option>
+                        {instructors.map((inst) => (
+                          <option key={inst.id} value={inst.id}>
+                            {inst.name}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                   </div>
 

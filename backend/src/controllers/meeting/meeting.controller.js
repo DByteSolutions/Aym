@@ -6,6 +6,7 @@ const mapMeetingInput = (body) => ({
   title: body.title,
   description: body.description,
   course: body.courseId || body.course || null,
+  instructor: body.instructorId || undefined,
   platform: body.platform,
   joinUrl: body.joinUrl,
   meetingId: body.meetingId,

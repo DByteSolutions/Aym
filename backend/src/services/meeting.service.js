@@ -54,11 +54,15 @@ const cleanData = (data) => {
     delete out.courseId;
   }
   if (out.scheduledAt) out.scheduledAt = new Date(out.scheduledAt);
+  if (out.instructor !== undefined) {
+    out.instructor = mongoose.isValidObjectId(out.instructor) ? out.instructor : null;
+  }
   return out;
 };
 
 export const adminCreate = async (data, userId) => {
-  const meeting = await Meeting.create({ ...cleanData(data), instructor: userId });
+  const instructor = mongoose.isValidObjectId(data.instructor) ? data.instructor : userId;
+  const meeting = await Meeting.create({ ...cleanData(data), instructor });
   return toJSON(await Meeting.findById(meeting._id).populate("course", "title").populate("instructor", "name").lean());
 };
 
@@ -68,6 +72,7 @@ export const adminUpdate = async (id, data) => {
   if (!meeting) throw new ApiError(404, "Meeting not found");
   const clean = cleanData(data);
   delete clean.courseId;
+  if (clean.instructor === undefined) delete clean.instructor;
   Object.assign(meeting, clean);
   await meeting.save();
   return toJSON(await Meeting.findById(id).populate("course", "title").populate("instructor", "name").lean());
