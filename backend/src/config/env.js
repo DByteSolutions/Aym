@@ -22,6 +22,10 @@ const env = {
     from: process.env.EMAIL_FROM || "AYM Yoga School <noreply@aymyogaschool.com>",
   },
 
+  resend: {
+    apiKey: process.env.RESEND_API_KEY,
+  },
+
   aws: {
     region: process.env.AWS_REGION || "ap-south-1",
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,

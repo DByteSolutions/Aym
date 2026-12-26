@@ -2,17 +2,25 @@ import nodemailer from "nodemailer";
 import env from "../config/env.js";
 
 const hasSmtp = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
+const useResend = Boolean(env.resend.apiKey);
 
-const transporter = hasSmtp
+// Render free tier blocks outbound SMTP ports (25/465/587), so when
+// RESEND_API_KEY is set we send over Resend's HTTPS API (port 443) instead.
+const transporter = !useResend && hasSmtp
   ? nodemailer.createTransport({
       host: env.smtp.host,
       port: env.smtp.port,
       secure: env.smtp.port === 465,
       auth: { user: env.smtp.user, pass: env.smtp.pass },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     })
   : null;
 
-if (transporter) {
+if (useResend) {
+  console.log("✅ Resend API configured — emails will be sent over HTTPS");
+} else if (transporter) {
   transporter.verify()
     .then(() => console.log("✅ SMTP configured and ready"))
     .catch((err) => console.error("❌ SMTP verification failed:", err.message));
@@ -20,8 +28,34 @@ if (transporter) {
   console.warn("⚠️  SMTP not configured — emails will only be logged to console");
 }
 
+const sendViaResend = async ({ to, subject, html, text }) => {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.resend.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: env.smtp.from,
+      to,
+      subject,
+      html,
+      text,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Resend API error ${res.status}: ${body}`);
+  }
+  return res.json();
+};
+
 export const sendMail = async ({ to, subject, html, text }) => {
+  if (useResend) return sendViaResend({ to, subject, html, text });
   if (!transporter) {
+    if (env.isProd) {
+      throw new Error("SMTP is not configured — cannot send email in production");
+    }
     // Dev fallback: no SMTP configured — log instead of sending
     console.log(`\n📧 [EMAIL DEV] To: ${to} | Subject: ${subject}\n${text}\n`);
     return { dev: true };
