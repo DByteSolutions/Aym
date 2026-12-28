@@ -10,6 +10,7 @@ import { toCourseJSON } from "./course.service.js";
 import * as meetingService from "./meeting.service.js";
 import * as assignmentService from "./assignment.service.js";
 import * as notificationService from "./notification.service.js";
+import * as emailService from "./email.service.js";
 
 const myCourseIds = async (userId) => {
   const courses = await Course.find({ instructor: userId }).select("_id").lean();
@@ -226,6 +227,51 @@ export const respondToMeeting = async (userId, meetingId, response) => {
   }
   meeting.instructorResponse = response;
   await meeting.save();
+
+  // Class is now visible to students if the admin already approved it
+  if (response === "accepted") {
+    meetingService.notifyClassScheduled(meetingId).catch(() => {});
+
+    const admins = await User.find({ role: "admin" }).select("name email").lean();
+    if (admins.length) {
+      const when = meeting.scheduledAt
+        ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })
+        : "";
+      const course = meeting.course
+        ? await Course.findById(meeting.course).select("title").lean()
+        : null;
+      const courseTitle = course?.title || meeting.courseName || "";
+      const title = `Class accepted: ${meeting.title}`;
+      const message = `The instructor has accepted "${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} scheduled on ${when}.`;
+      await notificationService
+        .createBulkNotifications({
+          userIds: admins.map((a) => a._id),
+          type: "class",
+          title,
+          message,
+          link: "/admin/calendar",
+        })
+        .catch((err) => console.error("Admin acceptance notification failed:", err.message));
+      await Promise.all(
+        admins
+          .filter((a) => a.email)
+          .map((a) =>
+            emailService
+              .sendClassAcceptedEmail({
+                to: a.email,
+                name: a.name,
+                title: meeting.title,
+                courseTitle,
+                scheduledAt: meeting.scheduledAt,
+              })
+              .catch((err) => console.error("Admin acceptance email failed:", err.message))
+          )
+      );
+    }
+  }
 
   if (response === "declined") {
     const admins = await User.find({ role: "admin" }).select("_id").lean();

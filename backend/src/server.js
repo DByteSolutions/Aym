@@ -28,9 +28,9 @@ const PORT = process.env.PORT || 5000;
 * ==========================================================
   */
 
-// Meeting reminder job (24h / 1h before class) — every 15 minutes
+// Meeting job (24h / 1h / 5m reminders, class-started alerts, ended status) — every 5 minutes
 import("./services/notification.service.js").then(({ sendDueReminders }) => {
-  setInterval(() => sendDueReminders().catch(() => {}), 15 * 60 * 1000);
+  setInterval(() => sendDueReminders().catch(() => {}), 5 * 60 * 1000);
 });
 
 const server = app.listen(PORT, () => {

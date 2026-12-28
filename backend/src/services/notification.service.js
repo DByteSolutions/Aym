@@ -261,16 +261,43 @@ export const notifyAnnouncement = async (userIds, title, message, link) => {
   });
 };
 
-// Sends 24h and 1h reminders for upcoming meetings to enrolled students.
-// Runs on an interval from server.js; safe to run repeatedly.
+// Students who can see a meeting: enrolled students for paid courses,
+// every student for free courses and course-less (global) meetings —
+// matching the visibility rules in meeting.service.myMeetings.
+export const getMeetingStudentRecipients = async (meeting) => {
+  const course = meeting.course;
+  const courseId = course?._id || course || null;
+  if (!courseId || course?.courseType === "free") {
+    return User.find({ role: "user" }).select("name email").lean();
+  }
+  const enrollments = await Enrollment.find({
+    course: courseId,
+    status: { $in: ["active", "completed"] },
+  }).select("user").lean();
+  if (!enrollments.length) return [];
+  return User.find({
+    _id: { $in: enrollments.map((e) => e.user) },
+  }).select("name email").lean();
+};
+
+const courseTitleOf = (meeting) =>
+  meeting.course?.title || meeting.course?.courseName || meeting.courseName || "";
+
+const formatWhen = (date) =>
+  new Date(date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+// Sends 24h / 1h / 5m reminders for upcoming meetings, "class started"
+// alerts once scheduledAt passes, and marks meetings ended after their
+// duration. Runs on an interval from server.js; safe to run repeatedly.
 export const sendDueReminders = async () => {
   const now = Date.now();
   const windows = [
     { flag: "reminder24hSent", minMs: 23 * 60 * 60 * 1000, maxMs: 25 * 60 * 60 * 1000 },
     { flag: "reminder1hSent", minMs: 55 * 60 * 1000, maxMs: 65 * 60 * 1000 },
+    { flag: "reminder5mSent", minMs: 3 * 60 * 1000, maxMs: 9 * 60 * 1000, soon: true },
   ];
 
-  for (const { flag, minMs, maxMs } of windows) {
+  for (const { flag, minMs, maxMs, soon } of windows) {
     const meetings = await Meeting.find({
       scheduledAt: { $gte: new Date(now + minMs), $lte: new Date(now + maxMs) },
       status: "upcoming",
@@ -278,32 +305,25 @@ export const sendDueReminders = async () => {
       adminApproval: { $nin: ["pending", "rejected"] },
       [flag]: false,
     })
-      .populate("course", "title courseName")
+      .populate("course", "title courseName courseType")
       .limit(100)
       .lean();
 
     for (const meeting of meetings) {
       try {
-        // Recipients: students enrolled in the meeting's course
-        // (meetings without a course go to nobody for now)
-        if (!meeting.course) continue;
-        const enrollments = await Enrollment.find({
-          course: meeting.course._id || meeting.course,
-          status: { $in: ["active", "completed"] },
-        }).select("user").lean();
-        const users = await User.find({
-          _id: { $in: enrollments.map((e) => e.user) },
-        }).select("name email").lean();
+        const users = await getMeetingStudentRecipients(meeting);
+        const courseTitle = courseTitleOf(meeting);
 
         await Promise.all(
           users.filter((u) => u.email).map((u) =>
             Promise.all([
-              emailService
-                .sendMeetingReminderEmail({
+              (soon
+                ? emailService.sendClassStartingEmail
+                : emailService.sendMeetingReminderEmail)({
                   to: u.email,
                   name: u.name,
                   title: meeting.title,
-                  courseTitle: meeting.course?.title || meeting.course?.courseName || "",
+                  courseTitle,
                   scheduledAt: meeting.scheduledAt,
                   joinUrl: meeting.joinUrl,
                 })
@@ -311,7 +331,7 @@ export const sendDueReminders = async () => {
               notifyMeetingReminder(
                 u._id,
                 meeting.title,
-                meeting.course?.title || meeting.course?.courseName || "",
+                courseTitle,
                 meeting.scheduledAt,
                 meeting.joinUrl
               ).catch(() => {}),
@@ -324,5 +344,114 @@ export const sendDueReminders = async () => {
         console.error(`Reminder failed for meeting ${meeting._id}:`, err.message);
       }
     }
+  }
+
+  await sendStartedNotifications(now);
+  await markEndedMeetings(now);
+};
+
+// "Class started" alerts — fires once per meeting when scheduledAt passes.
+// The 2h look-back covers brief downtime without re-notifying old classes.
+const sendStartedNotifications = async (now) => {
+  const meetings = await Meeting.find({
+    scheduledAt: { $lte: new Date(now), $gte: new Date(now - 2 * 60 * 60 * 1000) },
+    startedNotified: false,
+    instructorResponse: { $nin: ["pending", "declined"] },
+    adminApproval: { $nin: ["pending", "rejected"] },
+  })
+    .populate("course", "title courseName courseType")
+    .populate("instructor", "name email")
+    .limit(100)
+    .lean();
+
+  for (const meeting of meetings) {
+    try {
+      const courseTitle = courseTitleOf(meeting);
+      const title = `Class started: ${meeting.title}`;
+      const message = `"${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} has started — join now.`;
+
+      const students = await getMeetingStudentRecipients(meeting);
+      const admins = await User.find({ role: "admin" }).select("name email").lean();
+      const instructor = meeting.instructor || null;
+
+      const notifications = [
+        students.length
+          ? createBulkNotifications({
+              userIds: students.map((s) => s._id),
+              type: "class",
+              title,
+              message,
+              link: meeting.joinUrl,
+            }).catch(() => {})
+          : null,
+        instructor
+          ? createNotification({
+              userId: instructor._id,
+              type: "class",
+              title,
+              message,
+              link: "/instructor/calendar",
+            }).catch(() => {})
+          : null,
+        admins.length
+          ? createBulkNotifications({
+              userIds: admins.map((a) => a._id),
+              type: "class",
+              title,
+              message,
+              link: "/admin/calendar",
+            }).catch(() => {})
+          : null,
+      ];
+      await Promise.all(notifications);
+
+      const recipients = [
+        ...students,
+        ...(instructor?.email ? [instructor] : []),
+        ...admins,
+      ];
+      await Promise.all(
+        recipients
+          .filter((u) => u.email)
+          .map((u) =>
+            emailService
+              .sendClassStartedEmail({
+                to: u.email,
+                name: u.name,
+                title: meeting.title,
+                courseTitle,
+                joinUrl: meeting.joinUrl,
+              })
+              .catch(() => {})
+          )
+      );
+
+      await Meeting.updateOne(
+        { _id: meeting._id },
+        { $set: { startedNotified: true, status: "live" } }
+      );
+    } catch (err) {
+      console.error(`Class-started notification failed for meeting ${meeting._id}:`, err.message);
+    }
+  }
+};
+
+// Flip meetings to "ended" once scheduledAt + durationMinutes has passed.
+const markEndedMeetings = async (now) => {
+  const stale = await Meeting.find({
+    status: { $in: ["upcoming", "live"] },
+    scheduledAt: { $lt: new Date(now - 30 * 60 * 1000) },
+  })
+    .select("scheduledAt durationMinutes")
+    .lean();
+
+  const endIds = stale
+    .filter(
+      (m) => now > new Date(m.scheduledAt).getTime() + (m.durationMinutes || 60) * 60000
+    )
+    .map((m) => m._id);
+
+  if (endIds.length) {
+    await Meeting.updateMany({ _id: { $in: endIds } }, { $set: { status: "ended" } });
   }
 };

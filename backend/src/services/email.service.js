@@ -151,6 +151,97 @@ export const sendCertificateEmail = async ({ to, name, courseTitle, certificateN
   });
 };
 
+export const sendClassScheduledEmail = async ({
+  to,
+  name,
+  title,
+  courseTitle,
+  scheduledAt,
+  joinUrl,
+  instructorName,
+}) => {
+  const when = new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  return sendMail({
+    to,
+    subject: `New live class: ${title} — ${when}`,
+    text: `Hi ${name}, a new live class "${title}"${courseTitle ? ` for ${courseTitle}` : ""} is scheduled on ${when}${instructorName ? ` with ${instructorName}` : ""}. Join: ${joinUrl}`,
+    html: layout(
+      "New live class scheduled",
+      `<p>Hi ${name},</p><p>A new live class <strong>${title}</strong>${courseTitle ? ` for <strong>${courseTitle}</strong>` : ""} is scheduled on <strong>${when}</strong>${instructorName ? ` with ${instructorName}` : ""}.</p><p><a href="${joinUrl}">Join the class</a></p>`
+    ),
+  });
+};
+
+export const sendClassStartingEmail = async ({ to, name, title, courseTitle, scheduledAt, joinUrl }) => {
+  const when = new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  return sendMail({
+    to,
+    subject: `Starting soon: ${title} — ${when}`,
+    text: `Hi ${name}, "${title}"${courseTitle ? ` (${courseTitle})` : ""} starts in about 5 minutes at ${when}. Join: ${joinUrl}`,
+    html: layout(
+      "Class starting soon",
+      `<p>Hi ${name},</p><p><strong>${title}</strong>${courseTitle ? ` for <strong>${courseTitle}</strong>` : ""} starts in about <strong>5 minutes</strong> (${when}).</p><p><a href="${joinUrl}">Join the class</a></p>`
+    ),
+  });
+};
+
+export const sendClassStartedEmail = async ({ to, name, title, courseTitle, joinUrl }) => {
+  return sendMail({
+    to,
+    subject: `Live now: ${title}`,
+    text: `Hi ${name}, "${title}"${courseTitle ? ` (${courseTitle})` : ""} has started — join now: ${joinUrl}`,
+    html: layout(
+      "Class started",
+      `<p>Hi ${name},</p><p><strong>${title}</strong>${courseTitle ? ` for <strong>${courseTitle}</strong>` : ""} has started.</p><p><a href="${joinUrl}">Join the class</a></p>`
+    ),
+  });
+};
+
+export const sendClassApprovedEmail = async ({ to, name, title, courseTitle, scheduledAt, joinUrl }) => {
+  const when = scheduledAt
+    ? new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    : "";
+  return sendMail({
+    to,
+    subject: `Class approved: ${title}`,
+    text: `Hi ${name}, your class "${title}"${courseTitle ? ` for ${courseTitle}` : ""} scheduled on ${when} has been approved.${joinUrl ? ` Join: ${joinUrl}` : ""}`,
+    html: layout(
+      "Class approved",
+      `<p>Hi ${name},</p><p>Your class <strong>${title}</strong>${courseTitle ? ` for <strong>${courseTitle}</strong>` : ""} scheduled on <strong>${when}</strong> has been <strong>approved</strong>.</p>${joinUrl ? `<p><a href="${joinUrl}">Join the class</a></p>` : ""}`
+    ),
+  });
+};
+
+export const sendClassRejectedEmail = async ({ to, name, title, courseTitle, scheduledAt }) => {
+  const when = scheduledAt
+    ? new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    : "";
+  return sendMail({
+    to,
+    subject: `Class not approved: ${title}`,
+    text: `Hi ${name}, your class "${title}"${courseTitle ? ` for ${courseTitle}` : ""} scheduled on ${when} was not approved by the admin.`,
+    html: layout(
+      "Class not approved",
+      `<p>Hi ${name},</p><p>Your class <strong>${title}</strong>${courseTitle ? ` for <strong>${courseTitle}</strong>` : ""} scheduled on <strong>${when}</strong> was not approved by the admin.</p>`
+    ),
+  });
+};
+
+export const sendClassAcceptedEmail = async ({ to, name, title, courseTitle, scheduledAt }) => {
+  const when = scheduledAt
+    ? new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    : "";
+  return sendMail({
+    to,
+    subject: `Class accepted: ${title}`,
+    text: `Hi ${name}, the instructor has accepted "${title}"${courseTitle ? ` for ${courseTitle}` : ""} scheduled on ${when}.`,
+    html: layout(
+      "Class accepted",
+      `<p>Hi ${name},</p><p>The instructor has <strong>accepted</strong> <strong>${title}</strong>${courseTitle ? ` for <strong>${courseTitle}</strong>` : ""} scheduled on <strong>${when}</strong>.</p>`
+    ),
+  });
+};
+
 export const sendMeetingReminderEmail = async ({ to, name, title, courseTitle, scheduledAt, joinUrl }) => {
   const when = new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   return sendMail({

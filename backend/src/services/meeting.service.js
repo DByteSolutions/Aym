@@ -100,7 +100,7 @@ const notifyInstructorAssignment = async (meeting) => {
 };
 
 const notifyAdminsPendingApproval = async (meeting) => {
-  const admins = await User.find({ role: "admin" }).select("_id").lean();
+  const admins = await User.find({ role: "admin" }).select("name email").lean();
   if (!admins.length) return;
   const when = meeting.scheduledAt
     ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
@@ -111,15 +111,81 @@ const notifyAdminsPendingApproval = async (meeting) => {
   const instructorName =
     typeof meeting.instructor === "object" ? meeting.instructor?.name || "An instructor" : "An instructor";
   const courseTitle = meeting.course?.title || meeting.courseName || "";
+  const title = `Class pending approval: ${meeting.title}`;
+  const message = `${instructorName} scheduled "${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} on ${when}. Please approve or reject it.`;
   await notificationService
     .createBulkNotifications({
       userIds: admins.map((a) => a._id),
       type: "class",
-      title: `Class pending approval: ${meeting.title}`,
-      message: `${instructorName} scheduled "${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} on ${when}. Please approve or reject it.`,
+      title,
+      message,
       link: "/admin/calendar",
     })
     .catch((err) => console.error("Admin approval notification failed:", err.message));
+  await Promise.all(
+    admins
+      .filter((a) => a.email)
+      .map((a) =>
+        emailService
+          .sendMail({ to: a.email, subject: title, text: message, html: `<p>${message}</p>` })
+          .catch((err) => console.error("Admin approval email failed:", err.message))
+      )
+  );
+};
+
+// Emails + in-app notifications to students once a class becomes visible to
+// them (admin approved AND instructor accepted). Re-run when the schedule
+// changes so students get the updated time.
+export const notifyClassScheduled = async (meetingId) => {
+  if (!mongoose.isValidObjectId(meetingId)) return;
+  const meeting = await Meeting.findById(meetingId)
+    .populate("course", "title courseName courseType")
+    .populate("instructor", "name")
+    .lean();
+  if (!meeting) return;
+  if (meeting.adminApproval !== "approved") return;
+  if (["pending", "declined"].includes(meeting.instructorResponse)) return;
+
+  const students = await notificationService.getMeetingStudentRecipients(meeting);
+  if (!students.length) return;
+
+  const when = meeting.scheduledAt
+    ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : "";
+  const courseTitle = meeting.course?.title || meeting.course?.courseName || meeting.courseName || "";
+  const title = `New live class: ${meeting.title}`;
+  const message = `"${meeting.title}"${courseTitle ? ` for ${courseTitle}` : ""} is scheduled on ${when}.`;
+
+  await notificationService
+    .createBulkNotifications({
+      userIds: students.map((s) => s._id),
+      type: "class",
+      title,
+      message,
+      link: meeting.joinUrl,
+    })
+    .catch((err) => console.error("Student class notification failed:", err.message));
+
+  await Promise.all(
+    students
+      .filter((s) => s.email)
+      .map((s) =>
+        emailService
+          .sendClassScheduledEmail({
+            to: s.email,
+            name: s.name,
+            title: meeting.title,
+            courseTitle,
+            scheduledAt: meeting.scheduledAt,
+            joinUrl: meeting.joinUrl,
+            instructorName: meeting.instructor?.name || "",
+          })
+          .catch((err) => console.error("Student class email failed:", err.message))
+      )
+  );
 };
 
 export const adminCreate = async (data, userId, { requiresAcceptance = false, pendingAdminApproval = false } = {}) => {
@@ -149,6 +215,9 @@ export const adminCreate = async (data, userId, { requiresAcceptance = false, pe
   if (adminApproval === "pending") {
     notifyAdminsPendingApproval(populated).catch(() => {});
   }
+  if (adminApproval === "approved" && instructorResponse === "accepted") {
+    notifyClassScheduled(meeting._id).catch(() => {});
+  }
   return toJSON(populated);
 };
 
@@ -166,22 +235,50 @@ export const adminReview = async (id, decision) => {
   meeting.adminApproval = decision;
   await meeting.save();
 
-  if (decision === "rejected" && meeting.instructor) {
-    const when = meeting.scheduledAt
-      ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
-          dateStyle: "medium",
-          timeStyle: "short",
+  if (decision === "approved") {
+    notifyClassScheduled(id).catch(() => {});
+  }
+
+  if (meeting.instructor && ["approved", "rejected"].includes(decision)) {
+    const instructor = await User.findById(meeting.instructor).select("name email").lean();
+    if (instructor) {
+      const when = meeting.scheduledAt
+        ? new Date(meeting.scheduledAt).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })
+        : "";
+      const courseTitle = meeting.course?.title || meeting.courseName || "";
+      const title =
+        decision === "approved"
+          ? `Class approved: ${meeting.title}`
+          : `Class not approved: ${meeting.title}`;
+      const message =
+        decision === "approved"
+          ? `Your scheduled class "${meeting.title}" on ${when} was approved by the admin.`
+          : `Your scheduled class "${meeting.title}" on ${when} was not approved by the admin.`;
+      await notificationService
+        .createNotification({
+          userId: instructor._id,
+          type: "class",
+          title,
+          message,
+          link: "/instructor/calendar",
         })
-      : "";
-    await notificationService
-      .createNotification({
-        userId: meeting.instructor,
-        type: "class",
-        title: `Class not approved: ${meeting.title}`,
-        message: `Your scheduled class "${meeting.title}" on ${when} was not approved by the admin.`,
-        link: "/instructor/calendar",
-      })
-      .catch((err) => console.error("Instructor rejection notification failed:", err.message));
+        .catch((err) => console.error("Instructor review notification failed:", err.message));
+      const emailPayload = {
+        to: instructor.email,
+        name: instructor.name,
+        title: meeting.title,
+        courseTitle,
+        scheduledAt: meeting.scheduledAt,
+        joinUrl: meeting.joinUrl,
+      };
+      await (decision === "approved"
+        ? emailService.sendClassApprovedEmail(emailPayload)
+        : emailService.sendClassRejectedEmail(emailPayload)
+      ).catch((err) => console.error("Instructor review email failed:", err.message));
+    }
   }
 
   return toJSON(
@@ -200,6 +297,7 @@ export const adminUpdate = async (id, data) => {
   delete clean.courseId;
   if (clean.instructor === undefined) delete clean.instructor;
   const previousInstructor = String(meeting.instructor || "");
+  const previousScheduledAt = meeting.scheduledAt ? new Date(meeting.scheduledAt).getTime() : null;
   const instructorChanging =
     clean.instructor !== undefined && String(clean.instructor || "") !== previousInstructor;
   if (instructorChanging) {
@@ -216,6 +314,10 @@ export const adminUpdate = async (id, data) => {
     .lean();
   if (instructorChanging && populated.instructorResponse === "pending") {
     notifyInstructorAssignment(populated).catch(() => {});
+  }
+  const newScheduledAt = populated.scheduledAt ? new Date(populated.scheduledAt).getTime() : null;
+  if (newScheduledAt !== previousScheduledAt) {
+    notifyClassScheduled(id).catch(() => {});
   }
   return toJSON(populated);
 };
