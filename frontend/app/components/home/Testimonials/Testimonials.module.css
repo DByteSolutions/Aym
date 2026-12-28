@@ -14,7 +14,6 @@
   margin: auto;
 }
 .header,
-.controls,
 .rating,
 .tabs,
 .tabs button,
@@ -63,28 +62,6 @@
 }
 .section button:hover {
   background: #f9e8d1;
-}
-.controls {
-  gap: 8px;
-}
-.controls button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-}
-.controls svg {
-  width: 18px;
-}
-.controls > span {
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-  margin-right: 16px;
-}
-.controls span span {
-  color: var(--gold);
 }
 .stage {
   display: grid;
@@ -233,19 +210,8 @@
   .header h2 {
     font-size: clamp(18px, 5.35vw, 26px);
   }
-  .header h2::before,
-  .controls > span {
+  .header h2::before {
     display: none;
-  }
-  .controls {
-    gap: 4px;
-  }
-  .controls button {
-    width: clamp(38px, 10vw, 42px);
-    height: clamp(38px, 10vw, 42px);
-  }
-  .controls svg {
-    width: 16px;
   }
   .stage {
     margin: 32px 0 22px;

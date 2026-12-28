@@ -4,6 +4,7 @@ import { useCopy } from "@/app/lib/site";
 
 
 import { useState } from "react";
+import Link from "next/link";
 import styles from "./Certifications.module.css";
 
 type Certification = {
@@ -83,7 +84,7 @@ export default function Certifications() {
         <h2 ref={revealDepth} className={styles.heading}>{copy.text2 ?? "Get certified and get"}{" "}
           <span className={styles.headingAccent}>{copy.text3 ?? "ahead"}</span>{copy.text4 ?? " in your practice"}</h2>
         <p className={styles.text}>{copy.text5 ?? "Every AYM course path ends with a recognized certificate — with practice assessments and instructor sign-off along the way."}</p>
-        <a href="#" className={styles.link}>{copy.text6 ?? "Explore certifications"}<svg viewBox="0 0 20 20" className={styles.linkArrow}>
+        <Link href="/all-courses" className={styles.link}>{copy.text6 ?? "Explore certifications"}<svg viewBox="0 0 20 20" className={styles.linkArrow}>
             <line
               x1="4"
               y1="10"
@@ -102,15 +103,16 @@ export default function Certifications() {
               strokeLinejoin="round"
             />
           </svg>
-        </a>
+        </Link>
       </div>
 
       <div className={styles.cards}>
         {certifications.map((cert) => {
           const isHovered = hoveredId === cert.id;
           return (
-            <div
+            <Link
               key={cert.id}
+              href="/all-courses"
               className={`${styles.card} ${isHovered ? styles.cardHovered : ""}`}
               onMouseEnter={() => setHoveredId(cert.id)}
               onMouseLeave={() => setHoveredId(null)}
@@ -159,7 +161,7 @@ export default function Certifications() {
                   </svg>
                 </span>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

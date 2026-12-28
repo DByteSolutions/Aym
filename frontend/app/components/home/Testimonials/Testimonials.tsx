@@ -4,7 +4,7 @@ import { useCopy } from "@/app/lib/site";
 
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Pause, Play, Quote, Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 import styles from "./Testimonials.module.css";
 
 type Testimonial = {
@@ -101,19 +101,9 @@ function Stories({
   const visible = useInView(section, { amount: "some" });
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [focused, setFocused] = useState(false);
   const count = stories.length;
-  const running =
-    visible &&
-    count > 1 &&
-    !paused &&
-    !hovered &&
-    !focused &&
-    !playing &&
-    !reduced;
+  const running = visible && count > 1 && !playing && !reduced;
 
   useEffect(() => {
     if (!running) return;
@@ -132,49 +122,12 @@ function Stories({
       ref={section}
       aria-label={title}
       className={styles.section}
-      onPointerEnter={(e) => setHovered(e.pointerType === "mouse")}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
-      }}
     >
       <div className={styles.inner}>
         <div className={styles.header}>
           <h2 ref={revealDepth}>
             {title === "STUDENT STORIES" ? "Student Stories" : title}
           </h2>
-          {count > 1 && (
-            <div className={styles.controls}>
-              <span>
-                {String(active + 1).padStart(2, "0")} <span>/</span>{" "}
-                {String(count).padStart(2, "0")}
-              </span>
-              <button
-                type="button"
-                aria-label="Previous story"
-                onClick={() => select(active - 1)}
-              >
-                <ArrowLeft />
-              </button>
-              {!reduced && (
-                <button
-                  type="button"
-                  aria-label={paused ? "Play stories" : "Pause stories"}
-                  onClick={() => setPaused(!paused)}
-                >
-                  {paused ? <Play /> : <Pause />}
-                </button>
-              )}
-              <button
-                type="button"
-                aria-label="Next story"
-                onClick={() => select(active + 1)}
-              >
-                <ArrowRight />
-              </button>
-            </div>
-          )}
         </div>
         {/* A shared grid reserves space for the longest story. Each portrait and
           its attribution move as a single slide, including on rapid clicks. */}

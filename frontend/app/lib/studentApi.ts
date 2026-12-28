@@ -316,6 +316,14 @@ export const getBlogBySlug = (slug: string) =>
 export const submitContact = (payload: { name: string; email: string; subject?: string; message: string }) =>
   request<{ message?: string }>("/contact", { method: "POST", body: JSON.stringify(payload) });
 
+/* ---------------- Newsletter ---------------- */
+
+export const subscribeNewsletter = (email: string, source: "footer" | "blog" = "footer") =>
+  request<{ message?: string }>("/newsletter", {
+    method: "POST",
+    body: JSON.stringify({ email, source }),
+  });
+
 /* ---------------- Payments / checkout ---------------- */
 
 export interface RazorpayOrder {

@@ -14,6 +14,7 @@ import mediaRoutes from "./media.routes.js";
 import publicContentRoutes from "./publicContent.routes.js";
 import cmsRoutes from "./cms.routes.js";
 import notificationRoutes from "./notification.routes.js";
+import newsletterRoutes from "./newsletter.routes.js";
 
 const router = Router();
 
@@ -42,5 +43,6 @@ router.use("/instructor", instructorRoutes);
 router.use("/media", mediaRoutes);
 router.use("/content", publicContentRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/newsletter", newsletterRoutes);
 
 export default router;

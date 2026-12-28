@@ -242,6 +242,30 @@ export const sendClassAcceptedEmail = async ({ to, name, title, courseTitle, sch
   });
 };
 
+export const sendContactAdminEmail = async ({ to, name, email, subject, message }) => {
+  return sendMail({
+    to,
+    subject: `New contact message${subject ? `: ${subject}` : ""}`,
+    text: `${name} <${email}> sent a message${subject ? ` (${subject})` : ""}:\n\n${message}`,
+    html: layout(
+      "New contact message",
+      `<p><strong>${name}</strong> &lt;${email}&gt; sent a message${subject ? ` — <strong>${subject}</strong>` : ""}:</p><p style="white-space:pre-wrap">${message}</p>`
+    ),
+  });
+};
+
+export const sendContactAutoReplyEmail = async ({ to, name }) => {
+  return sendMail({
+    to,
+    subject: "We received your message — AYM Yoga School",
+    text: `Hi ${name}, thanks for reaching out! We've received your message and will get back to you within one business day.`,
+    html: layout(
+      "Message received",
+      `<p>Hi ${name},</p><p>Thanks for reaching out! We've received your message and will get back to you within <strong>one business day</strong>.</p><p>— Team AYM Yoga School</p>`
+    ),
+  });
+};
+
 export const sendMeetingReminderEmail = async ({ to, name, title, courseTitle, scheduledAt, joinUrl }) => {
   const when = new Date(scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   return sendMail({

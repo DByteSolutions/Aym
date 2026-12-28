@@ -5,6 +5,7 @@ import { useCopy } from "@/app/lib/site";
 import { useEffect, useMemo, useState } from "react";
 import { Mail, MapPin, Phone, Clock, Send, CheckCircle2 } from "lucide-react";
 import { submitContact } from "@/app/lib/studentApi";
+import Modal from "@/app/components/ui/Modal";
 import styles from "./ContactUs.module.css";
 
 const originalStudio = {
@@ -208,12 +209,37 @@ const STUDIO=contact.address?{...originalStudio,addressLine1:contact.address,add
             <h2 className={styles.panelTitle}>{copy.text9 ?? "Send us a message"}</h2>
             <p className={styles.panelSubtitle}>{copy.text10 ?? "Tell us what you're looking for and we'll point you to the right course or batch."}</p>
 
-            {submitted && (
-              <div className={styles.successBanner}>
-                <CheckCircle2 size={18} />
-                <span>{copy.text11 ?? "Thanks — your message is in. We'll get back to you soon."}</span>
+            <Modal
+              isOpen={submitted}
+              onClose={() => setSubmitted(false)}
+              size="sm"
+            >
+              <div style={{ textAlign: "center", padding: "8px 4px" }}>
+                <CheckCircle2
+                  size={44}
+                  style={{ color: "#17a37a", marginBottom: 12 }}
+                />
+                <p style={{ fontSize: 16, fontWeight: 600, color: "#302426", margin: "0 0 6px" }}>
+                  {copy.text11 ?? "Thanks — your message is in. We'll get back to you soon."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  style={{
+                    marginTop: 14,
+                    padding: "10px 28px",
+                    border: "none",
+                    borderRadius: 8,
+                    background: "#ba1e2e",
+                    color: "#fff",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  OK
+                </button>
               </div>
-            )}
+            </Modal>
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
               <div className={styles.formRow}>

@@ -1,5 +1,7 @@
 "use client";
 import {useCopy} from "@/app/lib/site";import {FOOTER_DEFAULTS,CONTACT_DEFAULTS} from "@/app/lib/cmsSchemas";
+import { useState } from "react";
+import { subscribeNewsletter } from "@/app/lib/studentApi";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -68,6 +70,28 @@ export default function Footer() {
 const settings=useCopy<Record<string,boolean>>("settings");
 const f={...FOOTER_DEFAULTS,...useCopy<typeof FOOTER_DEFAULTS & {visible:boolean}>("footer")}
 const c={...CONTACT_DEFAULTS,...useCopy<typeof CONTACT_DEFAULTS>("contact")}
+
+const [email, setEmail] = useState("");
+const [subscribing, setSubscribing] = useState(false);
+const [subscribeMsg, setSubscribeMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+const handleSubscribe = async (e: React.FormEvent) => {
+  e.preventDefault();
+  const value = email.trim();
+  if (!value || subscribing) return;
+  setSubscribing(true);
+  setSubscribeMsg(null);
+  try {
+    const res = await subscribeNewsletter(value, "footer");
+    setSubscribeMsg({ type: "success", text: res.message || "Subscribed successfully!" });
+    setEmail("");
+  } catch (err) {
+    setSubscribeMsg({ type: "error", text: err instanceof Error ? err.message : "Subscription failed. Please try again." });
+  } finally {
+    setSubscribing(false);
+  }
+};
+
 if(f.visible===false)return null
   return (
     <footer className={styles.footer}>
@@ -80,14 +104,24 @@ if(f.visible===false)return null
               {f.newsletterText}
             </p>
           </div>
-          <div className={styles.newsletterForm}>
+          <form className={styles.newsletterForm} onSubmit={handleSubscribe}>
             <input
               type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
               className={styles.newsletterInput}
             />
-            <button className={styles.newsletterBtn}>{f.newsletterButton}</button>
-          </div>
+            <button type="submit" disabled={subscribing} className={styles.newsletterBtn}>
+              {subscribing ? "..." : f.newsletterButton}
+            </button>
+          </form>
+          {subscribeMsg && (
+            <p className={`${styles.newsletterStatus} ${subscribeMsg.type === "error" ? styles.newsletterError : ""}`} role="status">
+              {subscribeMsg.text}
+            </p>
+          )}
         </div>
       </div>
 

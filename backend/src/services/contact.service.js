@@ -1,7 +1,36 @@
 import Contact from "../models/Contact.model.js";
+import User from "../models/User.model.js";
+import * as emailService from "./email.service.js";
+
+// Email all admins about the new message + auto-reply to the sender.
+// Fire-and-forget — a mail failure must not block the form submission.
+const notifyContact = async (data) => {
+  const admins = await User.find({ role: "admin" }).select("name email").lean();
+  const payload = {
+    name: data.name,
+    email: data.email,
+    subject: data.subject || "",
+    message: data.message,
+  };
+  await Promise.all([
+    ...admins
+      .filter((a) => a.email)
+      .map((a) =>
+        emailService
+          .sendContactAdminEmail({ to: a.email, ...payload })
+          .catch((err) => console.error("Admin contact email failed:", err.message))
+      ),
+    emailService
+      .sendContactAutoReplyEmail({ to: data.email, name: data.name })
+      .catch((err) => console.error("Contact auto-reply failed:", err.message)),
+  ]);
+};
 
 export const submit = async (data) => {
-  await Contact.create(data);
+  const contact = await Contact.create(data);
+  notifyContact(contact.toObject()).catch((err) =>
+    console.error("Contact notification failed:", err.message)
+  );
 };
 
 export const adminList = async ({ status, search, page = 1, limit = 20 } = {}) => {

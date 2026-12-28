@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { headingId, type BlogPost } from "@/app/data/blogs";
-import { getBlogBySlug, getBlogs } from "@/app/lib/studentApi";
+import { getBlogBySlug, getBlogs, subscribeNewsletter } from "@/app/lib/studentApi";
 import { toBlogPost } from "@/app/lib/blog";
 import styles from "./BlogDetail.module.css";
 
@@ -35,6 +35,26 @@ export default function BlogDetailPage() {
   const [recent, setRecent] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [nlEmail, setNlEmail] = useState("");
+  const [nlStatus, setNlStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [nlLoading, setNlLoading] = useState(false);
+
+  const handleNewsletter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = nlEmail.trim();
+    if (!value || nlLoading) return;
+    setNlLoading(true);
+    setNlStatus(null);
+    try {
+      const res = await subscribeNewsletter(value, "blog");
+      setNlStatus({ type: "success", text: res.message || "Subscribed!" });
+      setNlEmail("");
+    } catch (err) {
+      setNlStatus({ type: "error", text: err instanceof Error ? err.message : "Subscription failed. Please try again." });
+    } finally {
+      setNlLoading(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -404,10 +424,30 @@ export default function BlogDetailPage() {
                 Subscribe to our newsletter for the latest articles and
                 practices.
               </p>
-              <div className={styles.newsletterForm}>
-                <input type="email" placeholder="Your email" />
-                <button>Subscribe</button>
-              </div>
+              <form className={styles.newsletterForm} onSubmit={handleNewsletter}>
+                <input
+                  type="email"
+                  required
+                  value={nlEmail}
+                  onChange={(e) => setNlEmail(e.target.value)}
+                  placeholder="Your email"
+                />
+                <button type="submit" disabled={nlLoading}>
+                  {nlLoading ? "..." : "Subscribe"}
+                </button>
+              </form>
+              {nlStatus && (
+                <p
+                  role="status"
+                  style={{
+                    fontSize: 12,
+                    margin: "8px 0 0",
+                    color: nlStatus.type === "error" ? "#ba1e2e" : "#17a37a",
+                  }}
+                >
+                  {nlStatus.text}
+                </p>
+              )}
             </motion.div>
           </div>
         </aside>
