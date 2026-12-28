@@ -455,9 +455,9 @@ export const getAdminBlogs = (params: Record<string, string | undefined> = {}) =
     if (v) sp.set(k, v);
   }
   const qs = sp.toString();
-  return request<{ blogs: AdminBlog[] }>(
+  return request<{ data?: { blogs?: AdminBlog[] } }>(
     `/admin/blogs${qs ? `?${qs}` : ""}`
-  ).then((r) => r.blogs ?? []);
+  ).then((r) => r.data?.blogs ?? []);
 };
 
 export const getAdminBlog = (id: string) =>

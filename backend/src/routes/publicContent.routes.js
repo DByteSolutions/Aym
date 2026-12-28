@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { published } from "../services/publishing.js";
 import { getHomepageContent } from "../services/websiteContent.service.js";
+import Testimonial from "../models/Testimonial.model.js";
 const router = Router();
 router.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
@@ -16,6 +17,25 @@ router.get("/homepage", async (req, res) => {
       sections: legacy.sections,
       order: site.homepage?.sections,
     },
+  });
+});
+// Published testimonials for the public homepage "Student Stories" carousel
+router.get("/testimonials", async (req, res) => {
+  const items = await Testimonial.find({ status: "published" })
+    .sort({ order: 1, createdAt: 1 })
+    .limit(50)
+    .lean();
+  res.json({
+    data: items.map((t) => ({
+      id: String(t._id),
+      name: t.name,
+      photo: t.photo || "",
+      quote: t.quote,
+      rating: t.rating,
+      location: t.location || "",
+      course: t.course || "",
+      videoUrl: t.videoUrl || "",
+    })),
   });
 });
 router.get("/doc/:key", async (req, res) => {

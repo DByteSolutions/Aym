@@ -1,6 +1,7 @@
 "use client";
 import { revealDepth } from "../revealDepth";
 import { useCopy } from "@/app/lib/site";
+import { getPublishedTestimonials } from "@/app/lib/cms";
 
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
@@ -63,7 +64,30 @@ type StoriesCopy = {
 
 export default function Testimonials() {
   const copy = useCopy<StoriesCopy>("testimonials");
-  const stories = copy.testimonials ?? copy.items ?? originaltestimonials;
+  // Published testimonials from the admin "Testimonials & Reviews" module
+  // take priority; CMS homepage items and built-in defaults are fallbacks.
+  const [dbStories, setDbStories] = useState<Testimonial[] | null>(null);
+  useEffect(() => {
+    getPublishedTestimonials()
+      .then((items) => {
+        const mapped = (items ?? [])
+          .map((t: Record<string, unknown>, i: number) => ({
+            id: String(t.id ?? t._id ?? i),
+            name: (t.name as string) ?? "",
+            location: (t.location as string) ?? "",
+            image: (t.photo as string) || (t.image as string) || "",
+            quote: (t.quote as string) ?? "",
+            rating: (t.rating as number) ?? 5,
+            course: (t.course as string) ?? "",
+            video: (t.videoUrl as string) || (t.video as string) || undefined,
+          }))
+          .filter((t) => t.name && t.quote);
+        if (mapped.length) setDbStories(mapped);
+      })
+      .catch(() => {});
+  }, []);
+  const stories =
+    dbStories ?? copy.testimonials ?? copy.items ?? originaltestimonials;
   return stories.length ? (
     <Stories
       key={JSON.stringify(stories)}
