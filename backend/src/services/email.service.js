@@ -278,3 +278,27 @@ export const sendMeetingReminderEmail = async ({ to, name, title, courseTitle, s
     ),
   });
 };
+
+export const sendNewsletterWelcomeEmail = async (email) => {
+  return sendMail({
+    to: email,
+    subject: "Welcome to AYM Yoga School",
+    text: "Thanks for subscribing! You'll get yoga tips, new courses, and blog updates from AYM Yoga School.",
+    html: layout(
+      "Welcome aboard",
+      `<p>Hi there,</p><p>Thanks for subscribing to <strong>AYM Yoga School</strong>!</p><p>You'll get yoga tips, new course announcements, and blog updates — no spam, unsubscribe anytime.</p><p>— Team AYM Yoga School</p>`
+    ),
+  });
+};
+
+export const sendCourseAnnouncementEmail = async ({ to, name, courseTitle, courseUrl, shortDescription }) => {
+  return sendMail({
+    to,
+    subject: `New course: ${courseTitle} — AYM Yoga School`,
+    text: `${courseTitle} — ${shortDescription || ""} Enroll here: ${courseUrl}`,
+    html: layout(
+      "New course alert",
+      `<p>Hi ${name || "there"},</p><p>A new course is now open for enrollment at <strong>AYM Yoga School</strong>:</p><p><strong>${courseTitle}</strong></p><p>${shortDescription || ""}</p><p><a href="${courseUrl}">View course & enroll</a></p>`
+    ),
+  });
+};

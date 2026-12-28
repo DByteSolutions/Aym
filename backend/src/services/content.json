@@ -161,7 +161,8 @@
             "icon": "🧘",
             "bg": "#ffffff"
           }
-        ]
+        ],
+        "courseSlug": ""
       },
       {
         "id": "cert2",
@@ -193,7 +194,8 @@
             "icon": "🍵",
             "bg": "#ffffff"
           }
-        ]
+        ],
+        "courseSlug": ""
       },
       {
         "id": "cert3",
@@ -225,7 +227,8 @@
             "icon": "🌙",
             "bg": "#ffffff"
           }
-        ]
+        ],
+        "courseSlug": ""
       }
     ],
     "text1": "CERTIFICATIONS",

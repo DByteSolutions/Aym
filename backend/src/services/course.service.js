@@ -2,7 +2,44 @@ import mongoose from "mongoose";
 import Course from "../models/Course.model.js";
 import CourseCategory from "../models/CourseCategory.model.js";
 import CmsAuditLog from "../models/CmsAuditLog.model.js";
+import User from "../models/User.model.js";
+import Newsletter from "../models/Newsletter.model.js";
 import ApiError from "../utils/ApiError.js";
+import env from "../config/env.js";
+import * as emailService from "./email.service.js";
+
+// Email registered users + newsletter subscribers when a course goes live (fire-and-forget)
+const notifyCourseLive = (course) => {
+  (async () => {
+    try {
+      const courseUrl = `${env.clientUrl}/course/${course.slug || course._id}`;
+      const [users, subscribers] = await Promise.all([
+        User.find({ role: { $in: ["user", "instructor"] } }).select("email name").limit(500).lean(),
+        Newsletter.find({}).select("email").limit(2000).lean(),
+      ]);
+      const seen = new Set(users.map((u) => u.email));
+      const recipients = [
+        ...users.filter((u) => u.email),
+        ...subscribers.filter((s) => s.email && !seen.has(s.email)).map((s) => ({ email: s.email, name: "" })),
+      ];
+      await Promise.all(
+        recipients.map((u) =>
+          emailService
+            .sendCourseAnnouncementEmail({
+              to: u.email,
+              name: u.name,
+              courseTitle: course.title,
+              courseUrl,
+              shortDescription: course.shortDescription || "",
+            })
+            .catch(() => {})
+        )
+      );
+    } catch {
+      // ignore
+    }
+  })();
+};
 
 const SECTION_KEYS = ["hero", "intro", "aims", "dates", "ashtangaHatha", "programs", "seo"];
 const CORE_KEYS = [
@@ -228,6 +265,7 @@ export const adminCreateCourse = async (body) => {
   const data = normalizePayload(body);
   if (!data.title) throw new ApiError(400, "Course title is required", { title: "Title is required" });
   const course = await Course.create(data);
+  if (course.status === "active") notifyCourseLive(course);
   return toCourseJSON(
     await Course.findById(course._id).populate("instructor", "name").populate("paymentPolicy").lean(),
   );
@@ -237,6 +275,7 @@ export const adminUpdateCourse = async (id, body, actorId = null) => {
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid course ID");
   const course = await Course.findById(id);
   if (!course) throw new ApiError(404, "Course not found");
+  const wasActive = course.status === "active";
 
   const prevPricing = {
     price: course.price ? JSON.parse(JSON.stringify(course.price)) : null,
@@ -258,6 +297,7 @@ export const adminUpdateCourse = async (id, body, actorId = null) => {
   }
   if (data.modules) course.modules = data.modules;
   await course.save();
+  if (!wasActive && course.status === "active") notifyCourseLive(course);
 
   const nextPricing = {
     price: course.price ? JSON.parse(JSON.stringify(course.price)) : null,

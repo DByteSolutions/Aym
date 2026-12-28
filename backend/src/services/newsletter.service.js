@@ -1,10 +1,13 @@
 import Newsletter from "../models/Newsletter.model.js";
+import * as emailService from "./email.service.js";
 
 // Idempotent subscribe — returns whether the email was already subscribed
 export const subscribe = async ({ email, source = "footer" }) => {
   const existing = await Newsletter.findOne({ email }).select("_id").lean();
   if (existing) return { alreadySubscribed: true };
   await Newsletter.create({ email, source });
+  // Fire-and-forget welcome email — never block the subscribe response
+  emailService.sendNewsletterWelcomeEmail(email).catch(() => {});
   return { alreadySubscribed: false };
 };
 

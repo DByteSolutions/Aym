@@ -77,7 +77,7 @@ r.get("/documents/:key", async (req, res) => {
     template: templates[key],
     banner,
     block,
-    courses: await Course.find({ status: "active" }, "title")
+    courses: await Course.find({ status: "active" }, "title slug")
       .sort({ title: 1 })
       .lean(),
   });

@@ -13,6 +13,7 @@ import {
   ClipboardList,
   CalendarDays,
   Newspaper,
+  Award,
   Settings,
   User,
   LogOut,
@@ -39,6 +40,7 @@ const manageItems = [
   { label: "Calendar", href: "/admin/calendar", icon: CalendarDays },
   { label: "Payments", href: "/admin/payments", icon: Wallet },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
+  { label: "Certifications", href: "/admin/certifications", icon: Award },
 ];
 
 function isActive(pathname: string, href: string) {

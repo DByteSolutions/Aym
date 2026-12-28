@@ -2,27 +2,35 @@ import mongoose from "mongoose";
 import Blog from "../models/Blog.model.js";
 import ApiError from "../utils/ApiError.js";
 import User from "../models/User.model.js";
+import Newsletter from "../models/Newsletter.model.js";
 import * as emailService from "./email.service.js";
 
-// Notify all users when a new post is published (fire-and-forget)
+const sendBlogEmail = (u, blog) =>
+  emailService
+    .sendMail({
+      to: u.email,
+      subject: `New on the AYM blog: ${blog.title}`,
+      text: `${blog.title} — ${blog.excerpt || ""}`,
+      html: `<p>Hi ${u.name || "there"},</p><p>A new article is live on the AYM Yoga School blog:</p><p><strong>${blog.title}</strong></p><p>${blog.excerpt || ""}</p>`,
+    })
+    .catch(() => {});
+
+// Notify all users + newsletter subscribers when a new post is published (fire-and-forget)
 const notifyPublished = async (blog) => {
   try {
-    const users = await User.find({ role: { $in: ["user", "instructor"] } })
-      .select("email name")
-      .limit(500)
-      .lean();
-    await Promise.all(
-      users.filter((u) => u.email).map((u) =>
-        emailService
-          .sendMail({
-            to: u.email,
-            subject: `New on the AYM blog: ${blog.title}`,
-            text: `${blog.title} — ${blog.excerpt || ""}`,
-            html: `<p>Hi ${u.name || "there"},</p><p>A new article is live on the AYM Yoga School blog:</p><p><strong>${blog.title}</strong></p><p>${blog.excerpt || ""}</p>`,
-          })
-          .catch(() => {})
-      )
-    );
+    const [users, subscribers] = await Promise.all([
+      User.find({ role: { $in: ["user", "instructor"] } })
+        .select("email name")
+        .limit(500)
+        .lean(),
+      Newsletter.find({}).select("email").limit(2000).lean(),
+    ]);
+    const seen = new Set(users.map((u) => u.email));
+    const recipients = [
+      ...users.filter((u) => u.email),
+      ...subscribers.filter((s) => s.email && !seen.has(s.email)).map((s) => ({ email: s.email, name: "" })),
+    ];
+    await Promise.all(recipients.map((u) => sendBlogEmail(u, blog)));
   } catch {
     // ignore
   }

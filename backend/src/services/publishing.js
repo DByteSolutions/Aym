@@ -233,6 +233,11 @@ export function validate(key, input) {
       video: "",
       ...x,
     }));
+  if (key === "certifications" && Array.isArray(normalized?.certifications))
+    normalized.certifications = normalized.certifications.map((x) => ({
+      courseSlug: "",
+      ...x,
+    }));
   if (key === "navigation" && Array.isArray(normalized?.items))
     normalized.items = normalized.items.map((x) => ({ children: [], ...x }));
   if (key === "openingAnimation" && normalized && typeof normalized === "object")
