@@ -27,6 +27,7 @@ interface CourseOption {
 }
 
 interface DocResponse {
+  message?: string;
   data: {
     draftVersion: number;
     draft: { certifications: CertItem[]; [key: string]: unknown };
