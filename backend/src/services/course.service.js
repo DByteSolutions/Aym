@@ -7,6 +7,7 @@ import Newsletter from "../models/Newsletter.model.js";
 import ApiError from "../utils/ApiError.js";
 import env from "../config/env.js";
 import * as emailService from "./email.service.js";
+import { notifyAdmins, notifyAllStudents, notifyAllInstructors } from "./notification.service.js";
 
 // Email registered users + newsletter subscribers when a course goes live (fire-and-forget)
 const notifyCourseLive = (course) => {
@@ -35,6 +36,27 @@ const notifyCourseLive = (course) => {
             .catch(() => {})
         )
       );
+      // In-app notifications: admins, students, instructors
+      await Promise.all([
+        notifyAdmins({
+          type: "course",
+          title: `New course published: ${course.title}`,
+          message: `Course "${course.title}" is now live.`,
+          link: "/admin/courses",
+        }).catch(() => {}),
+        notifyAllStudents({
+          type: "course",
+          title: `New course: ${course.title}`,
+          message: `A new course "${course.title}" is now available. Check it out!`,
+          link: `/course/${course.slug || course._id}`,
+        }).catch(() => {}),
+        notifyAllInstructors({
+          type: "course",
+          title: `New course published: ${course.title}`,
+          message: `Course "${course.title}" is now live.`,
+          link: "/admin/courses",
+        }).catch(() => {}),
+      ]);
     } catch {
       // ignore
     }

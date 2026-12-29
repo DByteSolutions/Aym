@@ -261,6 +261,69 @@ export const notifyAnnouncement = async (userIds, title, message, link) => {
   });
 };
 
+/**
+ * Helper: Notify all admins about an event
+ */
+export const notifyAdmins = async ({ type, title, message, link, expiresAt }) => {
+  try {
+    const admins = await User.find({ role: "admin" }).select("_id").lean();
+    if (!admins.length) return;
+    return createBulkNotifications({
+      userIds: admins.map((a) => a._id),
+      type,
+      title,
+      message,
+      link,
+      expiresAt,
+    });
+  } catch (error) {
+    console.error("Failed to notify admins:", error);
+    throw error;
+  }
+};
+
+/**
+ * Helper: Notify all instructors about an event
+ */
+export const notifyAllInstructors = async ({ type, title, message, link, expiresAt }) => {
+  try {
+    const instructors = await User.find({ role: "instructor" }).select("_id").lean();
+    if (!instructors.length) return;
+    return createBulkNotifications({
+      userIds: instructors.map((i) => i._id),
+      type,
+      title,
+      message,
+      link,
+      expiresAt,
+    });
+  } catch (error) {
+    console.error("Failed to notify instructors:", error);
+    throw error;
+  }
+};
+
+/**
+ * Helper: Notify all students about an event
+ */
+export const notifyAllStudents = async ({ type, title, message, link, expiresAt }) => {
+  try {
+    const students = await User.find({ role: "user" }).select("_id").lean();
+    if (!students.length) return;
+    return createBulkNotifications({
+      userIds: students.map((s) => s._id),
+      type,
+      title,
+      message,
+      link,
+      expiresAt,
+    });
+  } catch (error) {
+    console.error("Failed to notify students:", error);
+    throw error;
+  }
+};
+
 // Students who can see a meeting: enrolled students for paid courses,
 // every student for free courses and course-less (global) meetings —
 // matching the visibility rules in meeting.service.myMeetings.

@@ -1,6 +1,7 @@
 import Contact from "../models/Contact.model.js";
 import User from "../models/User.model.js";
 import * as emailService from "./email.service.js";
+import { notifyAdmins } from "./notification.service.js";
 
 // Email all admins about the new message + auto-reply to the sender.
 // Fire-and-forget — a mail failure must not block the form submission.
@@ -23,6 +24,13 @@ const notifyContact = async (data) => {
     emailService
       .sendContactAutoReplyEmail({ to: data.email, name: data.name })
       .catch((err) => console.error("Contact auto-reply failed:", err.message)),
+    // In-app notification for admins
+    notifyAdmins({
+      type: "account",
+      title: `New contact message from ${data.name}`,
+      message: `${data.name} (${data.email}) sent a message: ${data.subject || "No subject"}`,
+      link: "/admin/settings",
+    }).catch(() => {}),
   ]);
 };
 

@@ -67,6 +67,11 @@ export const getInstructorCourses = () =>
     (r) => r.courses ?? r.data?.courses ?? []
   );
 
+export const getInstructorStudents = () =>
+  request<{ students?: any[]; data?: { students: any[] } }>("/instructor/students").then(
+    (r) => r.students ?? r.data?.students ?? []
+  );
+
 export interface InstructorMeeting {
   id: string;
   title: string;

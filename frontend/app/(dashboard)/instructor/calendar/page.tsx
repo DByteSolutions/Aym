@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import InstructorClassCalendar from "@/app/components/instructor/InstructorClassCalendar";
 
 export default function InstructorCalendarPage() {
-  return <InstructorClassCalendar />;
+  return (
+    <Suspense fallback={null}>
+      <InstructorClassCalendar />
+    </Suspense>
+  );
 }

@@ -24,6 +24,7 @@ import {
   Gift,
   ClipboardList,
   CalendarDays,
+  Video,
 } from "lucide-react";
 
 const FALLBACK_THUMBNAIL =
@@ -426,6 +427,10 @@ export default function AdminDashboardPage() {
             <button className={styles.quickAction} onClick={() => router.push("/admin/payments")}>
               <Wallet size={20} />
               Payments
+            </button>
+            <button className={styles.quickAction} onClick={() => router.push("/admin/calendar?new=1")}>
+              <Video size={20} />
+              Start Live Class
             </button>
           </div>
         </div>

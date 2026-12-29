@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft, ChevronRight, X, Clock, User, Video, Plus,
   AlertCircle, CheckCircle2, Link as LinkIcon, BookOpen, Trash2,
@@ -129,6 +131,15 @@ export default function InstructorClassCalendar() {
   const [form, setForm] = useState<FormState>(makeEmptyForm(defaultCourse));
   const [error, setError] = useState<string | null>(null);
   const [respondingId, setRespondingId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (loading || searchParams.get("new") !== "1") return;
+    const n = new Date();
+    setSelectedDate(toDateKey(n.getFullYear(), n.getMonth(), n.getDate()));
+    setForm(makeEmptyForm(defaultCourse));
+    setShowForm(true);
+  }, [searchParams, loading, defaultCourse]);
 
   useEffect(() => {
     Promise.all([
@@ -380,9 +391,18 @@ export default function InstructorClassCalendar() {
         })}
       </div>
 
-      {selectedDate && (
-        <div className={styles.overlay} onClick={closeModal}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      {selectedDate && typeof document !== "undefined" && createPortal(
+        <>
+          <div
+            className={styles.backdrop}
+            onClick={closeModal}
+          />
+          <div
+            className={styles.modal}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
             <div className={styles.modalHeader}>
               <div>
                 <p className={styles.drawerEyebrow}>Class schedule</p>
@@ -564,7 +584,8 @@ export default function InstructorClassCalendar() {
               )}
             </div>
           </div>
-        </div>
+        </>,
+        document.body
       )}
     </div>
   );

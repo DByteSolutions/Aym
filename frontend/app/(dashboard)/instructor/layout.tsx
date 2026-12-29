@@ -8,6 +8,9 @@ import {
   CalendarDays,
   ClipboardList,
   User,
+  BookOpen,
+  Users,
+  Video,
   LogOut,
   X,
   Sparkles,
@@ -15,10 +18,14 @@ import {
 import RoleGuard from "@/app/components/auth/RoleGuard";
 import { logoutAndRedirect } from "@/app/lib/roleAuth";
 import AdminTopbar from "@/app/components/admin/AdminTopbar";
+import ContentProtection from "@/app/components/protection/ContentProtection";
 import styles from "../admin/layout.module.css";
 
 const navItems = [
   { label: "Dashboard", href: "/instructor", icon: LayoutDashboard },
+  { label: "My Courses", href: "/instructor/courses", icon: BookOpen },
+  { label: "My Students", href: "/instructor/students", icon: Users },
+  { label: "Start Live Class", href: "/instructor/calendar?new=1", icon: Video },
   { label: "My Calendar", href: "/instructor/calendar", icon: CalendarDays },
   { label: "Assignments", href: "/instructor/assignments", icon: ClipboardList },
   { label: "Profile", href: "/instructor/profile", icon: User },
@@ -86,13 +93,14 @@ export default function InstructorLayout({
               <span className={styles.navGroupLabel}>Workspace</span>
               {navItems.map((item) => {
                 const Icon = item.icon;
+                const path = item.href.split("?")[0];
                 const active =
-                  item.href === "/instructor"
+                  path === "/instructor"
                     ? pathname === "/instructor"
-                    : pathname.startsWith(item.href);
+                    : pathname.startsWith(path);
                 return (
                   <Link
-                    key={item.href}
+                    key={item.label}
                     href={item.href}
                     className={`${styles.navItem} ${active ? styles.navActive : ""}`}
                     onClick={closeMobile}
@@ -126,7 +134,9 @@ export default function InstructorLayout({
             rootLabel="Instructor"
             profileHref="/instructor/profile"
           />
-          <main className={styles.content}>{children}</main>
+          <main className={styles.content}>
+            <ContentProtection>{children}</ContentProtection>
+          </main>
         </div>
       </div>
     </RoleGuard>

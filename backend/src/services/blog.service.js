@@ -4,6 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import User from "../models/User.model.js";
 import Newsletter from "../models/Newsletter.model.js";
 import * as emailService from "./email.service.js";
+import { notifyAdmins, notifyAllStudents, notifyAllInstructors } from "./notification.service.js";
 
 const sendBlogEmail = (u, blog) =>
   emailService
@@ -31,6 +32,27 @@ const notifyPublished = async (blog) => {
       ...subscribers.filter((s) => s.email && !seen.has(s.email)).map((s) => ({ email: s.email, name: "" })),
     ];
     await Promise.all(recipients.map((u) => sendBlogEmail(u, blog)));
+    // In-app notifications: admins get it, students + instructors get it too
+    await Promise.all([
+      notifyAdmins({
+        type: "announcement",
+        title: `New blog post: ${blog.title}`,
+        message: `A new article "${blog.title}" was just published.`,
+        link: "/admin/blogs",
+      }).catch(() => {}),
+      notifyAllStudents({
+        type: "announcement",
+        title: `New blog post: ${blog.title}`,
+        message: `A new article "${blog.title}" was just published. Check it out!`,
+        link: "/blog",
+      }).catch(() => {}),
+      notifyAllInstructors({
+        type: "announcement",
+        title: `New blog post: ${blog.title}`,
+        message: `A new article "${blog.title}" was just published.`,
+        link: "/blog",
+      }).catch(() => {}),
+    ]);
   } catch {
     // ignore
   }

@@ -7,13 +7,13 @@ import { resolveMediaUrl } from "./upload.service.js";
 import User from "../models/User.model.js";
 import Payment from "../models/Payment.model.js";
 import * as emailService from "./email.service.js";
-import { notifyEnrollment as notifyEnrollmentDb, notifyPayment } from "./notification.service.js";
+import { notifyEnrollment as notifyEnrollmentDb, notifyPayment, notifyAdmins, createNotification } from "./notification.service.js";
 
 const sendEnrollmentEmails = async (userId, courseId, { isPaid = false, paymentId = null } = {}) => {
   try {
     const [user, course, payment] = await Promise.all([
       User.findById(userId).select("name email").lean(),
-      Course.findById(courseId).select("title courseName").lean(),
+      Course.findById(courseId).select("title courseName instructor").lean(),
       paymentId ? Payment.findById(paymentId).select("amount currency").lean() : null,
     ]);
     if (!user?.email) return;
@@ -36,6 +36,23 @@ const sendEnrollmentEmails = async (userId, courseId, { isPaid = false, paymentI
       });
       // Create payment notification
       await notifyPayment(userId, courseTitle, payment.amount, payment.currency || "INR");
+    }
+    // Notify admins about the new enrollment
+    await notifyAdmins({
+      type: isPaid ? "payment" : "course",
+      title: isPaid ? "New paid enrollment" : "New enrollment",
+      message: `${user.name} enrolled in "${courseTitle}"${payment ? ` for ${payment.currency || "INR"} ${payment.amount}` : ""}.`,
+      link: "/admin/students",
+    }).catch(() => {});
+    // Notify the course instructor about the new student
+    if (course?.instructor) {
+      await createNotification({
+        userId: course.instructor,
+        type: "course",
+        title: `New student enrolled: ${courseTitle}`,
+        message: `${user.name} just enrolled in your course "${courseTitle}".`,
+        link: "/instructor/students",
+      }).catch(() => {});
     }
   } catch {
     // email failures must never break enrollment

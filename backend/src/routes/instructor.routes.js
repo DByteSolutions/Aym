@@ -16,6 +16,7 @@ router.use(authMiddleware, roleMiddleware("instructor", "admin"));
 
 router.get("/dashboard", instructorController.dashboard);
 router.get("/courses", instructorController.courses);
+router.get("/students", instructorController.students);
 router.get("/meetings", instructorController.meetings);
 router.get("/assignments", instructorController.assignments);
 router.get("/submissions", instructorController.submissions);

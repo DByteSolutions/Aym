@@ -6,7 +6,7 @@ import Course from "../models/Course.model.js";
 import User from "../models/User.model.js";
 import * as emailService from "./email.service.js";
 import ApiError from "../utils/ApiError.js";
-import { notifyAssignmentFeedback } from "./notification.service.js";
+import { notifyAssignmentFeedback, notifyAdmins, createNotification, createBulkNotifications } from "./notification.service.js";
 
 const toAssignmentJSON = (doc) => {
   const o = typeof doc.toObject === "function" ? doc.toObject() : doc;
@@ -156,6 +156,10 @@ export const adminGet = async (id) => {
 
 export const adminCreate = async (data, userId) => {
   const a = await Assignment.create({ ...data, createdBy: userId });
+  // If created directly as published, notify enrolled students
+  if (a.status === "published" && a.course) {
+    notifyAssignmentPublished(a._id, a.title, a.course).catch(() => {});
+  }
   return toAssignmentJSON(await Assignment.findById(a._id).populate("course", "title modules").lean());
 };
 
@@ -163,6 +167,7 @@ export const adminUpdate = async (id, data) => {
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid assignment ID");
   const a = await Assignment.findById(id);
   if (!a) throw new ApiError(404, "Assignment not found");
+  const wasPublished = a.status === "published";
   const patch = { ...data };
   for (const k of Object.keys(patch)) {
     if (patch[k] === undefined) delete patch[k];
@@ -170,6 +175,10 @@ export const adminUpdate = async (id, data) => {
   if (patch.course === null || patch.course === undefined) delete patch.course;
   Object.assign(a, patch);
   await a.save();
+  // Notify enrolled students when an assignment is newly published
+  if (!wasPublished && a.status === "published" && a.course) {
+    notifyAssignmentPublished(a._id, a.title, a.course).catch(() => {});
+  }
   return toAssignmentJSON(await Assignment.findById(id).populate("course", "title modules").lean());
 };
 
@@ -435,7 +444,7 @@ export const submitAssignment = async (userId, assignmentId, { submissionText, f
       reviewStatus: hasTextQuestions ? "under-review" : "completed",
       reviewedAt: hasTextQuestions ? undefined : new Date(),
     });
-
+    notifyAssignmentSubmitted(assignmentId, userId).catch(() => {});
     return toSubmissionJSON(
       await Submission.findById(submission._id).populate("student", "name email").lean()
     );
@@ -458,6 +467,64 @@ export const submitAssignment = async (userId, assignmentId, { submissionText, f
     fileUrl: fileUrl || "",
     reviewStatus: latest ? "resubmitted" : "submitted",
   });
-
+  notifyAssignmentSubmitted(assignmentId, userId).catch(() => {});
   return toSubmissionJSON(await Submission.findById(submission._id).populate("student", "name email").lean());
+};
+
+// Notify admins + course instructor when a student submits an assignment
+const notifyAssignmentSubmitted = async (assignmentId, userId) => {
+  try {
+    const [assignment, student] = await Promise.all([
+      Assignment.findById(assignmentId).populate("course", "title courseName instructor").lean(),
+      User.findById(userId).select("name email").lean(),
+    ]);
+    if (!assignment || !student) return;
+    const courseTitle = assignment.course?.title || assignment.course?.courseName || "";
+    const title = `New assignment submission: ${assignment.title}`;
+    const message = `${student.name} submitted "${assignment.title}"${courseTitle ? ` for ${courseTitle}` : ""}.`;
+    await Promise.all([
+      notifyAdmins({
+        type: "assignment",
+        title,
+        message,
+        link: "/admin/assignments",
+      }).catch(() => {}),
+      // Notify the course instructor
+      assignment.course?.instructor
+        ? createNotification({
+            userId: assignment.course.instructor,
+            type: "assignment",
+            title,
+            message,
+            link: "/instructor/assignments",
+          }).catch(() => {})
+        : Promise.resolve(),
+    ]);
+  } catch (err) {
+    console.error("Assignment submission notification failed:", err.message);
+  }
+};
+
+// Notify enrolled students when a new assignment is published
+const notifyAssignmentPublished = async (assignmentId, title, courseId) => {
+  try {
+    const course = await Course.findById(courseId).select("title courseName").lean();
+    if (!course) return;
+    const courseTitle = course.title || course.courseName || "";
+    const enrollments = await Enrollment.find({
+      course: courseId,
+      status: { $in: ["active", "completed"] },
+    }).select("user").lean();
+    if (!enrollments.length) return;
+    const studentIds = enrollments.map((e) => e.user);
+    await createBulkNotifications({
+      userIds: studentIds,
+      type: "assignment",
+      title: `New assignment: ${title}`,
+      message: `A new assignment "${title}" was published for "${courseTitle}". Check it out!`,
+      link: "/studentdashboard/assignments",
+    }).catch(() => {});
+  } catch (err) {
+    console.error("Assignment published notification failed:", err.message);
+  }
 };

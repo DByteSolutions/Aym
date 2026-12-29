@@ -152,7 +152,12 @@ export async function fetchNotifications(params?: { page?: number; limit?: numbe
   const res = await api<{
     success: boolean;
     message: string;
-    data: {
+    notifications: Notification[];
+    total: number;
+    page: number;
+    limit: number;
+    unreadCount: number;
+    data?: {
       notifications: Notification[];
       total: number;
       page: number;
@@ -160,25 +165,44 @@ export async function fetchNotifications(params?: { page?: number; limit?: numbe
       unreadCount: number;
     };
   }>(`/notifications?${query}`);
-  return res.ok ? res.data.data : null;
+  if (!res.ok) return null;
+  // Backend spreads data at top level, but also support nested data format
+  const raw = res.data.data || {
+    notifications: res.data.notifications || [],
+    total: res.data.total || 0,
+    page: res.data.page || 1,
+    limit: res.data.limit || 20,
+    unreadCount: res.data.unreadCount || 0,
+  };
+  // Map _id → id for frontend consistency
+  return {
+    ...raw,
+    notifications: raw.notifications.map((n: any) => ({
+      ...n,
+      id: n.id || n._id,
+    })),
+  };
 }
 
 export async function markNotificationAsRead(id: string) {
-  const res = await api<{ success: boolean; message: string; data: Notification }>(`/notifications/${id}/read`, { method: "PATCH" });
-  return res.ok ? res.data.data : null;
+  const res = await api<{ success: boolean; message: string; data?: Notification }>(`/notifications/${id}/read`, { method: "PATCH" });
+  if (!res.ok) return null;
+  return res.data.data || null;
 }
 
 export async function markAllNotificationsAsRead() {
-  const res = await api<{ success: boolean; message: string; data: { modifiedCount: number } }>("/notifications/read-all", { method: "PATCH" });
-  return res.ok ? res.data.data : null;
+  const res = await api<{ success: boolean; message: string; modifiedCount?: number; data?: { modifiedCount: number } }>("/notifications/read-all", { method: "PATCH" });
+  if (!res.ok) return null;
+  return res.data.data || { modifiedCount: res.data.modifiedCount || 0 };
 }
 
 export async function deleteNotification(id: string) {
-  const res = await api<{ success: boolean; message: string; data: Notification }>(`/notifications/${id}`, { method: "DELETE" });
-  return res.ok ? res.data.data : null;
+  const res = await api<{ success: boolean; message: string; data?: Notification }>(`/notifications/${id}`, { method: "DELETE" });
+  return res.ok ? (res.data.data || null) : null;
 }
 
 export async function clearReadNotifications() {
-  const res = await api<{ success: boolean; message: string; data: { deletedCount: number } }>("/notifications/clear-read", { method: "DELETE" });
-  return res.ok ? res.data.data : null;
+  const res = await api<{ success: boolean; message: string; deletedCount?: number; data?: { deletedCount: number } }>("/notifications/clear-read", { method: "DELETE" });
+  if (!res.ok) return null;
+  return res.data.data || { deletedCount: res.data.deletedCount || 0 };
 }

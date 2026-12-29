@@ -114,6 +114,57 @@ export const listCourses = async (userId) => {
   return courses.map(toCourseJSON);
 };
 
+export const listStudents = async (userId) => {
+  const courseIds = await myCourseIds(userId);
+  const enrollments = await Enrollment.find({
+    course: { $in: courseIds },
+    status: { $in: ["active", "completed"] },
+  })
+    .populate("student", "name email phone avatar role")
+    .populate("course", "title slug category")
+    .sort({ enrolledAt: -1 })
+    .lean();
+
+  // Deduplicate students by student ID, keeping their most recent enrollment
+  const studentMap = new Map();
+  for (const e of enrollments) {
+    const sid = String(e.student?._id || e.student);
+    if (!studentMap.has(sid)) {
+      studentMap.set(sid, {
+        id: sid,
+        name: e.student?.name || "",
+        email: e.student?.email || "",
+        phone: e.student?.phone || "",
+        avatar: e.student?.avatar || "",
+        role: e.student?.role || "user",
+        courses: [
+          {
+            id: String(e.course?._id || e.course),
+            title: e.course?.title || "",
+            slug: e.course?.slug || "",
+            category: e.course?.category || "",
+            status: e.status,
+            enrolledAt: e.enrolledAt,
+            completedAt: e.completedAt,
+          },
+        ],
+      });
+    } else {
+      const existing = studentMap.get(sid);
+      existing.courses.push({
+        id: String(e.course?._id || e.course),
+        title: e.course?.title || "",
+        slug: e.course?.slug || "",
+        category: e.course?.category || "",
+        status: e.status,
+        enrolledAt: e.enrolledAt,
+        completedAt: e.completedAt,
+      });
+    }
+  }
+  return Array.from(studentMap.values());
+};
+
 export const listMeetings = async (userId) => {
   const courseIds = (await myCourseIds(userId)).map((id) => String(id));
   return meetingService.instructorList(userId, courseIds);

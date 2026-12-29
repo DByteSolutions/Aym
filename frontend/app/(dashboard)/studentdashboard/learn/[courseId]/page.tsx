@@ -40,6 +40,7 @@ import {
   updateNote as apiUpdateNote,
   deleteNote as apiDeleteNote,
 } from "@/app/lib/studentApi";
+import { fetchMe } from "@/app/lib/roleAuth";
 import type {
   CourseDetail,
   CurriculumSection,
@@ -97,9 +98,21 @@ export default function CoursePlayerPage() {
   const [completedLectures, setCompletedLectures] = useState<Set<string>>(
     new Set(),
   );
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
+
+  // Fetch user info for watermark
+  useEffect(() => {
+    fetchMe().then((user) => {
+      if (user) {
+        setUserName(user.name || "");
+        setUserEmail(user.email || "");
+      }
+    });
+  }, []);
 
   // Load course + enrollment progress from the API
   useEffect(() => {
@@ -663,13 +676,21 @@ export default function CoursePlayerPage() {
               </div>
             ) : (
               <>
-                <video
-                  ref={videoRef}
-                  className={styles.videoPlayer}
-                  src={videoSrc || currentLecture.videoUrl || ""}
-                  poster={course.thumbnail}
-                  onClick={togglePlay}
-                />
+                <div className={styles.videoProtected}>
+                  <video
+                    ref={videoRef}
+                    className={styles.videoPlayer}
+                    src={videoSrc || currentLecture.videoUrl || ""}
+                    poster={course.thumbnail}
+                    onClick={togglePlay}
+                    controlsList="nodownload"
+                    disablePictureInPicture
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                  <div className={styles.videoWatermark}>
+                    {userName} • {userEmail}
+                  </div>
+                </div>
                 <div className={styles.videoControls}>
                   <button className={styles.controlBtn} onClick={togglePlay}>
                     {isPlaying ? <Pause size={20} /> : <Play size={20} />}

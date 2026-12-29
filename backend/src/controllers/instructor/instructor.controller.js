@@ -12,6 +12,11 @@ export const courses = asyncHandler(async (req, res) => {
   ApiResponse.success(res, { data: { courses }, message: "Courses fetched" });
 });
 
+export const students = asyncHandler(async (req, res) => {
+  const students = await instructorService.listStudents(req.user._id);
+  ApiResponse.success(res, { data: { students }, message: "Students fetched" });
+});
+
 export const meetings = asyncHandler(async (req, res) => {
   const meetings = await instructorService.listMeetings(req.user._id);
   ApiResponse.success(res, { data: { meetings }, message: "Meetings fetched" });

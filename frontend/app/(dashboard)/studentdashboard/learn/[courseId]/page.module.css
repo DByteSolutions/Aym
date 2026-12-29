@@ -1223,3 +1223,33 @@
     gap: 6px;
   }
 }
+/* Video protection wrapper */
+.videoProtected {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.videoProtected video {
+  display: block;
+  width: 100%;
+}
+
+/* User watermark on video */
+.videoWatermark {
+  position: absolute;
+  bottom: 48px;
+  right: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.4);
+  padding: 3px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  z-index: 10;
+}

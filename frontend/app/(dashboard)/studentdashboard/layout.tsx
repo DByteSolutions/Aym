@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import RoleGuard from "@/app/components/auth/RoleGuard";
 import Sidebar from "@/app/components/layout/Sidebar";
 import Topbar from "@/app/components/layout/Topbar";
+import ContentProtection from "@/app/components/protection/ContentProtection";
 import styles from "./layout.module.css";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -33,7 +34,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         />
         <div className={styles.mainSection}>
           <Topbar onMenuClick={() => setIsSidebarOpen(true)} />
-          <main className={styles.content}>{children}</main>
+          <main className={styles.content}>
+            <ContentProtection>{children}</ContentProtection>
+          </main>
         </div>
       </div>
     </RoleGuard>

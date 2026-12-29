@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, ClipboardList, PlusCircle } from "lucide-react";
+import { CalendarPlus, ClipboardList, PlusCircle, Video } from "lucide-react";
 import StatCard from "@/app/components/admin/StatCard";
 import type { DashboardStat } from "@/app/types/admin";
 import { getInstructorDashboard, type InstructorDashboard } from "@/app/lib/instructorApi";
@@ -60,6 +60,8 @@ export default function InstructorDashboardPage() {
   ];
 
   const statClickHandlers: Record<string, () => void> = {
+    "1": () => router.push("/instructor/courses"),
+    "2": () => router.push("/instructor/students"),
     "3": () => router.push("/instructor/calendar"),
     "4": () => router.push("/instructor/calendar"),
     "5": () => router.push("/instructor/assignments"),
@@ -131,7 +133,7 @@ export default function InstructorDashboardPage() {
                 <div key={c.id || c._id} className={styles.topCourseRow}>
                   <div className={styles.topCourseThumbWrap}>
                     {thumb ? (
-                      <Image src={thumb} alt={title} fill sizes="48px" className={styles.topCourseThumb} />
+                      <Image src={thumb} alt={title || "Course thumbnail"} fill sizes="48px" className={styles.topCourseThumb} />
                     ) : (
                       <div className={styles.topCourseThumb} />
                     )}
@@ -196,6 +198,10 @@ export default function InstructorDashboardPage() {
             <button className={styles.quickAction} onClick={() => router.push("/instructor/calendar")}>
               <CalendarPlus size={20} />
               Schedule Class
+            </button>
+            <button className={styles.quickAction} onClick={() => router.push("/instructor/calendar?new=1")}>
+              <Video size={20} />
+              Start Live Class
             </button>
             <button
               className={styles.quickAction}

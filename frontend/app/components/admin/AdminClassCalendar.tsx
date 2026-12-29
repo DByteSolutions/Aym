@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -121,6 +123,14 @@ export default function AdminClassCalendar() {
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState<string | null>(null);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("new") !== "1") return;
+    const n = new Date();
+    setSelectedDate(toDateKey(n.getFullYear(), n.getMonth(), n.getDate()));
+    setShowForm(true);
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -397,8 +407,12 @@ export default function AdminClassCalendar() {
         })}
       </div>
 
-      {selectedDate && (
-        <div className={styles.overlay} onClick={closeModal}>
+      {selectedDate && typeof document !== "undefined" && createPortal(
+        <>
+          <div
+            className={styles.backdrop}
+            onClick={closeModal}
+          />
           <div
             className={styles.modal}
             onClick={(e) => e.stopPropagation()}
@@ -635,7 +649,8 @@ export default function AdminClassCalendar() {
               )}
             </div>
           </div>
-        </div>
+        </>,
+        document.body
       )}
     </div>
   );

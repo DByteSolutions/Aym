@@ -2,6 +2,7 @@ import User from "../models/User.model.js";
 import Otp from "../models/Otp.model.js";
 import ApiError from "../utils/ApiError.js";
 import { sendOtpEmail, sendWelcomeEmail } from "./email.service.js";
+import { notifyAdmins } from "./notification.service.js";
 import {
   signRefreshToken,
   verifyRefreshToken,
@@ -63,6 +64,13 @@ export const registerUser = async ({ name, email, phone, country, postalCode, do
 
   await Otp.deleteMany({ email, purpose: "signup" });
   sendWelcomeEmail(email, name).catch(() => {});
+  // Notify admins about the new user
+  notifyAdmins({
+    type: "account",
+    title: "New user registered",
+    message: `${name} (${email}) just created an account.`,
+    link: "/admin/students",
+  }).catch(() => {});
 
   return user;
 };

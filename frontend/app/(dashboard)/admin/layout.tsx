@@ -12,6 +12,7 @@ import {
   Gift,
   ClipboardList,
   CalendarDays,
+  Video,
   Newspaper,
   Award,
   Settings,
@@ -25,6 +26,7 @@ import {modules} from "./cms/modules";
 import RoleGuard from "@/app/components/auth/RoleGuard";
 import { logoutAndRedirect } from "@/app/lib/roleAuth";
 import AdminTopbar from "@/app/components/admin/AdminTopbar";
+import ContentProtection from "@/app/components/protection/ContentProtection";
 import styles from "./layout.module.css";
 
 const overviewItems = [
@@ -36,15 +38,17 @@ const manageItems = [
   { label: "Free Courses", href: "/admin/free-courses", icon: Gift },
   { label: "Students", href: "/admin/students", icon: Users },
   { label: "Instructors", href: "/admin/instructors", icon: GraduationCap },
-  { label: "Assignments", href: "/admin/assignments", icon: ClipboardList },
   { label: "Calendar", href: "/admin/calendar", icon: CalendarDays },
+  { label: "Start Live Class", href: "/admin/calendar?new=1", icon: Video },
+  { label: "Assignments", href: "/admin/assignments", icon: ClipboardList },
   { label: "Payments", href: "/admin/payments", icon: Wallet },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
   { label: "Certifications", href: "/admin/certifications", icon: Award },
 ];
 
 function isActive(pathname: string, href: string) {
-  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+  const path = href.split("?")[0];
+  return path === "/admin" ? pathname === "/admin" : pathname.startsWith(path);
 }
 
 type NavEntry = {
@@ -156,7 +160,7 @@ export default function AdminLayout({
               <span className={styles.navGroupLabel}>Manage</span>
               {manageItems.map((item) => (
                 <NavLink
-                  key={item.href}
+                  key={item.label}
                   item={item}
                   pathname={pathname}
                   onNavigate={closeMobile}
@@ -224,7 +228,9 @@ export default function AdminLayout({
             onMenuClick={() => setMobileOpen(true)}
             settingsHref="/admin/settings"
           />
-          <main className={styles.content}>{children}</main>
+          <main className={styles.content}>
+            <ContentProtection>{children}</ContentProtection>
+          </main>
         </div>
       </div>
     </RoleGuard>
