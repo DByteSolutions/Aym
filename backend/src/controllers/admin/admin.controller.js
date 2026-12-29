@@ -169,3 +169,8 @@ export const updateSettings = asyncHandler(async (req, res) => {
   const data = await adminService.updateSettings(req.body);
   ApiResponse.success(res, { data, message: "Settings updated" });
 });
+
+export const activityLogs = asyncHandler(async (req, res) => {
+  const data = await adminService.listActivityLogs(req.query);
+  ApiResponse.success(res, { data });
+});

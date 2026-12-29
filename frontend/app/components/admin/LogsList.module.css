@@ -1,0 +1,146 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.filters .searchBox {
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+
+.select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+}
+
+.cellTime {
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: #666;
+}
+
+.cellStrong {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.cellPath {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #444;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellMuted {
+  color: #888;
+  font-size: 12.5px;
+}
+
+.roleBadge,
+.methodBadge,
+.statusBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.roleBadge {
+  background: #f0f4ff;
+  color: #3b5bdb;
+}
+
+.methodRead {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.methodWrite {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.methodDelete {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.badgeOk {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.badgeWarn {
+  background: #fff8e1;
+  color: #f57f17;
+}
+
+.badgeError {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pageInfo {
+  font-size: 13px;
+  color: #666;
+}
+
+.pageButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #333;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.pageBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.spinning {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

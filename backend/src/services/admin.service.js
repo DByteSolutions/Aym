@@ -6,6 +6,7 @@ import Assignment from "../models/Assignment.model.js";
 import Submission from "../models/Submission.model.js";
 import Payment from "../models/Payment.model.js";
 import Certificate from "../models/Certificate.model.js";
+import ActivityLog from "../models/ActivityLog.model.js";
 import * as paymentService from "./payment.service.js";
 import mongoose from "mongoose";
 import ApiError from "../utils/ApiError.js";
@@ -559,5 +560,49 @@ export const updateSettings = async (patch) => {
     enrollmentAlerts: s.enrollmentAlerts,
     assignmentAlerts: s.assignmentAlerts,
     paymentProvider: s.paymentProvider,
+  };
+};
+
+export const listActivityLogs = async ({ search, role, method, status, page, limit } = {}) => {
+  page = Math.max(1, parseInt(page, 10) || 1);
+  limit = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+
+  const query = {};
+  if (role) query.userRole = role;
+  if (method) query.method = method.toUpperCase();
+  if (status === "success") query.statusCode = { $lt: 400 };
+  else if (status === "client") query.statusCode = { $gte: 400, $lt: 500 };
+  else if (status === "error") query.statusCode = { $gte: 500 };
+  if (search) {
+    query.$or = [
+      { path: { $regex: search, $options: "i" } },
+      { userEmail: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  const [total, logs] = await Promise.all([
+    ActivityLog.countDocuments(query),
+    ActivityLog.find(query)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+  ]);
+
+  return {
+    logs: logs.map((l) => ({
+      id: l._id.toString(),
+      userEmail: l.userEmail || "Guest",
+      userRole: l.userRole || "guest",
+      method: l.method,
+      path: l.path,
+      statusCode: l.statusCode,
+      ip: l.ip || "",
+      createdAt: l.createdAt,
+    })),
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
   };
 };

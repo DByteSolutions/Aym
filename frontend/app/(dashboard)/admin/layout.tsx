@@ -21,12 +21,12 @@ import {
   X,
   Globe,
   Sparkles,
+  ScrollText,
 } from "lucide-react";
 import {modules} from "./cms/modules";
 import RoleGuard from "@/app/components/auth/RoleGuard";
 import { logoutAndRedirect } from "@/app/lib/roleAuth";
 import AdminTopbar from "@/app/components/admin/AdminTopbar";
-import ContentProtection from "@/app/components/protection/ContentProtection";
 import styles from "./layout.module.css";
 
 const overviewItems = [
@@ -44,6 +44,7 @@ const manageItems = [
   { label: "Payments", href: "/admin/payments", icon: Wallet },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
   { label: "Certifications", href: "/admin/certifications", icon: Award },
+  { label: "Logs", href: "/admin/logs", icon: ScrollText },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -228,9 +229,7 @@ export default function AdminLayout({
             onMenuClick={() => setMobileOpen(true)}
             settingsHref="/admin/settings"
           />
-          <main className={styles.content}>
-            <ContentProtection>{children}</ContentProtection>
-          </main>
+          <main className={styles.content}>{children}</main>
         </div>
       </div>
     </RoleGuard>

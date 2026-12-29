@@ -39,6 +39,7 @@ const router = Router();
 router.use(authMiddleware, roleMiddleware("admin"));
 
 router.get("/dashboard", adminController.dashboard);
+router.get("/logs", adminController.activityLogs);
 router.get("/students", adminController.students);
 router.get("/students/:id", adminController.studentDetail);
 router.delete("/students/:id", adminController.deleteStudent);

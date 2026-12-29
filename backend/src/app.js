@@ -8,6 +8,7 @@ import routes from "./routes/index.js";
 import stripeWebhookRoutes from "./routes/stripeWebhook.routes.js";
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
+import activityLogMiddleware from "./middlewares/activityLog.middleware.js";
 
 
 const app = express();
@@ -76,7 +77,7 @@ app.use(cookieParser());
 * ==========================================================
   */
 
-app.use("/api/v1", routes);
+app.use("/api/v1", activityLogMiddleware, routes);
 
 /**
 

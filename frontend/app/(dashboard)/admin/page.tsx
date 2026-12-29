@@ -76,6 +76,20 @@ function buildStats(s: AdminDashboard["stats"]): DashboardStat[] {
   ];
 }
 
+const statRoutes: Record<string, string> = {
+  "1": "/admin/courses",        // Total Courses
+  "2": "/admin/free-courses",   // Free Courses
+  "3": "/admin/students",       // Total Students
+  "4": "/admin/payments",       // Total Earnings
+  "5": "/admin/instructors",    // Instructors
+  "6": "/admin/students",       // Avg. Completion
+  "7": "/admin/calendar",       // Active Batches
+  "8": "/admin/free-courses",   // Free → Paid Rate
+  "9": "/admin/assignments",    // Pending Reviews
+  "10": "/admin/assignments",   // Assignments Under Review
+  "11": "/admin/assignments",   // Revision Required
+};
+
 const activityColor: Record<AdminActivity["type"], string> = {
   enrollment: "#ff7a00",
   payment: "#4caf50",
@@ -188,7 +202,11 @@ export default function AdminDashboardPage() {
 
       <div className={styles.statsGrid}>
         {stats.map((s) => (
-          <StatCard key={s.id} stat={s} />
+          <StatCard
+            key={s.id}
+            stat={s}
+            onClick={statRoutes[s.id] ? () => router.push(statRoutes[s.id]) : undefined}
+          />
         ))}
       </div>
 

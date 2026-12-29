@@ -784,3 +784,42 @@ export const createAdminCourseCategory = (payload: Partial<AdminCourseCategory>)
 
 export const deleteAdminCourseCategory = (id: string) =>
   request<{ message: string }>(`/admin/course-categories/${id}`, { method: "DELETE" });
+
+/* ---------------- Activity Logs ---------------- */
+
+export interface ActivityLogEntry {
+  id: string;
+  userEmail: string;
+  userRole: string;
+  method: string;
+  path: string;
+  statusCode: number;
+  ip: string;
+  createdAt: string;
+}
+
+export interface ActivityLogsResponse {
+  logs: ActivityLogEntry[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export const getAdminLogs = (params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: string;
+  method?: string;
+  status?: string;
+} = {}) => {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v) qs.set(k, String(v));
+  });
+  const query = qs.toString();
+  return request<ActivityLogsResponse & { success?: boolean; message?: string }>(
+    `/admin/logs${query ? `?${query}` : ""}`
+  );
+};
