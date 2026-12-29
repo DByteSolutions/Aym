@@ -59,6 +59,14 @@ export default function InstructorDashboardPage() {
     { id: "7", label: "Revision Required", value: data?.revisionRequired ?? 0, icon: "revisionRequired" },
   ];
 
+  const statClickHandlers: Record<string, () => void> = {
+    "3": () => router.push("/instructor/calendar"),
+    "4": () => router.push("/instructor/calendar"),
+    "5": () => router.push("/instructor/assignments"),
+    "6": () => router.push("/instructor/assignments"),
+    "7": () => router.push("/instructor/assignments"),
+  };
+
   const firstCourse = courses[0];
 
   return (
@@ -74,7 +82,7 @@ export default function InstructorDashboardPage() {
 
       <div className={styles.statsGrid}>
         {stats.map((s) => (
-          <StatCard key={s.id} stat={s} />
+          <StatCard key={s.id} stat={s} onClick={statClickHandlers[s.id]} />
         ))}
       </div>
 
