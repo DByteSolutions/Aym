@@ -1,4 +1,4 @@
-import type { Course } from "@/app/types/CourseBuilder";
+import type { Course, ProgramsSection, DatesFeesSection } from "@/app/types/CourseBuilder";
 import tableStyles from "@/app/components/ui/DataTable.module.css";
 import styles from "../TabPanel.module.css";
 
@@ -7,7 +7,9 @@ interface Props {
 }
 
 export default function ScheduleTab({ course }: Props) {
-  const { programs, dates } = course;
+  const programs: Partial<ProgramsSection> = course.programs ?? {};
+  const dates: Partial<DatesFeesSection> = course.dates ?? {};
+  const scheduleRows = programs.scheduleRows ?? [];
 
   return (
     <div className={styles.panel}>
@@ -30,7 +32,7 @@ export default function ScheduleTab({ course }: Props) {
         </div>
       </div>
 
-      {programs.scheduleRows.length > 0 ? (
+      {scheduleRows.length > 0 ? (
         <div className={styles.card}>
           <h4 className={styles.cardTitle}>Daily Schedule</h4>
           <div className={tableStyles.tableWrap}>
@@ -43,7 +45,7 @@ export default function ScheduleTab({ course }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {programs.scheduleRows.map((row) => (
+                {scheduleRows.map((row) => (
                   <tr key={row.id}>
                     <td style={{ fontWeight: 600 }}>{row.time}</td>
                     <td>{row.activity}</td>

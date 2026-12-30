@@ -283,9 +283,24 @@ export const adminGetCourse = async (id) => {
   return toCourseJSON(course);
 };
 
+const uniqueSlug = async (base) => {
+  const root =
+    String(base || "course")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "course";
+  let slug = root;
+  let i = 2;
+  while (await Course.exists({ slug })) {
+    slug = `${root}-${i++}`;
+  }
+  return slug;
+};
+
 export const adminCreateCourse = async (body) => {
   const data = normalizePayload(body);
   if (!data.title) throw new ApiError(400, "Course title is required", { title: "Title is required" });
+  if (!body.slug) data.slug = await uniqueSlug(data.title);
   const course = await Course.create(data);
   if (course.status === "active") notifyCourseLive(course);
   return toCourseJSON(

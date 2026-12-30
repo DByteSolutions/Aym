@@ -38,7 +38,7 @@ interface CourseRow {
   status: "draft" | "active" | "inactive";
   createdAt: string;
   thumbnail: string;
-  raw: AdminCourse;
+  raw: AdminCourse & Record<string, any>;
 }
 
 function toRow(c: AdminCourse): CourseRow {
@@ -117,16 +117,33 @@ export default function CoursesList({ courseType }: Props) {
     if (!source || busy) return;
     setBusy(true);
     try {
+      const priceNum = source.raw.price ?? 0;
       await createAdminCourse({
         title: `${source.courseName} (Copy)`,
         courseType: source.courseType,
         status: "draft",
         category: source.category,
-        price: source.raw.price ?? 0,
+        price: { oldPrice: 0, newPrice: priceNum, currency: "₹" },
+        priceUSD: source.raw.priceUSD ?? 0,
         duration: source.raw.duration || "",
         level: source.raw.level || "",
         language: source.raw.language || "",
         thumbnail: source.raw.thumbnail || "",
+        heroImage: source.raw.heroImage || "",
+        shortDescription: source.raw.shortDescription || "",
+        fullDescription: source.raw.fullDescription || "",
+        instructorId:
+          source.raw.instructorId ||
+          (typeof source.raw.instructor === "object" ? source.raw.instructor?._id : "") ||
+          "",
+        deliveryMode: source.raw.deliveryMode || undefined,
+        location: source.raw.location || "",
+        certification: source.raw.certification || "",
+        eligibility: source.raw.eligibility || "",
+        yogaStyle: source.raw.yogaStyle || "",
+        totalHours: Number(source.raw.totalHours) || undefined,
+        galleryImages: source.raw.galleryImages || [],
+        modules: source.raw.modules || [],
       });
       load();
     } finally {

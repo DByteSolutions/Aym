@@ -228,7 +228,7 @@ export const updateAdminCourse = (id: string, payload: Record<string, any>) =>
     body: JSON.stringify(payload),
   });
 
-export const createAdminCourse = (payload: Partial<AdminCourse> & { title: string }) =>
+export const createAdminCourse = (payload: Record<string, any> & { title: string }) =>
   request<{ course: AdminCourse }>("/admin/courses", {
     method: "POST",
     body: JSON.stringify(payload),
