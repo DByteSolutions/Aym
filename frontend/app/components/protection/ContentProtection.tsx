@@ -8,8 +8,6 @@ interface ContentProtectionProps {
   children: React.ReactNode;
   /** Show watermark overlay (default true for student content) */
   watermark?: boolean;
-  /** Pause video on window blur (default true) */
-  pauseOnBlur?: boolean;
   /** Disable right-click (default true) */
   disableRightClick?: boolean;
   /** Disable text selection (default true) */
@@ -19,13 +17,11 @@ interface ContentProtectionProps {
 export default function ContentProtection({
   children,
   watermark = true,
-  pauseOnBlur = true,
   disableRightClick = true,
   disableTextSelect = true,
 }: ContentProtectionProps) {
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
-  const [isWindowBlurred, setIsWindowBlurred] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Fetch current user for watermark
@@ -62,44 +58,6 @@ export default function ContentProtection({
     };
   }, [disableTextSelect]);
 
-  // Window blur detection — pause videos when tab loses focus
-  useEffect(() => {
-    if (!pauseOnBlur) return;
-    const handleBlur = () => {
-      setIsWindowBlurred(true);
-      // Pause all videos on the page
-      document.querySelectorAll("video").forEach((v) => v.pause());
-    };
-    const handleFocus = () => setIsWindowBlurred(false);
-    window.addEventListener("blur", handleBlur);
-    window.addEventListener("focus", handleFocus);
-    return () => {
-      window.removeEventListener("blur", handleBlur);
-      window.removeEventListener("focus", handleFocus);
-    };
-  }, [pauseOnBlur]);
-
-  // DevTools detection (basic)
-  useEffect(() => {
-    const threshold = 160;
-    let devtoolsOpen = false;
-    const checkDevTools = () => {
-      const widthThreshold = window.outerWidth - window.innerWidth > threshold;
-      const heightThreshold = window.outerHeight - window.innerHeight > threshold;
-      if (widthThreshold || heightThreshold) {
-        if (!devtoolsOpen) {
-          devtoolsOpen = true;
-          // Pause videos if DevTools detected
-          document.querySelectorAll("video").forEach((v) => v.pause());
-        }
-      } else {
-        devtoolsOpen = false;
-      }
-    };
-    const interval = setInterval(checkDevTools, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Prevent drag on images
   useEffect(() => {
     const handleDragStart = (e: DragEvent) => {
@@ -114,16 +72,6 @@ export default function ContentProtection({
   return (
     <div ref={containerRef} className={styles.protected}>
       {children}
-
-      {/* Blur overlay when window loses focus */}
-      {isWindowBlurred && pauseOnBlur && (
-        <div className={styles.blurOverlay}>
-          <div className={styles.blurContent}>
-            <p>Content hidden</p>
-            <span>Switch back to continue watching</span>
-          </div>
-        </div>
-      )}
 
       {/* Watermark overlay */}
       {watermark && userName && (

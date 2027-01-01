@@ -9,6 +9,7 @@ import { currencyForCountry, isCurrency } from "./lib/currency";
 import { WishlistProvider } from "./context/WishlistContext";
 import FloatingActions from "./components/FloatingActions/FloatingActions";
 import ScrollToTop from "./scroll-to-top";
+import SiteProtection from "./components/protection/SiteProtection";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="min-h-full flex flex-col" style={{ backgroundColor: "#ffffff", color: "#000000" }}>
+        <SiteProtection />
         <ScrollToTop />
         <CurrencyProvider initialCurrency={initialCurrency} detectedCountry={detectedCountry}>
           <WishlistProvider>

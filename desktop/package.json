@@ -1,0 +1,46 @@
+{
+  "name": "aym-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AYM Yoga School desktop app — loads the site with OS-level screenshot/screen-record protection",
+  "main": "main.cjs",
+  "author": "AYM Yoga School",
+  "scripts": {
+    "start": "env -u ELECTRON_RUN_AS_NODE electron .",
+    "dev": "env -u ELECTRON_RUN_AS_NODE AYM_SITE_URL=http://localhost:3000 electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "44.13.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.aymyogaschool.app",
+    "productName": "AYM Yoga School",
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
